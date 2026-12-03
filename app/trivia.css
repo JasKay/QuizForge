@@ -3405,3 +3405,10 @@
       0 0 0 20px #c3cbe514;
   }
 }
+
+/* Welcome screen: make Buzzer's three practice paths easy to scan. */
+.tr-welcome-paths{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 2px}
+.tr-welcome-paths a{color:#59664e;font-size:11px;font-weight:650;padding:7px 10px;border:1px solid #e1e5d8;border-radius:999px;background:#f4f6ef;transition:background .18s,border-color .18s}
+.tr-welcome-paths a:hover{background:#e9efdc;border-color:#cbd7b8}
+.tr-welcome-paths a:focus-visible{outline:2px solid #657b22;outline-offset:2px}
+@media(max-height:740px){.tr-welcome-art{min-height:135px}.tr-welcome-paths{gap:5px;margin-top:8px}.tr-welcome-paths a{font-size:10px;padding:6px 8px}}

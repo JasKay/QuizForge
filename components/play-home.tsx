@@ -18,7 +18,7 @@ export function PlayHome({ mastery: _mastery }: { mastery?: MasteryProfile | nul
       </div>
       {format === "team" ? (
         <div className="bz-quiet-options">
-          <Link href="/rooms?host=1&mode=hcasc" className="bz-play-equal-option">
+          <Link href="/rooms?host=1" className="bz-play-equal-option">
             <span><strong>Start a match</strong><small>Create a room, choose a format and invite friends.</small></span><ChevronRight size={18}/>
           </Link>
           <Link href="/rooms" className="bz-play-equal-option">

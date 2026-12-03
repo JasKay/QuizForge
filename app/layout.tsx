@@ -4,6 +4,7 @@ import "./learning.css";
 import "./trivia.css";
 import "./refinement.css";
 import "./mastery.css";
+import "./premium.css";
 import type { Metadata, Viewport } from "next";
 import { DM_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";

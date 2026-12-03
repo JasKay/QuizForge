@@ -20,9 +20,9 @@ export function WelcomeHome() {
           in the know.
         </h1>
         <p className="tr-welcome-intro">
-          Follow a trivia trail. Find your strong suit.
+          Explore trivia, prepare for a competition, or practise with your team.
           <br />
-          Bring something new to the game.
+          One place to get sharper at what you love.
         </p>
         <div className="tr-welcome-art" aria-hidden="true">
           <div className="tr-welcome-backcard" />
@@ -58,6 +58,11 @@ export function WelcomeHome() {
           Get started
           <ArrowRight size={18} />
         </Link>
+        <nav className="tr-welcome-paths" aria-label="Ways to use Buzzer">
+          <Link href="/learn">Everyday trivia</Link>
+          <Link href="/practice">Competition prep</Link>
+          <Link href="/teams">Team practice</Link>
+        </nav>
         <p>No account needed. Save your progress whenever.</p>
         <Link className="tr-welcome-play" href="/play">
           Here for a game? Let's play

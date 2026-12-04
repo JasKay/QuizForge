@@ -11,7 +11,7 @@ export default function BuzzerRouter() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
-  const publicPaths = ["/", "/welcome", "/login", "/signup"];
+  const publicPaths = ["/", "/welcome", "/login", "/signup", "/onboarding"];
   const needsAccount = !publicPaths.includes(path);
 
   useEffect(() => {

@@ -115,6 +115,21 @@ async function api<T>(url: string, body?: Record<string, unknown>): Promise<T> {
     throw Error(data.error || data.message || "Please try again.");
   return data as T;
 }
+function destinationAfterSignup() {
+  try {
+    const setup = JSON.parse(localStorage.getItem("buzzer:onboarding:v1") || "null");
+    if (!setup?.completedAt || !setup.goal) return "/onboarding";
+    localStorage.removeItem("buzzer:onboarding:v1");
+    if (setup.goal === "team") return "/teams";
+    if (setup.goal === "host") return "/play";
+    if (setup.goal === "competition") return "/practice";
+    if (setup.goal === "curiosity") {
+      const subject = Array.isArray(setup.topics) ? setup.topics[0] : undefined;
+      return subject ? `/learn?subject=${encodeURIComponent(subject)}` : "/learn";
+    }
+  } catch {}
+  return "/onboarding";
+}
 function Dialog({
   title,
   children,
@@ -535,7 +550,7 @@ export default function BuzzerApp() {
                 throw Error(
                   data.error.message || "Could not sign in. Please try again.",
                 );
-              router.push(path === "/signup" ? "/onboarding" : "/learn");
+              router.push(path === "/signup" ? destinationAfterSignup() : "/learn");
               router.refresh();
             });
           }}

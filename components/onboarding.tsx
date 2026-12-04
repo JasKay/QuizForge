@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
 import {
   ArrowLeft,
   ArrowRight,
@@ -78,6 +79,8 @@ const destinationByGoal: Record<Goal, { href: string; label: string }> = {
 
 export function Onboarding() {
   const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [goal, setGoal] = useState<Goal | null>(null);
   const [focus, setFocus] = useState<string[]>([]);
@@ -103,7 +106,7 @@ export function Onboarding() {
         JSON.stringify({ goal, topics: focus, completedAt: Date.now() }),
       );
     } catch {}
-    router.push(destination.href);
+    router.push(user ? destination.href : "/signup");
   }
 
   return (
@@ -112,7 +115,13 @@ export function Onboarding() {
         <Link href="/" aria-label="Buzzer home">
           <BuzzerLogo />
         </Link>
-        <p>Your first Buzzer setup</p>
+        {user ? (
+          <p>Your first Buzzer setup</p>
+        ) : (
+          <p>
+            Already have an account? <Link href="/login">Sign in</Link>
+          </p>
+        )}
       </header>
 
       <div className="bz-onboarding-layout">
@@ -261,7 +270,7 @@ export function Onboarding() {
                 className="bz-primary bz-onboarding-continue"
                 onClick={finishOnboarding}
               >
-                {destination.label} <ArrowRight size={18} />
+                {user ? destination.label : "Create my account"} <ArrowRight size={18} />
               </button>
             )}
           </div>

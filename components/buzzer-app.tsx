@@ -152,7 +152,7 @@ function Dialog({
       }}
     >
       <div className="bz-dialog-bar">
-        <span className="bz-eyebrow">BUZZER!</span>
+        <span className="bz-eyebrow">TRIVIA CLAN</span>
         <button
           className="bz-icon-button"
           onClick={onClose}
@@ -503,7 +503,7 @@ export default function BuzzerApp() {
         </Link>
         <div className="bz-auth-layout">
           <section className="bz-auth-intro">
-            <span className="bz-eyebrow">YOUR BUZZER ACCOUNT</span>
+            <span className="bz-eyebrow">YOUR TRIVIA CLAN ACCOUNT</span>
             <h1>Welcome back.</h1>
             <p>Sign in to return to your learning, your teams and your next game.</p>
             <div className="bz-auth-note">

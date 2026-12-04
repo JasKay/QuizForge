@@ -516,8 +516,9 @@ export default function BuzzerApp() {
               <span className="bz-eyebrow">PICK UP WHERE YOU LEFT OFF</span>
               <h2>Sign in</h2>
             </div>
-            <ViewportForm
-          onSubmit={(e) => {
+            <form
+              className="bz-auth-form"
+              onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
             void run(async () => {
@@ -552,12 +553,11 @@ export default function BuzzerApp() {
                 type={passwordVisible ? "text" : "password"}
                 name="password"
                 required
-                minLength={10}
                 maxLength={128}
                 autoComplete={
                   "current-password"
                 }
-                placeholder="At least 10 characters"
+                placeholder="Enter your password"
               />
               <button
                 type="button"
@@ -577,7 +577,7 @@ export default function BuzzerApp() {
             {busy ? "One moment…" : "Sign in"}
             <ArrowRight size={18} />
           </button>
-        </ViewportForm>
+            </form>
         <p className="bz-auth-switch">
           New to Buzzer? <Link href="/onboarding">Get started</Link>
         </p>

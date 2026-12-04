@@ -15,7 +15,7 @@ const paths = {
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.arrow}</svg>`;
 const arrow = icon('arrow');
-const logo = '<span class="logo" aria-label="Buzzer!">Buzzer<b>!</b></span>';
+const logo = '<span class="logo" aria-label="Trivia Clan">Trivia Clan</span>';
 const pages = ['learn', 'play', 'teams'];
 let selected = pages.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'learn';
 const modes = { play: 'practice', teams: 'practice' };

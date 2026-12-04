@@ -27,7 +27,7 @@ export async function readAction(request: Request) {
       request.headers.get("origin"),
     )
   )
-    throw new AppError("Open Buzzer! and try again.", 403);
+    throw new AppError("Open Trivia Clan and try again.", 403);
   if (Number(request.headers.get("content-length") || 0) > 8192)
     throw new AppError("That request is too large.", 413);
   const raw = await request.text();
@@ -53,7 +53,7 @@ export function text(value: unknown, min = 1, max = 80) {
 export function apiError(error: unknown) {
   if (error instanceof AppError)
     return Response.json({ error: error.message }, { status: error.status });
-  console.error("Buzzer request failed", {
+  console.error("Trivia Clan request failed", {
     code: (error as { code?: string })?.code || "unavailable",
   });
   return Response.json(

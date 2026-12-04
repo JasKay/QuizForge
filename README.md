@@ -1,4 +1,4 @@
-# Buzzer!
+# Trivia Clan
 
 Mobile trivia practice at https://hcascquiz.vercel.app.
 The GitHub repository and Vercel project retain their original QuizForge identifiers.
@@ -18,7 +18,7 @@ The GitHub repository and Vercel project retain their original QuizForge identif
 - Team Rooms: paste a room link/code or create a room. The creator is a playing host, not a question reader.
 - My Profile: device progress, accuracy, streak, best Ultimate score, name editing and missed-answer review.
 
-Learn, Play, Mastery and Team use the Buzzer! charcoal, ivory and lime design with bottom navigation. Active game screens hide the app header. Guest games remain available without registration.
+Learn, Play, Mastery and Team use the Trivia Clan charcoal, ivory and lime design with bottom navigation. Active game screens hide the app header. Guest games remain available without registration.
 
 ## Team play
 

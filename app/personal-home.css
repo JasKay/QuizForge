@@ -565,3 +565,48 @@
     border-radius: 14px;
   }
 }
+
+
+/* Trivia Clan identity: a compact mascot lockup that holds up on phones. */
+.bz-logo.tc-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #20231f;
+  font-size: 22px;
+  font-style: normal;
+  font-weight: 760;
+  letter-spacing: -.85px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tc-logo img {
+  display: block;
+  width: 34px;
+  height: 36px;
+  flex: none;
+  object-fit: contain;
+}
+
+.trivia-wordmark .tc-logo {
+  font-size: 18px;
+  letter-spacing: -.55px;
+  gap: 6px;
+}
+
+.trivia-wordmark .tc-logo img {
+  width: 28px;
+  height: 30px;
+}
+
+@media (max-width: 380px) {
+  .bz-header .tc-logo {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .bz-header .tc-logo img {
+    width: 30px;
+    height: 32px;
+  }
+}

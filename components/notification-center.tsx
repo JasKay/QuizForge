@@ -31,7 +31,7 @@ export function NotificationCenter() {
  async function acceptInvite(inviteId:string){
   setStatus("Creating your duel room…");
   try {
-   const response=await fetch("/api/rooms",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"create",name:"Challenger",title:"Buzzer Duel",count:10,seconds:30,correct:10,incorrect:0})});
+   const response=await fetch("/api/rooms",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"create",name:"Challenger",title:"Trivia Clan Duel",count:10,seconds:30,correct:10,incorrect:0})});
    const data=await response.json();
    if(!response.ok || !data.room?.code){setStatus(data.error||"Unable to create a duel room.");return;}
    const code=String(data.room.code);

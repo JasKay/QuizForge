@@ -46,7 +46,7 @@ async function answer(page: Page, correct = true) {
 test.beforeEach(async ({ page }) =>
   page.setViewportSize({ width: 360, height: 640 }),
 );
-test("Buzzer welcome and navigation use real identity and existing game screens fit", async ({
+test("Trivia Clan welcome and navigation use real identity and existing game screens fit", async ({
   page,
 }) => {
   await page.goto("/");
@@ -57,7 +57,7 @@ test("Buzzer welcome and navigation use real identity and existing game screens 
     0,
   );
   await expect(page.locator("nav,footer")).toHaveCount(0);
-  await expect(page.locator(".bz-logo")).toHaveText("Buzzer!");
+  await expect(page.locator(".bz-logo")).toHaveText("Trivia Clan");
   await page.goto("/play");
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),

@@ -18,7 +18,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { subjects } from "@/lib/questions";
-import { BuzzerLogo } from "./buzzer-shell";
+import { TriviaClanLogo } from "./buzzer-shell";
 
 type Goal = "curiosity" | "competition" | "team" | "host";
 
@@ -182,11 +182,11 @@ export function Onboarding() {
   return (
     <main className="bz-onboarding">
       <header className="bz-onboarding-header">
-        <Link href="/" aria-label="Buzzer home">
-          <BuzzerLogo />
+        <Link href="/" aria-label="Trivia Clan home">
+          <TriviaClanLogo />
         </Link>
         {hasAccount ? (
-          <p>Your first Buzzer setup</p>
+          <p>Your first step in Trivia Clan</p>
         ) : (
           <p>
             Already have an account? <Link href="/login">Sign in</Link>
@@ -204,7 +204,7 @@ export function Onboarding() {
               : `GETTING STARTED · 0${step} / 03`}
           </span>
           <h1>
-            {step === 1 && "What brings you to Buzzer?"}
+            {step === 1 && "What brings you to Trivia Clan?"}
             {step === 2 && "Where should we begin?"}
             {step === 3 &&
               (hasAccount
@@ -215,20 +215,20 @@ export function Onboarding() {
                     : goal === "host"
                       ? "Your next great game starts here."
                       : "Your next good question is waiting."
-                : "Make your Buzzer account.")}
+                : "Make your Trivia Clan account.")}
           </h1>
           <p>
             {step === 1 && "Pick the path that feels most like you."}
             {step === 2 && "Choose a few interests. You can change these anytime."}
             {step === 3 &&
               (hasAccount
-                ? "Your Buzzer space is ready. Let’s make the first round count."
+                ? "Your Trivia Clan space is ready. Let’s make the first round count."
                 : "One account keeps your choices and progress with you.")}
           </p>
           {step !== 3 && (
             <div className="bz-onboarding-note">
               <BookOpen size={18} aria-hidden="true" />
-              <span>One Buzzer. A path that fits you.</span>
+              <span>One platform. A path that fits you.</span>
             </div>
           )}
         </section>
@@ -373,7 +373,7 @@ export function Onboarding() {
                 <span />
                 <div><Check size={34} strokeWidth={2.7} /></div>
               </div>
-              <span className="bz-eyebrow">YOUR BUZZER STARTS HERE</span>
+              <span className="bz-eyebrow">YOUR TRIVIA CLAN STARTS HERE</span>
               <h2>
                 {goal === "team"
                   ? "Your team’s next session starts here."
@@ -437,7 +437,7 @@ export function Onboarding() {
                 disabled={busy}
                 onClick={() => void enterBuzzer()}
               >
-                Open my Buzzer <ArrowRight size={18} />
+                Open my space <ArrowRight size={18} />
               </button>
             )}
           </div>

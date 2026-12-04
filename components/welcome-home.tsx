@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight, Globe2, Sparkles } from "lucide-react";
-import { BuzzerLogo } from "./buzzer-shell";
+import { TriviaClanLogo } from "./buzzer-shell";
 export function WelcomeHome() {
   return (
     <div className="buzzer-app tr-welcome">
       <header>
-        <BuzzerLogo />
+        <TriviaClanLogo />
         <Link href="/login">
           Sign in
           <ArrowRight size={15} />

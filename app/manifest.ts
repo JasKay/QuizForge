@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Buzzer! — Learn. Practice. Compete.",
-    short_name: "Buzzer!",
-    description: "Learn, remember, practice and compete with Buzzer.",
+    name: "Trivia Clan — Learn. Practice. Compete.",
+    short_name: "Trivia Clan",
+    description: "Learn, remember, practice and compete with Trivia Clan.",
     id: "/",
     scope: "/",
     orientation: "any",

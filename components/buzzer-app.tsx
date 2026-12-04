@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { BuzzerShell, BuzzerLogo } from "./buzzer-shell";
+import { BuzzerShell, TriviaClanLogo } from "./buzzer-shell";
 import { ViewportForm, ViewportPages, flattenScreens } from "./viewport-pages";
 import { TriviaSession, type TriviaQuestion } from "./trivia-session";
 import { MasteryHome } from "./mastery-home";
@@ -152,7 +152,7 @@ function Dialog({
       }}
     >
       <div className="bz-dialog-bar">
-        <span className="bz-eyebrow">BUZZER!</span>
+        <span className="bz-eyebrow">TRIVIA CLAN</span>
         <button
           className="bz-icon-button"
           onClick={onClose}
@@ -489,7 +489,7 @@ export default function BuzzerApp() {
   if (isPending)
     return (
       <div className="buzzer-app bz-loading" role="status">
-        <BuzzerLogo />
+        <TriviaClanLogo />
         <p>Getting things ready…</p>
       </div>
     );
@@ -499,11 +499,11 @@ export default function BuzzerApp() {
     return (
       <div className="buzzer-app bz-auth">
         <Link href="/" aria-label="Home">
-          <BuzzerLogo />
+          <TriviaClanLogo />
         </Link>
         <div className="bz-auth-layout">
           <section className="bz-auth-intro">
-            <span className="bz-eyebrow">YOUR BUZZER ACCOUNT</span>
+            <span className="bz-eyebrow">YOUR TRIVIA CLAN ACCOUNT</span>
             <h1>Welcome back.</h1>
             <p>Sign in to return to your learning, your teams and your next game.</p>
             <div className="bz-auth-note">
@@ -579,10 +579,10 @@ export default function BuzzerApp() {
           </button>
             </form>
         <p className="bz-auth-switch">
-          New to Buzzer? <Link href="/onboarding">Get started</Link>
+          New to Trivia Clan? <Link href="/onboarding">Get started</Link>
         </p>
             <Link className="bz-text-button" href="/">
-              Back to Buzzer
+              Back to Trivia Clan
             </Link>
           </section>
         </div>

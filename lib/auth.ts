@@ -8,7 +8,7 @@ function createAuth() {
       "Accounts are temporarily unavailable. Please try again shortly.",
     );
   return betterAuth({
-    appName: "Buzzer!",
+    appName: "Trivia Clan",
     secret: process.env.BETTER_AUTH_SECRET,
     baseURL: process.env.BETTER_AUTH_URL,
     database: new Pool({

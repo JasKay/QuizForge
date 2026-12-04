@@ -43,24 +43,24 @@ export async function POST(request: Request) {
     if (recent[0]?.count >= 5) throw new AppError("You’ve sent a few suggestions today. Try again tomorrow.", 429);
     const [saved] = await db`insert into buzzer.player_feedback (user_id, sender_name, message) values (${user.id}, ${user.name?.slice(0, 80) || "Player"}, ${message}) returning id`;
     const apiKey = process.env.RESEND_API_KEY;
-    if (!apiKey) return json({ error: "Saved in Buzzer, but email delivery isn’t set up yet." }, 503);
+    if (!apiKey) return json({ error: "Saved in Trivia Clan, but email delivery isn’t set up yet." }, 503);
     let delivered = false;
     try {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `buzzer-feedback-${saved.id}` },
         body: JSON.stringify({
-          from: process.env.BUZZER_FEEDBACK_FROM_EMAIL || "Buzzer <onboarding@resend.dev>",
+          from: process.env.BUZZER_FEEDBACK_FROM_EMAIL || "Trivia Clan <onboarding@resend.dev>",
           to: [ownerEmail],
-          subject: "Buzzer improvement suggestion",
-          text: `New suggestion from ${user.name || "a Buzzer player"} (${user.email}).\n\n${message}`,
+          subject: "Trivia Clan improvement suggestion",
+          text: `New suggestion from ${user.name || "a Trivia Clan player"} (${user.email}).\n\n${message}`,
         }),
       });
       delivered = response.ok;
     } catch {
       delivered = false;
     }
-    if (!delivered) return json({ error: "Saved in Buzzer, but the email could not be delivered. Please try again later." }, 503);
+    if (!delivered) return json({ error: "Saved in Trivia Clan, but the email could not be delivered. Please try again later." }, 503);
     await db`update buzzer.player_feedback set email_sent_at = now() where id = ${saved.id}`;
     return json({ ok: true });
   } catch (error) {

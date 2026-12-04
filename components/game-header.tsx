@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { unlockSound } from "@/lib/game";
 import { ArrowLeft, UserRound } from "lucide-react";
+import { TriviaClanLogo } from "./buzzer-shell";
 export function GameHeader(_: { name?: string; xp?: number }) {
   useEffect(() => {
     const resize = () =>
@@ -27,7 +28,7 @@ export function GameHeader(_: { name?: string; xp?: number }) {
     <header className="trivia-header">
       {home ? (
         <Link href="/learn" className="trivia-wordmark">
-          Buzzer<span>!</span>
+          <TriviaClanLogo />
         </Link>
       ) : (
         <Link href="/play" className="trivia-back" aria-label="Home">
@@ -36,7 +37,7 @@ export function GameHeader(_: { name?: string; xp?: number }) {
       )}
       {!home && (
         <Link href="/learn" className="trivia-wordmark">
-          Buzzer<span>!</span>
+          <TriviaClanLogo />
         </Link>
       )}
       <Link href="/account" className="trivia-profile" aria-label="My Profile">

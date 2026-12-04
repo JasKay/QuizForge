@@ -1,5 +1,5 @@
-/* Buzzer PWA: cache the public shell, never cache private or live game data. */
-const CACHE = "buzzer-shell-v1";
+/* Trivia Clan PWA: cache the public shell, never cache private or live game data. */
+const CACHE = "trivia-clan-shell-v1";
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg", "/offline"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(["/offline", "/icon.svg"])));
@@ -21,7 +21,7 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data?.json() || {}; } catch {}
-  event.waitUntil(self.registration.showNotification("Buzzer! — Keep your streak going", {
+  event.waitUntil(self.registration.showNotification("Trivia Clan — Keep your streak going", {
     body: typeof data.body === "string" ? data.body : "A few minutes of practice today can help your recall tomorrow.",
     icon: "/icon.svg",
     badge: "/icon.svg",

@@ -30,6 +30,7 @@ export default function BuzzerRouter() {
     "/",
     "/welcome",
     "/learn",
+    "/home",
     "/play",
     "/teams",
     "/mastery",

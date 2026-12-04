@@ -116,7 +116,7 @@ export function BuzzerHome({ name }: { name?: string }) {
       <header className="bz-personal-heading">
         <div>
           <p className="bz-eyebrow">{page.eyebrow}</p>
-          <h1>{firstName ? `Good to have you here, ${firstName}.` : "Welcome to your Buzzer space."}</h1>
+          <h1>{firstName ? `Good to have you here, ${firstName}.` : "Welcome to Trivia Clan."}</h1>
         </div>
         <span className="bz-personal-mark" aria-hidden="true"><HeroIcon size={21} /></span>
       </header>

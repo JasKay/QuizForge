@@ -607,8 +607,8 @@ export default function BuzzerApp() {
             {path === "/signup" ? "Sign in" : "Create an account"}
           </Link>
         </p>
-        <Link className="bz-text-button" href="/play">
-          Explore games first
+        <Link className="bz-text-button" href="/">
+          Back to Buzzer
         </Link>
       </div>
     );

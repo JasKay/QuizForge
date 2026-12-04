@@ -189,7 +189,7 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
     const url = window.location.origin + "/rooms?code=" + r.code;
     try {
       if (navigator.share)
-        await navigator.share({ title: "Buzzer! room", url });
+        await navigator.share({ title: "Trivia Clan room", url });
       else {
         await navigator.clipboard.writeText(url);
         setCopied(true);

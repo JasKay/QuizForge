@@ -22,7 +22,7 @@ async function matchAccess(
   );
   if (!matches.length) return null;
   const session = await getAuth().api.getSession({ headers: request.headers });
-  if (!session) throw Error("Join this match with your Buzzer! account.");
+  if (!session) throw Error("Join this match with your Trivia Clan account.");
   const members = await database().query(
     "select team_id from buzzer.members where user_id=$1 and team_id in ($2,$3)",
     [session.user.id, matches[0].from_team, matches[0].to_team],
@@ -35,7 +35,7 @@ async function matchAccess(
       [code, hash(token || ""), session.user.id],
     );
     if (!bound.length)
-      throw Error("Join this match with your Buzzer! account.");
+      throw Error("Join this match with your Trivia Clan account.");
   }
   return {
     userId: session.user.id,

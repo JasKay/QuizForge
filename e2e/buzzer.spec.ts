@@ -30,7 +30,7 @@ previewTest(
   },
 );
 
-test("Buzzer accounts persist learning, teams join by code, and captains arrange a live match", async ({
+test("Trivia Clan accounts persist learning, teams join by code, and captains arrange a live match", async ({
   browser,
   baseURL,
 }) => {
@@ -114,7 +114,7 @@ test("Buzzer accounts persist learning, teams join by code, and captains arrange
         ),
       guestLesson.data.questions[0],
     );
-    await signup(one, emails[0], "Buzzer QA One");
+    await signup(one, emails[0], "Trivia Clan QA One");
     const lesson = await api(one, "/api/learn?trail=trail-geography");
     expect(lesson.status).toBe(200);
     expect(lesson.data.questions).toHaveLength(5);
@@ -187,12 +187,12 @@ test("Buzzer accounts persist learning, teams join by code, and captains arrange
     await one.setViewportSize({ width: 390, height: 844 });
     await one.screenshot({ path: "artifacts/buzzer-trivia-team.png" });
     await one.getByRole("tab", { name: "People", exact: true }).click();
-    await expect(one.getByText("Buzzer QA One", { exact: true })).toBeVisible();
+    await expect(one.getByText("Trivia Clan QA One", { exact: true })).toBeVisible();
     await one.getByRole("tab", { name: "Overview", exact: true }).click();
     expect(teamA.stats.xp).toBe(60);
     expect(teamA.stats.active).toBe(1);
     two = await (await context()).newPage();
-    await signup(two, emails[1], "Buzzer QA Two");
+    await signup(two, emails[1], "Trivia Clan QA Two");
     expect((await api(two, "/api/learn")).data.total).toBe(0);
     await two.goto("/teams");
     await two
@@ -273,7 +273,7 @@ test("Buzzer accounts persist learning, teams join by code, and captains arrange
     const joined = await api(two, "/api/rooms", {
       action: "join",
       code,
-      name: "Buzzer QA Two",
+      name: "Trivia Clan QA Two",
     });
     expect(joined.status).toBe(200);
     expect(

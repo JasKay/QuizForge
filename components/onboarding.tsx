@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
@@ -11,6 +11,8 @@ import {
   BriefcaseBusiness,
   Check,
   Compass,
+  Eye,
+  EyeOff,
   Flag,
   PartyPopper,
   UsersRound,
@@ -84,6 +86,15 @@ export function Onboarding() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [goal, setGoal] = useState<Goal | null>(null);
   const [focus, setFocus] = useState<string[]>([]);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [accountCreated, setAccountCreated] = useState(false);
+  const [preferencesSaved, setPreferencesSaved] = useState(false);
+  const hasAccount = !!user || accountCreated;
 
   const selectedGoal = goals.find((item) => item.id === goal);
   const destination = goal ? destinationByGoal[goal] : null;
@@ -98,7 +109,7 @@ export function Onboarding() {
     );
   }
 
-  function finishOnboarding() {
+  function saveSetupOnDevice() {
     if (!goal || !destination) return;
     try {
       localStorage.setItem(
@@ -106,7 +117,66 @@ export function Onboarding() {
         JSON.stringify({ goal, topics: focus, completedAt: Date.now() }),
       );
     } catch {}
-    router.push(user ? destination.href : "/signup");
+  }
+
+  async function savePreferences() {
+    if (!goal) return false;
+    try {
+      const response = await fetch("/api/preferences", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goal, focus }),
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw Error(data.error || "Your starting preferences couldn’t be saved.");
+      }
+      setPreferencesSaved(true);
+      setNotice("");
+      return true;
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Please try again.");
+      return false;
+    }
+  }
+
+  async function createAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!goal || busy) return;
+    saveSetupOnDevice();
+    setBusy(true);
+    setNotice("");
+    try {
+      const result = await authClient.signUp.email({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+      if (result.error)
+        throw Error(result.error.message || "Couldn’t create your account. Please try again.");
+      setAccountCreated(true);
+      const saved = await savePreferences();
+      if (!saved)
+        setNotice("Your account is ready. We couldn’t sync your choices yet; try again before you continue.");
+      router.refresh();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Couldn’t create your account. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function enterBuzzer() {
+    if (!goal || !destination || busy) return;
+    setBusy(true);
+    try {
+      if (!preferencesSaved && !(await savePreferences())) return;
+      saveSetupOnDevice();
+      router.push("/home");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -115,7 +185,7 @@ export function Onboarding() {
         <Link href="/" aria-label="Buzzer home">
           <BuzzerLogo />
         </Link>
-        {user ? (
+        {hasAccount ? (
           <p>Your first Buzzer setup</p>
         ) : (
           <p>
@@ -127,17 +197,33 @@ export function Onboarding() {
       <div className="bz-onboarding-layout">
         <section className="bz-onboarding-intro">
           <span className="bz-eyebrow">
-            {step === 3 ? "YOU’RE READY" : `GETTING STARTED · 0${step} / 03`}
+            {step === 3
+              ? hasAccount
+                ? "YOU’RE READY · 03 / 03"
+                : "CREATE YOUR ACCOUNT · 03 / 03"
+              : `GETTING STARTED · 0${step} / 03`}
           </span>
           <h1>
             {step === 1 && "What brings you to Buzzer?"}
             {step === 2 && "Where should we begin?"}
-            {step === 3 && "Your next good question is waiting."}
+            {step === 3 &&
+              (hasAccount
+                ? goal === "team"
+                  ? "Your team’s next session starts here."
+                  : goal === "competition"
+                    ? "Your preparation starts here."
+                    : goal === "host"
+                      ? "Your next great game starts here."
+                      : "Your next good question is waiting."
+                : "Make your Buzzer account.")}
           </h1>
           <p>
             {step === 1 && "Pick the path that feels most like you."}
             {step === 2 && "Choose a few interests. You can change these anytime."}
-            {step === 3 && "Your Buzzer space is ready. Let’s make the first round count."}
+            {step === 3 &&
+              (hasAccount
+                ? "Your Buzzer space is ready. Let’s make the first round count."
+                : "One account keeps your choices and progress with you.")}
           </p>
           {step !== 3 && (
             <div className="bz-onboarding-note">
@@ -209,7 +295,74 @@ export function Onboarding() {
             </div>
           )}
 
-          {step === 3 && goal && selectedGoal && destination && (
+          {step === 3 && goal && selectedGoal && destination && !hasAccount && (
+            <form className="bz-onboarding-account" onSubmit={createAccount}>
+              <label>
+                Your name
+                <input
+                  autoComplete="name"
+                  maxLength={48}
+                  minLength={2}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="What should we call you?"
+                  required
+                  value={name}
+                />
+              </label>
+              <label>
+                Email address
+                <input
+                  autoComplete="email"
+                  maxLength={254}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@example.com"
+                  required
+                  type="email"
+                  value={email}
+                />
+              </label>
+              <label>
+                Password
+                <span className="bz-onboarding-password">
+                  <input
+                    autoComplete="new-password"
+                    maxLength={128}
+                    minLength={10}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="At least 10 characters"
+                    required
+                    type={passwordVisible ? "text" : "password"}
+                    value={password}
+                  />
+                  <button
+                    aria-label={passwordVisible ? "Hide password" : "Show password"}
+                    onClick={() => setPasswordVisible((visible) => !visible)}
+                    type="button"
+                  >
+                    {passwordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </span>
+              </label>
+              {notice && (
+                <p className="bz-onboarding-error" role="alert">
+                  {notice}
+                </p>
+              )}
+              <button
+                className="bz-primary bz-onboarding-continue"
+                disabled={busy}
+                type="submit"
+              >
+                {busy ? "Creating your account…" : "Create account & start"}
+                <ArrowRight size={18} />
+              </button>
+              <p className="bz-onboarding-account-note">
+                Your account will work on your other devices too.
+              </p>
+            </form>
+          )}
+
+          {step === 3 && goal && selectedGoal && destination && hasAccount && (
             <div className="bz-onboarding-celebration">
               <div className="bz-onboarding-confetti" aria-hidden="true">
                 <span />
@@ -221,7 +374,15 @@ export function Onboarding() {
                 <div><Check size={34} strokeWidth={2.7} /></div>
               </div>
               <span className="bz-eyebrow">YOUR BUZZER STARTS HERE</span>
-              <h2>A little curiosity goes a long way.</h2>
+              <h2>
+                {goal === "team"
+                  ? "Your team’s next session starts here."
+                  : goal === "competition"
+                    ? "Your prep starts now."
+                    : goal === "host"
+                      ? "Your next great game starts here."
+                      : "A little curiosity goes a long way."}
+              </h2>
               <p>
                 Your path: <strong>{selectedGoal.title}</strong>.{" "}
                 {focus.length > 0
@@ -232,6 +393,11 @@ export function Onboarding() {
                 <PartyPopper size={17} aria-hidden="true" />
                 <span>All set. Your first round is one tap away.</span>
               </div>
+              {notice && (
+                <p className="bz-onboarding-error" role="alert">
+                  {notice}
+                </p>
+              )}
             </div>
           )}
 
@@ -264,13 +430,14 @@ export function Onboarding() {
                 Finish setup <ArrowRight size={18} />
               </button>
             )}
-            {step === 3 && destination && (
+            {step === 3 && destination && hasAccount && (
               <button
                 type="button"
                 className="bz-primary bz-onboarding-continue"
-                onClick={finishOnboarding}
+                disabled={busy}
+                onClick={() => void enterBuzzer()}
               >
-                {user ? destination.label : "Create my account"} <ArrowRight size={18} />
+                Open my Buzzer <ArrowRight size={18} />
               </button>
             )}
           </div>

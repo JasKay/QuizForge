@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  Check,
   Eye,
   EyeOff,
   LogOut,
@@ -29,6 +30,7 @@ import { TeamsHome } from "./teams-home";
 import { WelcomeHome } from "./welcome-home";
 import { LearnJourney } from "./learn-journey";
 import { Onboarding } from "./onboarding";
+import { BuzzerHome } from "./buzzer-home";
 import { saveGuestRecall, clearGuestRecalls } from "@/lib/guest-learning";
 
 type Catalog = {
@@ -114,21 +116,6 @@ async function api<T>(url: string, body?: Record<string, unknown>): Promise<T> {
   if (!response.ok)
     throw Error(data.error || data.message || "Please try again.");
   return data as T;
-}
-function destinationAfterSignup() {
-  try {
-    const setup = JSON.parse(localStorage.getItem("buzzer:onboarding:v1") || "null");
-    if (!setup?.completedAt || !setup.goal) return "/onboarding";
-    localStorage.removeItem("buzzer:onboarding:v1");
-    if (setup.goal === "team") return "/teams";
-    if (setup.goal === "host") return "/play";
-    if (setup.goal === "competition") return "/practice";
-    if (setup.goal === "curiosity") {
-      const subject = Array.isArray(setup.topics) ? setup.topics[0] : undefined;
-      return subject ? `/learn?subject=${encodeURIComponent(subject)}` : "/learn";
-    }
-  } catch {}
-  return "/onboarding";
 }
 function Dialog({
   title,
@@ -312,6 +299,11 @@ export default function BuzzerApp() {
     return data;
   }, []);
   useEffect(() => {
+    if (path === "/home") {
+      setLoading(false);
+      setNotice("");
+      return;
+    }
     if (path === "/onboarding") {
       setLoading(false);
       setNotice("");
@@ -502,79 +494,53 @@ export default function BuzzerApp() {
       </div>
     );
   if ((path === "/" || path === "/welcome") && !user) return <WelcomeHome />;
-  if (path === "/login" || path === "/signup")
+  if (path === "/onboarding" || path === "/signup") return <Onboarding />;
+  if (path === "/login")
     return (
       <div className="buzzer-app bz-auth">
         <Link href="/" aria-label="Home">
           <BuzzerLogo />
         </Link>
-        <div className="bz-auth-heading">
-          <span className="bz-eyebrow">YOUR OWN LITTLE EDGE</span>
-          <h1>
-            {path === "/signup" ? (
-              <>
-                A curious mind.
-                <br />A place to grow.
-              </>
-            ) : (
-              <>
-                Back for
-                <br />
-                another round?
-              </>
-            )}
-          </h1>
-          <p>
-            {path === "/signup"
-              ? "Your progress. Your team. Your next good question."
-              : "Sign in to pick up where you left off."}
-          </p>
-        </div>
-        <ViewportForm
+        <div className="bz-auth-layout">
+          <section className="bz-auth-intro">
+            <span className="bz-eyebrow">YOUR BUZZER ACCOUNT</span>
+            <h1>Welcome back.</h1>
+            <p>Sign in to return to your learning, your teams and your next game.</p>
+            <div className="bz-auth-note">
+              <Check size={17} aria-hidden="true" />
+              <span>Your progress follows your account across devices.</span>
+            </div>
+          </section>
+          <section className="bz-auth-panel">
+            <div className="bz-auth-panel-heading">
+              <span className="bz-eyebrow">PICK UP WHERE YOU LEFT OFF</span>
+              <h2>Sign in</h2>
+            </div>
+            <ViewportForm
           onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
             void run(async () => {
-              const data =
-                path === "/signup"
-                  ? await authClient.signUp.email({
-                      name: String(f.get("name")).trim(),
-                      email: String(f.get("email")).trim(),
-                      password: String(f.get("password")),
-                    })
-                  : await authClient.signIn.email({
-                      email: String(f.get("email")).trim(),
-                      password: String(f.get("password")),
-                    });
+              const data = await authClient.signIn.email({
+                email: String(f.get("email")).trim(),
+                password: String(f.get("password")),
+              });
               if (data.error)
                 throw Error(
                   data.error.message || "Could not sign in. Please try again.",
                 );
-              router.push(path === "/signup" ? destinationAfterSignup() : "/learn");
+              router.push("/home");
               router.refresh();
             });
           }}
         >
-          {path === "/signup" && (
-            <label>
-              Your name
-              <input
-                name="name"
-                autoComplete="name"
-                required
-                minLength={2}
-                maxLength={48}
-                placeholder="What should we call you?"
-              />
-            </label>
-          )}
           <label>
             Email
             <input
               type="email"
               name="email"
               required
-              autoComplete="email"
+              autoComplete="username"
               maxLength={254}
               placeholder="you@example.com"
             />
@@ -589,7 +555,7 @@ export default function BuzzerApp() {
                 minLength={10}
                 maxLength={128}
                 autoComplete={
-                  path === "/signup" ? "new-password" : "current-password"
+                  "current-password"
                 }
                 placeholder="At least 10 characters"
               />
@@ -608,26 +574,20 @@ export default function BuzzerApp() {
             </p>
           )}
           <button type="submit" className="bz-primary" disabled={busy}>
-            {busy
-              ? "One moment…"
-              : path === "/signup"
-                ? "Create account"
-                : "Sign in"}
+            {busy ? "One moment…" : "Sign in"}
             <ArrowRight size={18} />
           </button>
         </ViewportForm>
         <p className="bz-auth-switch">
-          {path === "/signup" ? "Already playing?" : "New here?"}{" "}
-          <Link href={path === "/signup" ? "/login" : "/signup"}>
-            {path === "/signup" ? "Sign in" : "Create an account"}
-          </Link>
+          New to Buzzer? <Link href="/onboarding">Get started</Link>
         </p>
-        <Link className="bz-text-button" href="/">
-          Back to Buzzer
-        </Link>
+            <Link className="bz-text-button" href="/">
+              Back to Buzzer
+            </Link>
+          </section>
+        </div>
       </div>
     );
-  if (path === "/onboarding") return <Onboarding />;
   const learned = progress?.catalog.reduce((n, l) => n + l.learned, 0) || 0,
     team = teams?.team,
     owner = team?.owner_id === user?.id;
@@ -650,6 +610,7 @@ export default function BuzzerApp() {
           Refreshing your space…
         </p>
       )}
+      {path === "/home" && <BuzzerHome name={user?.name} />}
       {(path === "/" || path === "/learn" || path === "/dashboard") && (
         <LearnJourney
           mastery={mastery}

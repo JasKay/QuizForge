@@ -58,6 +58,7 @@ async function main() {
       "014_standalone_ultimate",
       "015_notifications_presence",
       "016_duel_rooms",
+      "018_user_preferences",
     ]) {
       const applied = await db.query(
         "select name from public.quizforge_migrations where name=$1",

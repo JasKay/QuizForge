@@ -4,11 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   BriefcaseBusiness,
+  Check,
   Compass,
   Flag,
+  PartyPopper,
   UsersRound,
 } from "lucide-react";
 import { subjects } from "@/lib/questions";
@@ -25,7 +28,7 @@ const goals: {
   {
     id: "curiosity",
     title: "Explore and learn",
-    description: "Find a trail that catches your eye.",
+    description: "Find a subject that catches your eye.",
     Icon: Compass,
   },
   {
@@ -37,13 +40,13 @@ const goals: {
   {
     id: "team",
     title: "Practise with a team",
-    description: "Keep practice going between sessions.",
+    description: "Keep practice moving between sessions.",
     Icon: UsersRound,
   },
   {
     id: "host",
     title: "Bring a group together",
-    description: "Play a trivia round with friends or colleagues.",
+    description: "Make a good game for friends or colleagues.",
     Icon: BriefcaseBusiness,
   },
 ];
@@ -59,46 +62,48 @@ const starterTopics = [
   "African American History",
 ].filter((subject) => subjects.includes(subject));
 
+const focusByGoal: Record<Goal, string[]> = {
+  curiosity: starterTopics,
+  competition: ["HCASC", "Quizbowl", "Jeopardy", "General trivia"],
+  team: ["HCASC", "Quizbowl", "General knowledge", "Company social"],
+  host: ["Quick quiz", "Team trivia", "Ultimate Challenge", "Custom round"],
+};
+
+const destinationByGoal: Record<Goal, { href: string; label: string }> = {
+  curiosity: { href: "/learn", label: "Start exploring" },
+  competition: { href: "/practice", label: "Start practice" },
+  team: { href: "/teams", label: "Go to your team" },
+  host: { href: "/play", label: "Choose a game" },
+};
+
 export function Onboarding() {
   const router = useRouter();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [goal, setGoal] = useState<Goal | null>(null);
-  const [topics, setTopics] = useState<string[]>([]);
+  const [focus, setFocus] = useState<string[]>([]);
 
-  function toggleTopic(subject: string) {
-    setTopics((current) =>
-      current.includes(subject)
-        ? current.filter((item) => item !== subject)
+  const selectedGoal = goals.find((item) => item.id === goal);
+  const destination = goal ? destinationByGoal[goal] : null;
+
+  function toggleFocus(item: string) {
+    setFocus((current) =>
+      current.includes(item)
+        ? current.filter((value) => value !== item)
         : current.length < 3
-          ? [...current, subject]
+          ? [...current, item]
           : current,
     );
   }
 
-  function continueToBuzzer() {
-    if (!goal) return;
-
+  function finishOnboarding() {
+    if (!goal || !destination) return;
     try {
       localStorage.setItem(
         "buzzer:onboarding:v1",
-        JSON.stringify({ goal, topics, completedAt: Date.now() }),
+        JSON.stringify({ goal, topics: focus, completedAt: Date.now() }),
       );
     } catch {}
-
-    if (goal === "team") {
-      router.push("/teams");
-      return;
-    }
-    if (goal === "host") {
-      router.push("/play");
-      return;
-    }
-    if (goal === "competition") {
-      router.push("/practice");
-      return;
-    }
-
-    const subject = topics[0];
-    router.push(subject ? `/learn?subject=${encodeURIComponent(subject)}` : "/learn");
+    router.push(destination.href);
   }
 
   return (
@@ -107,118 +112,158 @@ export function Onboarding() {
         <Link href="/" aria-label="Buzzer home">
           <BuzzerLogo />
         </Link>
-        <p>
-          Already have an account? <Link href="/login">Sign in</Link>
-        </p>
+        <p>Your first Buzzer setup</p>
       </header>
 
       <div className="bz-onboarding-layout">
         <section className="bz-onboarding-intro">
-          <span className="bz-eyebrow">A GOOD PLACE TO BEGIN</span>
-          <h1>What brings you to Buzzer?</h1>
+          <span className="bz-eyebrow">
+            {step === 3 ? "YOU’RE READY" : `GETTING STARTED · 0${step} / 03`}
+          </span>
+          <h1>
+            {step === 1 && "What brings you to Buzzer?"}
+            {step === 2 && "Where should we begin?"}
+            {step === 3 && "Your next good question is waiting."}
+          </h1>
           <p>
-            Choose what you came for. You can switch paths anytime.
+            {step === 1 && "Pick the path that feels most like you."}
+            {step === 2 && "Choose a few interests. You can change these anytime."}
+            {step === 3 && "Your Buzzer space is ready. Let’s make the first round count."}
           </p>
-          <div className="bz-onboarding-note">
-            <BookOpen size={18} aria-hidden="true" />
-            <span>One Buzzer. A path that fits you.</span>
-          </div>
+          {step !== 3 && (
+            <div className="bz-onboarding-note">
+              <BookOpen size={18} aria-hidden="true" />
+              <span>One Buzzer. A path that fits you.</span>
+            </div>
+          )}
         </section>
 
-        <section className="bz-onboarding-choice" aria-label="Choose your starting point">
-          <div className="bz-onboarding-options" role="group" aria-label="What brings you to Buzzer?">
-            {goals.map(({ id, title, description, Icon }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={goal === id}
-                className={`bz-onboarding-option${goal === id ? " is-selected" : ""}`}
-                onClick={() => setGoal(id)}
-              >
-                <span className="bz-onboarding-option-icon">
-                  <Icon size={19} aria-hidden="true" />
-                </span>
-                <span className="bz-onboarding-option-copy">
-                  <strong>{title}</strong>
-                  <small>{description}</small>
-                </span>
-                <span className="bz-onboarding-radio" aria-hidden="true" />
-              </button>
+        <section className="bz-onboarding-choice" aria-live="polite">
+          <div className="bz-onboarding-progress" aria-label={`Step ${step} of 3`}>
+            {[1, 2, 3].map((value) => (
+              <span
+                key={value}
+                className={value <= step ? "is-complete" : ""}
+                aria-hidden="true"
+              />
             ))}
           </div>
 
-          {goal && (
-            <div className="bz-onboarding-detail" aria-live="polite">
-              {goal === "curiosity" && (
-                <>
-                  <div className="bz-onboarding-detail-head">
-                    <div>
-                      <span className="bz-eyebrow">YOUR FIRST FOCUS</span>
-                      <h2>What are you curious about?</h2>
-                    </div>
-                    <span className="bz-onboarding-limit">Choose up to 3</span>
-                  </div>
-                  <div className="bz-onboarding-chips" role="group" aria-label="Topics to explore">
-                    {starterTopics.map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        aria-pressed={topics.includes(item)}
-                        className={topics.includes(item) ? "is-selected" : ""}
-                        onClick={() => toggleTopic(item)}
-                      >
-                        {item}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
+          {step === 1 && (
+            <div className="bz-onboarding-options" role="group" aria-label="Choose your path">
+              {goals.map(({ id, title, description, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={goal === id}
+                  className={`bz-onboarding-option${goal === id ? " is-selected" : ""}`}
+                  onClick={() => setGoal(id)}
+                >
+                  <span className="bz-onboarding-option-icon">
+                    <Icon size={19} aria-hidden="true" />
+                  </span>
+                  <span className="bz-onboarding-option-copy">
+                    <strong>{title}</strong>
+                    <small>{description}</small>
+                  </span>
+                  <span className="bz-onboarding-radio" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
 
-              {goal === "competition" && (
-                <div className="bz-onboarding-next-step">
-                  <span className="bz-eyebrow">YOUR NEXT STEP</span>
-                  <h2>Jump into a focused practice round.</h2>
-                  <p>Answer, review, and keep building your range.</p>
+          {step === 2 && goal && selectedGoal && (
+            <div className="bz-onboarding-focus">
+              <div className="bz-onboarding-detail-head">
+                <div>
+                  <span className="bz-eyebrow">YOUR STARTING POINT</span>
+                  <h2>{selectedGoal.title}</h2>
                 </div>
-              )}
+                <span className="bz-onboarding-limit">Choose up to 3</span>
+              </div>
+              <p className="bz-onboarding-focus-copy">
+                Pick anything that interests you. Or leave this open and explore as you go.
+              </p>
+              <div className="bz-onboarding-chips" role="group" aria-label="Choose topics or formats">
+                {focusByGoal[goal].map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={focus.includes(item)}
+                    className={focus.includes(item) ? "is-selected" : ""}
+                    onClick={() => toggleFocus(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
-              {goal === "team" && (
-                <div className="bz-onboarding-next-step">
-                  <span className="bz-eyebrow">YOUR NEXT STEP</span>
-                  <h2>Create or join your team.</h2>
-                  <p>Set it up on the Teams page.</p>
-                </div>
-              )}
-
-              {goal === "host" && (
-                <div className="bz-onboarding-next-step">
-                  <span className="bz-eyebrow">YOUR NEXT STEP</span>
-                  <h2>Create a room, then invite your group.</h2>
-                  <p>Choose a format and share the room code from Play.</p>
-                </div>
-              )}
+          {step === 3 && goal && selectedGoal && destination && (
+            <div className="bz-onboarding-celebration">
+              <div className="bz-onboarding-confetti" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+                <span />
+                <span />
+                <span />
+                <div><Check size={34} strokeWidth={2.7} /></div>
+              </div>
+              <span className="bz-eyebrow">YOUR BUZZER STARTS HERE</span>
+              <h2>A little curiosity goes a long way.</h2>
+              <p>
+                Your path: <strong>{selectedGoal.title}</strong>.{" "}
+                {focus.length > 0
+                  ? `We’ve added ${focus.join(", ")} to your starting mix.`
+                  : "Choose a topic or format whenever you’re ready."}
+              </p>
+              <div className="bz-onboarding-ready">
+                <PartyPopper size={17} aria-hidden="true" />
+                <span>All set. Your first round is one tap away.</span>
+              </div>
             </div>
           )}
 
           <div className="bz-onboarding-actions">
-            <button
-              type="button"
-              className="bz-primary bz-onboarding-continue"
-              disabled={!goal}
-              onClick={continueToBuzzer}
-            >
-              {goal === "team"
-                ? "Go to Teams"
-                : goal === "host"
-                  ? "Choose a game"
-                  : goal === "competition"
-                    ? "Start practice"
-                    : "Start exploring"}
-              <ArrowRight size={18} />
-            </button>
-            <Link href="/learn" className="bz-onboarding-skip">
-              Skip setup
-            </Link>
+            {step > 1 && (
+              <button
+                type="button"
+                className="bz-onboarding-back"
+                onClick={() => setStep((current) => (current === 3 ? 2 : 1))}
+              >
+                <ArrowLeft size={16} /> Back
+              </button>
+            )}
+            {step === 1 && (
+              <button
+                type="button"
+                className="bz-primary bz-onboarding-continue"
+                disabled={!goal}
+                onClick={() => setStep(2)}
+              >
+                Continue <ArrowRight size={18} />
+              </button>
+            )}
+            {step === 2 && (
+              <button
+                type="button"
+                className="bz-primary bz-onboarding-continue"
+                onClick={() => setStep(3)}
+              >
+                Finish setup <ArrowRight size={18} />
+              </button>
+            )}
+            {step === 3 && destination && (
+              <button
+                type="button"
+                className="bz-primary bz-onboarding-continue"
+                onClick={finishOnboarding}
+              >
+                {destination.label} <ArrowRight size={18} />
+              </button>
+            )}
           </div>
         </section>
       </div>

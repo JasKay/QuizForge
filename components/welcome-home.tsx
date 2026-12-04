@@ -58,16 +58,7 @@ export function WelcomeHome() {
           Get started
           <ArrowRight size={18} />
         </Link>
-        <nav className="tr-welcome-paths" aria-label="Ways to use Buzzer">
-          <Link href="/learn">Everyday trivia</Link>
-          <Link href="/practice">Competition prep</Link>
-          <Link href="/teams">Team practice</Link>
-        </nav>
-        <p>No account needed. Save your progress whenever.</p>
-        <Link className="tr-welcome-play" href="/play">
-          Here for a game? Let's play
-          <ArrowRight size={15} />
-        </Link>
+        <p>Create your free account to start playing and keep your progress.</p>
       </section>
     </div>
   );

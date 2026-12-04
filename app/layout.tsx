@@ -25,11 +25,11 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Buzzer! — Learn. Practice. Compete.",
-  applicationName: "Buzzer!",
+  title: "Trivia Clan — Learn. Practice. Compete.",
+  applicationName: "Trivia Clan",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Buzzer!" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Trivia Clan" },
   description:
     "Follow connected trivia trails, discover something new, and bring your knowledge to category games, Ultimate Challenge, and multiplayer HCASC-style matches.",
 };

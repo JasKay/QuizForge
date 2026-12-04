@@ -373,7 +373,7 @@ export function Onboarding() {
                 <span />
                 <div><Check size={34} strokeWidth={2.7} /></div>
               </div>
-              <span className="bz-eyebrow">YOUR BUZZER STARTS HERE</span>
+              <span className="bz-eyebrow">YOUR TRIVIA CLAN STARTS HERE</span>
               <h2>
                 {goal === "team"
                   ? "Your team’s next session starts here."

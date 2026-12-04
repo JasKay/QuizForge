@@ -17,6 +17,7 @@ export default function BuzzerRouter() {
     "/signup",
     "/account",
     "/dashboard",
+    "/onboarding",
   ].includes(path) ? (
     <BuzzerApp />
   ) : (

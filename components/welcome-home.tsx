@@ -54,7 +54,7 @@ export function WelcomeHome() {
         </div>
       </main>
       <section className="tr-welcome-actions">
-        <Link href="/learn" className="tr-button tr-button-ink">
+        <Link href="/onboarding" className="tr-button tr-button-ink">
           Get started
           <ArrowRight size={18} />
         </Link>

@@ -28,6 +28,7 @@ import { PlayHome } from "./play-home";
 import { TeamsHome } from "./teams-home";
 import { WelcomeHome } from "./welcome-home";
 import { LearnJourney } from "./learn-journey";
+import { Onboarding } from "./onboarding";
 import { saveGuestRecall, clearGuestRecalls } from "@/lib/guest-learning";
 
 type Catalog = {
@@ -296,6 +297,11 @@ export default function BuzzerApp() {
     return data;
   }, []);
   useEffect(() => {
+    if (path === "/onboarding") {
+      setLoading(false);
+      setNotice("");
+      return;
+    }
     if (
       !user &&
       ["/teams", "/account", "/login", "/signup", "/welcome"].includes(path)
@@ -529,7 +535,7 @@ export default function BuzzerApp() {
                 throw Error(
                   data.error.message || "Could not sign in. Please try again.",
                 );
-              router.push("/learn");
+              router.push(path === "/signup" ? "/onboarding" : "/learn");
               router.refresh();
             });
           }}
@@ -606,6 +612,7 @@ export default function BuzzerApp() {
         </Link>
       </div>
     );
+  if (path === "/onboarding") return <Onboarding />;
   const learned = progress?.catalog.reduce((n, l) => n + l.learned, 0) || 0,
     team = teams?.team,
     owner = team?.owner_id === user?.id;

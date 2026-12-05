@@ -7,7 +7,7 @@ export function WelcomeHome() {
     <div className="buzzer-app tr-welcome">
       <header>
         <TriviaClanLogo />
-        <Link href="/login">
+        <Link href="https://triviaclan.com/login">
           Sign in
           <ArrowRight size={15} />
         </Link>
@@ -54,7 +54,7 @@ export function WelcomeHome() {
         </div>
       </main>
       <section className="tr-welcome-actions">
-        <Link href="/onboarding" className="tr-button tr-button-ink">
+        <Link href="https://triviaclan.com/onboarding" className="tr-button tr-button-ink">
           Get started
           <ArrowRight size={18} />
         </Link>

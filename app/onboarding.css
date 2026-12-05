@@ -294,7 +294,7 @@
 
 .bz-onboarding-progress {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 24px;
 }
@@ -431,6 +431,63 @@
   color: #82932e;
 }
 
+/* The name step and the returning-account state share the same quiet form
+   language, while keeping the flow compact on narrow screens. */
+.bz-onboarding-name-form {
+  gap: 10px;
+}
+
+.bz-onboarding-name-form > label,
+.bz-onboarding-account > label {
+  color: #4d5348;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.bz-onboarding-name-form input,
+.bz-onboarding-account > input {
+  width: 100%;
+  min-height: 47px;
+  padding: 0 13px;
+  border: 1px solid #dcdfd6;
+  border-radius: 8px;
+  outline: 0;
+  color: #252a24;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.bz-onboarding-name-form input:focus,
+.bz-onboarding-account > input:focus,
+.bz-onboarding-password input:focus {
+  border-color: #a8bb53;
+  box-shadow: 0 0 0 3px rgba(178, 198, 91, .18);
+}
+
+.bz-onboarding-existing {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px;
+  border: 1px solid var(--onboard-line);
+  border-radius: 12px;
+  background: rgba(255,255,255,.8);
+}
+
+.bz-onboarding-existing strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.bz-onboarding-existing p {
+  margin: 4px 0 0;
+  color: var(--onboard-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 @media (max-width: 760px) {
   .bz-onboarding {
     padding: 22px 20px calc(30px + env(safe-area-inset-bottom));
@@ -438,9 +495,9 @@
 
   .bz-onboarding-layout {
     grid-template-columns: 1fr;
-    gap: 31px;
+    gap: 24px;
     width: min(520px, 100%);
-    margin-top: 58px;
+    margin-top: clamp(34px, 7vh, 58px);
   }
 
   .bz-onboarding-intro {
@@ -499,7 +556,7 @@
   }
 
   .bz-onboarding-progress {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
 
   .bz-onboarding-celebration {
@@ -513,6 +570,15 @@
 
   .bz-onboarding-celebration > p {
     font-size: 13px;
+  }
+
+  .bz-onboarding-actions {
+    flex-wrap: wrap;
+  }
+
+  .bz-onboarding-account,
+  .bz-onboarding-existing {
+    padding: 17px 15px;
   }
 }
 

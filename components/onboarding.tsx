@@ -30,27 +30,21 @@ const goals: {
 }[] = [
   {
     id: "curiosity",
-    title: "Explore and learn",
-    description: "Follow the subjects that catch your eye.",
+    title: "Everyday Play",
+    description: "Quick trivia, friendly competition, new facts and progress to show off.",
     Icon: Compass,
   },
   {
     id: "competition",
-    title: "Prepare for a competition",
-    description: "Build practice for HCASC, Quizbowl, Jeopardy and more.",
+    title: "Competition Enthusiast",
+    description: "Prepare deeply, master categories and sharpen the areas you want to improve.",
     Icon: Flag,
   },
   {
     id: "team",
-    title: "Practise with a team",
-    description: "Keep your team sharp between sessions.",
+    title: "Teams",
+    description: "Bring colleagues or your institution together through shared trivia and team goals.",
     Icon: UsersRound,
-  },
-  {
-    id: "host",
-    title: "Bring people together",
-    description: "Make a good game for friends or colleagues.",
-    Icon: BriefcaseBusiness,
   },
 ];
 
@@ -74,7 +68,7 @@ const focusByGoal: Record<Goal, string[]> = {
 
 const stepTitles: Record<Step, string> = {
   1: "First, what should we call you?",
-  2: "What brings you to Trivia Clan?",
+  2: "Which Trivia Clan experience is for you?",
   3: "What would you like to explore?",
   4: "Create your account",
   5: "You’re in",
@@ -221,10 +215,10 @@ export function Onboarding() {
           <h1>{step === 5 ? `You’re in, ${firstName}.` : stepTitles[step]}</h1>
           <p>
             {step === 1 && "Let’s make this feel like your space from the start."}
-            {step === 2 && "Choose the kind of practice you came for. You can explore the rest anytime."}
-            {step === 3 && "Pick up to three interests to shape your first visit. Or skip this for now."}
+            {step === 2 && "Your choice shapes your home screen. You can still explore every part of Trivia Clan."}
+            {step === 3 && "Pick up to three subjects or formats to shape your first visit. You can skip this for now."}
             {step === 4 && "Your account saves your setup and progress across devices."}
-            {step === 5 && "Your Trivia Clan account is ready. Let’s find your first good question."}
+            {step === 5 && (goal === "competition" ? "Your competition practice has a home. Let’s build your next edge." : goal === "team" ? "Your team experience has a home. Let’s bring people together." : "Your next quick round is ready. Let’s play, learn and have some fun.")}
           </p>
           {step < 5 && (
             <div className="bz-onboarding-note">
@@ -385,7 +379,7 @@ export function Onboarding() {
                 <div><Check size={34} strokeWidth={2.7} /></div>
               </div>
               <span className="bz-eyebrow">YOUR FIRST ROUND IS READY</span>
-              <h2>{goal === "competition" ? "A stronger next practice starts here." : goal === "team" ? "Your team’s next session starts here." : goal === "host" ? "Bring on a little friendly competition." : "A little curiosity goes a long way."}</h2>
+              <h2>{goal === "competition" ? "A stronger next practice starts here." : goal === "team" ? "Better team moments start here." : goal === "host" ? "Bring on a little friendly competition." : "Play a quick round. Learn something. Do it again."}</h2>
               <p>
                 We’ll start with <strong>{selectedGoal.title.toLowerCase()}</strong>
                 {focus.length ? ` and ${focus.join(", ")}.` : "."}

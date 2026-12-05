@@ -579,7 +579,7 @@ export default function BuzzerApp() {
           </button>
             </form>
         <p className="bz-auth-switch">
-          New to Trivia Clan? <Link href="/onboarding">Get started</Link>
+          New to Trivia Clan? <Link href="https://triviaclan.com/onboarding">Get started</Link>
         </p>
             <Link className="bz-text-button" href="/">
               Back to Trivia Clan
@@ -702,7 +702,7 @@ export default function BuzzerApp() {
               />
             </>
           ) : (
-            <Link className="bz-primary" href="/signup">
+            <Link className="bz-primary" href="https://triviaclan.com/onboarding">
               Create account <ArrowRight size={18} />
             </Link>
           )}

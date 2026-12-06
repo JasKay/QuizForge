@@ -5,278 +5,238 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  ChartNoAxesCombined,
+  CirclePlay,
   Compass,
   Flag,
   Gamepad2,
   Sparkles,
+  Target,
   UsersRound,
 } from "lucide-react";
+import type { MasteryProfile } from "@/lib/mastery";
 
 type Goal = "curiosity" | "competition" | "team" | "host";
 type Preferences = { goal: Goal; focus: string[] };
-type HomePath = {
-  eyebrow: string;
-  title: string;
-  description: string;
-  action: string;
-  href: string;
-  Icon: typeof Compass;
-  next: { title: string; description: string; href: string; Icon: typeof Compass }[];
-};
-
-const paths: Record<Goal, HomePath> = {
-  curiosity: {
-    eyebrow: "EVERYDAY PLAY",
-    title: "Play a quick round. Learn something. Do it again.",
-    description:
-      "Jump into a fast challenge, take on friends, and keep a little proof of what you know as your Trivia Clan story grows.",
-    action: "Play a quick round",
-    href: "/ultimate",
-    Icon: Gamepad2,
-    next: [
-      {
-        title: "Bring a friend into the game",
-        description: "Start a room and invite people to play together.",
-        href: "/rooms?host=1",
-        Icon: UsersRound,
-      },
-      {
-        title: "Find a new favourite subject",
-        description: "Explore a topic and collect more connections.",
-        href: "/learn",
-        Icon: BookOpen,
-      },
-      {
-        title: "See your progress",
-        description: "Follow your growing knowledge and XP.",
-        href: "/mastery",
-        Icon: Sparkles,
-      },
-    ],
-  },
-  competition: {
-    eyebrow: "COMPETITION ENTHUSIAST",
-    title: "Make every practice round count.",
-    description:
-      "Build deep recall, master categories and put extra time into the areas where you want to get sharper.",
-    action: "Start a practice round",
-    href: "/practice",
-    Icon: Flag,
-    next: [
-      {
-        title: "Find your next area to improve",
-        description: "See category strengths and where more practice can help.",
-        href: "/mastery",
-        Icon: Sparkles,
-      },
-      {
-        title: "Study between rounds",
-        description: "Connect facts and revisit what you have learned.",
-        href: "/learn",
-        Icon: BookOpen,
-      },
-      {
-        title: "Test yourself with others",
-        description: "Bring your knowledge into a live room.",
-        href: "/rooms?host=1",
-        Icon: UsersRound,
-      },
-    ],
-  },
+type TeamSnapshot = {
   team: {
-    eyebrow: "TEAMS",
-    title: "Make room for better team moments.",
-    description:
-      "Bring colleagues or your institution together around shared practice, friendly competition and progress everyone can contribute to.",
-    action: "Open your team space",
-    href: "/teams",
-    Icon: UsersRound,
-    next: [
-      {
-        title: "Start a team challenge",
-        description: "Set up a shared practice session for your people.",
-        href: "/teams",
-        Icon: Flag,
-      },
-      {
-        title: "Warm up with a quick round",
-        description: "Get everyone into the trivia spirit.",
-        href: "/play",
-        Icon: Gamepad2,
-      },
-      {
-        title: "Grow knowledge together",
-        description: "Choose a topic your team can explore.",
-        href: "/learn",
-        Icon: BookOpen,
-      },
-    ],
-  },
-  // Older accounts may still have chosen the previous group-game option.
-  host: {
-    eyebrow: "EVERYDAY PLAY",
-    title: "Bring people together around a good question.",
-    description:
-      "Start a quick game for friends or colleagues, then keep the fun going with another round.",
-    action: "Set up a game",
-    href: "/rooms?host=1",
-    Icon: Gamepad2,
-    next: [
-      {
-        title: "Play a quick solo round",
-        description: "Jump into a fast trivia challenge.",
-        href: "/ultimate",
-        Icon: Flag,
-      },
-      {
-        title: "Explore a topic",
-        description: "Find something new to learn.",
-        href: "/learn",
-        Icon: Compass,
-      },
-      {
-        title: "Build your progress",
-        description: "See what is sticking as you play.",
-        href: "/mastery",
-        Icon: Sparkles,
-      },
-    ],
-  },
+    id: string;
+    name: string;
+    school: string | null;
+    room_code: string | null;
+    weekly?: { answers: number; goal: number };
+    stats?: { xp: number; learned: number; active: number };
+    members: { id: string; name: string }[];
+  } | null;
+  challenges?: { id: string; status: string }[];
 };
 
-function loadLocalPreferences(): Preferences | null {
+const goals = ["curiosity", "competition", "team", "host"];
+const defaultTopics = ["History", "Science", "Geography", "Literature"];
+
+function localPreferences(): Preferences | null {
   try {
-    const saved = JSON.parse(
-      localStorage.getItem("buzzer:onboarding:v1") || "null",
-    );
-    if (["curiosity", "competition", "team", "host"].includes(saved?.goal))
+    const value = JSON.parse(localStorage.getItem("buzzer:onboarding:v1") || "null");
+    if (goals.includes(value?.goal))
       return {
-        goal: saved.goal,
-        focus: Array.isArray(saved.topics) ? saved.topics : [],
+        goal: value.goal,
+        focus: Array.isArray(value.topics) ? value.topics.filter((item: unknown) => typeof item === "string") : [],
       };
   } catch {}
   return null;
 }
 
+function SectionTitle({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: { label: string; href: string } }) {
+  return (
+    <div className="bh-section-heading">
+      <div>
+        {eyebrow && <p className="bh-eyebrow">{eyebrow}</p>}
+        <h2>{title}</h2>
+      </div>
+      {action && <Link href={action.href}>{action.label}<ArrowRight size={15} /></Link>}
+    </div>
+  );
+}
+
 export function BuzzerHome({ name }: { name?: string }) {
-  const [preferences, setPreferences] = useState<Preferences>({
-    goal: "curiosity",
-    focus: [],
-  });
+  const [preferences, setPreferences] = useState<Preferences>({ goal: "curiosity", focus: [] });
+  const [mastery, setMastery] = useState<MasteryProfile | null>(null);
+  const [teams, setTeams] = useState<TeamSnapshot | null>(null);
 
   useEffect(() => {
     let active = true;
-    const local = loadLocalPreferences();
+    const local = localPreferences();
     if (local) setPreferences(local);
+
     fetch("/api/preferences", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw Error("Preferences unavailable");
-        return response.json();
-      })
+      .then(async (response) => response.ok ? response.json() : null)
       .then((data) => {
-        if (!active) return;
-        if (["curiosity", "competition", "team", "host"].includes(data.goal))
+        if (active && data && goals.includes(data.goal))
           setPreferences({
             goal: data.goal,
             focus: Array.isArray(data.focus) ? data.focus : [],
           });
       })
       .catch(() => {});
-    return () => {
-      active = false;
-    };
+
+    fetch("/api/mastery", { cache: "no-store" })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((data) => { if (active && data) setMastery(data as MasteryProfile); })
+      .catch(() => {});
+
+    fetch("/api/teams", { cache: "no-store" })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((data) => { if (active && data) setTeams(data as TeamSnapshot); })
+      .catch(() => {});
+
+    return () => { active = false; };
   }, []);
 
-  const page = paths[preferences.goal];
-  const HeroIcon = page.Icon;
   const firstName = name?.trim().split(/\s+/)[0];
-  const mainHref =
-    preferences.goal === "curiosity" && preferences.focus[0]
-      ? `/learn?subject=${encodeURIComponent(preferences.focus[0])}`
-      : page.href;
-  const startingPoint =
-    preferences.goal === "competition"
-      ? "Your competition path"
-      : preferences.goal === "team"
-        ? "Your team experience"
-        : preferences.goal === "host"
-          ? "Your group game"
-          : "Your kind of trivia";
+  const greeting = firstName ? "Good to have you here, " + firstName + "." : "Welcome to Trivia Clan.";
+  const selectedTopics = preferences.focus.length ? preferences.focus : defaultTopics;
+  const xp = mastery?.xp || 0;
+  const level = Math.floor(Math.sqrt(xp / 50)) + 1;
+  const focusDomain = mastery?.domains.find((domain) => domain.subject === mastery.focus);
+  const team = teams?.team;
 
-  return (
-    <main className={`bz-personal-home bz-personal-home-${preferences.goal}`}>
-      <header className="bz-personal-heading">
-        <div>
-          <p className="bz-eyebrow">{page.eyebrow}</p>
-          <h1>
-            {firstName
-              ? `Good to have you here, ${firstName}.`
-              : "Welcome to Trivia Clan."}
-          </h1>
-        </div>
-        <span className="bz-personal-mark" aria-hidden="true">
-          <HeroIcon size={21} />
-        </span>
-      </header>
-
-      <section className="bz-personal-hero">
-        <div className="bz-personal-hero-copy">
-          <span className="bz-personal-label">YOUR NEXT STEP</span>
-          <h2>{page.title}</h2>
-          <p>{page.description}</p>
-          <Link href={mainHref} className="bz-personal-primary">
-            {page.action}
-            <ArrowRight size={17} />
-          </Link>
-        </div>
-        <aside className="bz-personal-focus" aria-label="Your starting interests">
-          <span className="bz-personal-label">YOUR STARTING POINT</span>
-          <strong>{startingPoint}</strong>
-          <div className="bz-personal-focus-list">
-            {preferences.focus.length ? (
-              preferences.focus.map((item) => <span key={item}>{item}</span>)
-            ) : (
-              <span>Choose a focus whenever you’re ready</span>
-            )}
-          </div>
-          <Link href="/onboarding" className="bz-personal-edit">
-            Change your path <ArrowRight size={14} />
-          </Link>
-        </aside>
-      </section>
-
-      <section
-        className="bz-personal-next"
-        aria-labelledby="bz-personal-next-title"
-      >
-        <div className="bz-personal-section-heading">
-          <div>
-            <p className="bz-eyebrow">MADE FOR YOUR KIND OF PLAY</p>
-            <h2 id="bz-personal-next-title">Keep it moving.</h2>
-          </div>
-        </div>
-        <div className="bz-personal-next-grid">
-          {page.next.map(({ title, description, href, Icon }) => (
-            <Link
-              href={href}
-              className="bz-personal-next-card"
-              key={title}
-            >
-              <span className="bz-personal-next-icon">
-                <Icon size={18} />
-              </span>
-              <span className="bz-personal-next-copy">
-                <strong>{title}</strong>
-                <small>{description}</small>
-              </span>
-              <ArrowRight
-                size={17}
-                className="bz-personal-next-arrow"
-              />
+  if (preferences.goal === "competition") {
+    const practiceTopic = focusDomain?.subject || selectedTopics[0] || "Science";
+    const due = mastery?.domains.reduce((total, domain) => total + domain.due, 0) || 0;
+    const activeDomains = (mastery?.domains || []).filter((domain) => domain.attempts > 0).slice(0, 4);
+    return (
+      <main className="bz-segment-home bz-segment-competition">
+        <header className="bh-heading">
+          <div><p className="bh-eyebrow">COMPETITION PREP</p><h1>{greeting}</h1><p>Build recall, understand the ideas and prepare for the next round.</p></div>
+          <span className="bh-heading-mark"><Target size={22} /></span>
+        </header>
+        <section className="bh-competition-hero">
+          <div className="bh-hero-copy">
+            <span className="bh-eyebrow">YOUR NEXT STUDY SESSION</span>
+            <h2>{due ? "Bring back what needs another look." : "Build your " + practiceTopic + " knowledge."}</h2>
+            <p>{due ? due + " questions are ready for review. Revisit the idea, not just the answer." : "A focused session with connected concepts and useful explanations."}</p>
+            <Link className="bh-button bh-button-dark" href={due ? "/mastery" : "/learn"}>
+              {due ? "Review your progress" : "Continue learning"}<ArrowRight size={17} />
             </Link>
-          ))}
+          </div>
+          <div className="bh-session-card">
+            <BookOpen size={20} />
+            <strong>{practiceTopic}</strong>
+            <span>{focusDomain ? "Your current focus" : "A good place to begin"}</span>
+            <Link href={"/practice?mode=category&subject=" + encodeURIComponent(practiceTopic)}>Practise this category<ArrowRight size={14} /></Link>
+          </div>
+        </section>
+        <div className="bh-stat-strip">
+          <div><span>XP earned</span><strong>{xp.toLocaleString()}</strong></div>
+          <div><span>Current level</span><strong>{level}</strong></div>
+          <div><span>Questions reviewed</span><strong>{mastery?.attempts || 0}</strong></div>
         </div>
+        <SectionTitle eyebrow="MAKE YOUR NEXT SESSION COUNT" title="Choose how to practise" />
+        <div className="bh-action-grid">
+          <Link className="bh-action-card" href="/learn"><span><BookOpen size={19} /></span><strong>Learn a topic</strong><small>Follow a guided trail and connect related ideas.</small><ArrowRight size={16} /></Link>
+          <Link className="bh-action-card" href="/practice"><span><CirclePlay size={19} /></span><strong>Competition practice</strong><small>Use question rounds to sharpen recall by category.</small><ArrowRight size={16} /></Link>
+          <Link className="bh-action-card" href="/rooms?host=1"><span><UsersRound size={19} /></span><strong>Challenge a player</strong><small>Bring your knowledge into a live room.</small><ArrowRight size={16} /></Link>
+        </div>
+        {activeDomains.length > 0 && (
+          <>
+            <SectionTitle eyebrow="YOUR CATEGORY MASTERY" title="Keep building these strengths" action={{ label: "See all", href: "/mastery" }} />
+            <div className="bh-domain-list">
+              {activeDomains.map((domain) => (
+                <Link href={"/practice?mode=category&subject=" + encodeURIComponent(domain.subject)} className="bh-domain-row" key={domain.subject}>
+                  <span><strong>{domain.subject}</strong><small>Level {domain.level} · {domain.attempts} answers</small></span>
+                  <span className="bh-meter"><i style={{ width: domain.power + "%" }} /></span>
+                  <b>{domain.power}</b>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+      </main>
+    );
+  }
+
+  if (preferences.goal === "team") {
+    const weekly = team?.weekly || { answers: 0, goal: 50 };
+    const progress = Math.min(100, Math.round((weekly.answers / Math.max(1, weekly.goal)) * 100));
+    return (
+      <main className="bz-segment-home bz-segment-teams">
+        <header className="bh-heading">
+          <div><p className="bh-eyebrow">TEAMS · SHARED SPACE</p><h1>{team?.name || greeting}</h1><p>{team?.school || "Bring your organisation together around a good question."}</p></div>
+          <span className="bh-heading-mark"><UsersRound size={22} /></span>
+        </header>
+        {team ? (
+          <>
+            <section className="bh-team-hero">
+              <div><span className="bh-eyebrow">YOUR TEAM’S TRIVIA SPACE</span><h2>Make the next team moment count.</h2><p>{team.members.length} {team.members.length === 1 ? "teammate" : "teammates"} · {team.stats?.active || 0} active this week</p></div>
+              <Link className="bh-button bh-button-dark" href="/teams">Open team space<ArrowRight size={17} /></Link>
+            </section>
+            <section className="bh-team-goal">
+              <div><span className="bh-eyebrow">THIS WEEK, TOGETHER</span><h2>{weekly.answers} / {weekly.goal} team answers</h2><p>Everyone’s practice contributes to the shared goal.</p></div>
+              <div className="bh-team-goal-progress"><div><i style={{ width: progress + "%" }} /></div><strong>{progress}%</strong></div>
+            </section>
+            {team.room_code && <Link className="bh-live-event" href={"/rooms?code=" + encodeURIComponent(team.room_code)}><span className="bh-live-dot" /><span><strong>Your team room is open</strong><small>Join the current practice session</small></span><ArrowRight size={17} /></Link>}
+          </>
+        ) : (
+          <section className="bh-team-empty">
+            <span className="bh-heading-mark"><UsersRound size={22} /></span>
+            <span className="bh-eyebrow">START WITH YOUR PEOPLE</span>
+            <h2>Your organisation’s trivia space starts here.</h2>
+            <p>Create a team or join with an invite code. Once you’re in, your team gets shared practice, team goals and live rooms.</p>
+            <Link className="bh-button bh-button-dark" href="/teams">Create or join a team<ArrowRight size={17} /></Link>
+          </section>
+        )}
+        <SectionTitle eyebrow="WAYS TO PLAY TOGETHER" title="Pick a team activity" />
+        <div className="bh-action-grid bh-team-actions">
+          <Link className="bh-action-card" href="/rooms?host=1"><span><CirclePlay size={19} /></span><strong>Host a live game</strong><small>Choose a Trivia Clan room format and invite your team.</small><ArrowRight size={16} /></Link>
+          <Link className="bh-action-card" href="/rooms"><span><UsersRound size={19} /></span><strong>Join a room</strong><small>Enter a room code from the shared screen or invite.</small><ArrowRight size={16} /></Link>
+          <Link className="bh-action-card" href="/teams"><span><Flag size={19} /></span><strong>Team challenge</strong><small>See match invitations, teammates and shared progress.</small><ArrowRight size={16} /></Link>
+        </div>
+        <p className="bh-team-note">On a projector? Start a room, then open its presentation screen from the host controls.</p>
+      </main>
+    );
+  }
+
+  const dailyTopics = selectedTopics.slice(0, 4);
+  return (
+    <main className="bz-segment-home bz-segment-everyday">
+      <header className="bh-heading">
+        <div><p className="bh-eyebrow">EVERYDAY PLAY</p><h1>{greeting}</h1><p>A good question is never far away.</p></div>
+        <span className="bh-level-mark"><Sparkles size={15} /><b>{level}</b><small>LEVEL</small></span>
+      </header>
+      <section className="bh-everyday-hero">
+        <div className="bh-hero-copy">
+          <span className="bh-eyebrow">QUICK PLAY</span>
+          <h2>Five questions.<br />A fresh little challenge.</h2>
+          <p>Play a quick round, earn XP for correct answers and discover something new.</p>
+          <Link className="bh-button bh-button-lime" href="/practice?mode=quick">Play a quick round<ArrowRight size={17} /></Link>
+        </div>
+        <div className="bh-hero-mark" aria-hidden="true"><Gamepad2 size={72} strokeWidth={1.1} /></div>
       </section>
+      <section className="bh-everyday-stats">
+        <div><span>Your XP</span><strong>{xp.toLocaleString()}</strong></div>
+        <div><span>Level</span><strong>{level}</strong></div>
+        <div><span>Topics tried</span><strong>{mastery?.domains.filter((domain) => domain.attempts > 0).length || 0}</strong></div>
+        <Link href="/mastery">See progress<ArrowRight size={14} /></Link>
+      </section>
+      <SectionTitle eyebrow="PICK A TOPIC" title="What sounds good?" action={{ label: "Explore all", href: "/play" }} />
+      <div className="bh-topic-grid">
+        {dailyTopics.map((topic, index) => (
+          <Link href={"/practice?mode=category&subject=" + encodeURIComponent(topic)} className="bh-topic-card" key={topic}>
+            <span>{[<Compass size={18} key="compass" />, <BookOpen size={18} key="book" />, <Sparkles size={18} key="spark" />, <Flag size={18} key="flag" />][index % 4]}</span>
+            <strong>{topic}</strong><small>Play this topic</small><ArrowRight size={14} />
+          </Link>
+        ))}
+      </div>
+      <div className="bh-social-row">
+        <section className="bh-social-card">
+          <span className="bh-social-icon"><UsersRound size={19} /></span>
+          <div><span className="bh-eyebrow">FRIENDLY CHALLENGE</span><h2>See who knows more.</h2><p>Create a room and share the invite with a friend.</p><Link href="/rooms?host=1">Challenge a friend<ArrowRight size={15} /></Link></div>
+        </section>
+        <section className="bh-social-card bh-social-card-light">
+          <span className="bh-social-icon"><ChartNoAxesCombined size={19} /></span>
+          <div><span className="bh-eyebrow">YOUR KNOWLEDGE</span><h2>Keep your progress growing.</h2><p>Your XP and category strengths update as you play and learn.</p><Link href="/mastery">Explore your progress<ArrowRight size={15} /></Link></div>
+        </section>
+      </div>
     </main>
   );
 }

@@ -51,7 +51,26 @@ export function RoomHub() {
       .catch(() => {
         if (active) setAvailable(false);
       });
-    if (invite)
+    if (invite && params.get("display") === "1") {
+      fetch("/api/rooms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "join",
+          code: invite,
+          name: "Presentation display",
+          watch: true,
+        }),
+      })
+        .then(async (r) => {
+          const data = await r.json();
+          if (!r.ok) throw Error(data.error || "Could not open the presentation.");
+          if (active) accept(data.room);
+        })
+        .catch((e) => {
+          if (active) setError(e instanceof Error ? e.message : "Could not open the presentation.");
+        });
+    } else if (invite) {
       fetch(`/api/rooms?code=${encodeURIComponent(invite)}`, {
         cache: "no-store",
       })
@@ -60,6 +79,7 @@ export function RoomHub() {
           if (r.ok && active) accept(data.room);
         })
         .catch(() => {});
+    }
     return () => {
       active = false;
     };

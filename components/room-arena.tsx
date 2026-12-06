@@ -27,6 +27,10 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
     questionPhase = r.mode !== "hcasc" || r.hcasc_phase === "question";
   const [typedAnswer, setTypedAnswer] = useState("");
   useEffect(() => setTypedAnswer(""), [r.index, r.attempt]);
+  const [presentationMode, setPresentationMode] = useState(false);
+  useEffect(() => {
+    setPresentationMode(new URLSearchParams(window.location.search).get("display") === "1");
+  }, []);
   const [readingLeft, setReadingLeft] = useState(1),
     [readDone, setReadDone] = useState(false);
   const [remaining, setRemaining] = useState(30),
@@ -284,7 +288,7 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
   );
   return (
     <section
-      className="room-arena compact-arena"
+      className={"room-arena compact-arena" + (presentationMode ? " room-presentation" : "")}
       data-focus={active}
       data-phase={r.status}
       data-voice={voiceReady}
@@ -319,6 +323,16 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
             ? "A " + teams[0].score + " · B " + teams[1].score
             : members.length + " players"}
         </span>
+        {host && !presentationMode && (
+          <button
+            type="button"
+            className="room-present-button"
+            onClick={() => window.open("/rooms?code=" + r.code + "&watch=1&display=1", "_blank", "noopener,noreferrer")}
+            aria-label="Open the question on a shared screen"
+          >
+            Present on screen
+          </button>
+        )}
       </header>
       {!connected && (
         <p role="status" className="compact-error">

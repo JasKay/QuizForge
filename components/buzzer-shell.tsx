@@ -49,8 +49,8 @@ const navigation: Record<Goal, NavItem[]> = {
   team: [
     { href: "/home", label: "Team home", Icon: Home },
     { href: "/teams", label: "My team", Icon: UsersRound },
-    { href: "/rooms?host=1", label: "Host game", Icon: CirclePlay },
-    { href: "/rooms", label: "Join game", Icon: Flag },
+    { href: "/play", label: "Game formats", Icon: CirclePlay },
+    { href: "/rooms", label: "Live rooms", Icon: Flag },
   ],
   host: [
     { href: "/home", label: "Home", Icon: Home },

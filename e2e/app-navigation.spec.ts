@@ -132,12 +132,8 @@ test("desktop rail peeks without moving content, pins on click, and stays out of
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await expect(rail).toHaveAttribute("data-expanded", "false");
   await expect(page.getByRole("link", { name: /All topics/ })).toHaveAttribute("href", "/practice");
-  const hero = (await page.locator(".bh-everyday-hero").boundingBox())!;
-  const stats = (await page.locator(".bh-everyday-stats").boundingBox())!;
-  expect(stats.x).toBeGreaterThan(hero.x + hero.width);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(toggle).not.toBeVisible();
-  expect((await page.locator(".bh-everyday-stats").boundingBox())!.y).toBeGreaterThan(hero.y);
 });
 
 test("an existing account skips onboarding; a session outage does not send it to signup", async ({ page }) => {
@@ -155,4 +151,42 @@ test("an existing account skips onboarding; a session outage does not send it to
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("navigation")).toBeVisible();
   await expect(page).toHaveURL(/\/home$/);
+});
+
+
+test("Everyday keeps one primary action and comfortable type from phone to widescreen", async ({ page }) => {
+  await session(page, "curiosity");
+  await page.goto("/home");
+  await expect(page.getByRole("heading", { name: "Hi, Layout." })).toBeVisible();
+  let previousSize = 0;
+  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 930 });
+    const layout = await page.evaluate(() => {
+      const home = document.querySelector<HTMLElement>(".bz-segment-everyday")!;
+      const hero = home.querySelector<HTMLElement>(".bh-everyday-hero")!;
+      const progress = home.querySelector<HTMLElement>(".bh-progress-row")!;
+      const title = home.querySelector<HTMLElement>(".bh-heading h1")!;
+      const link = hero.querySelector("a")!;
+      return {
+        width: home.clientWidth,
+        fullWidth: home.scrollWidth,
+        titleSize: parseFloat(getComputedStyle(title).fontSize),
+        actionSize: parseFloat(getComputedStyle(link).fontSize),
+        actionHeight: link.getBoundingClientRect().height,
+        heroBottom: hero.getBoundingClientRect().bottom,
+        progressTop: progress.getBoundingClientRect().top,
+      };
+    });
+    expect(layout.fullWidth).toBeLessThanOrEqual(layout.width + 1);
+    expect(layout.titleSize).toBeGreaterThanOrEqual(previousSize);
+    expect(layout.titleSize).toBeLessThanOrEqual(46);
+    expect(layout.actionSize).toBeGreaterThanOrEqual(15);
+    expect(layout.actionHeight).toBeGreaterThanOrEqual(44);
+    expect(layout.progressTop).toBeGreaterThanOrEqual(layout.heroBottom);
+    if (width === 1920) expect(layout.width).toBeLessThanOrEqual(980);
+    previousSize = layout.titleSize;
+  }
+  await expect(page.getByRole("link", { name: "Play a quick round" })).toHaveAttribute("href", "/practice?mode=quick");
+  await expect(page.getByRole("link", { name: "History", exact: true })).toHaveAttribute("href", "/practice?mode=category&subject=History");
+  await expect(page.getByRole("link", { name: "Challenge a friend" })).toHaveAttribute("href", "/rooms?host=1");
 });

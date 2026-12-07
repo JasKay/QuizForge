@@ -174,26 +174,6 @@
 .tc-app-shell:has(.compact-arena[data-focus="true"]) .tc-navigation,
 .tc-app-shell:has(.ultimate-game[data-focus="true"]) .tc-navigation { display: none; }
 
-.bz-segment-everyday .bh-heading { margin: 0 0 20px; }
-.bz-segment-everyday .bh-heading h1 { font-weight: 650; margin-bottom: 0; }
-.bz-segment-everyday .bh-everyday-hero {
-  min-height: 0;
-  padding: 25px 22px;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  border-radius: 18px;
-}
-.bz-segment-everyday .bh-everyday-hero::after { display: none; }
-.bz-segment-everyday .bh-hero-copy h2 { font-size: clamp(28px, 4vw, 39px); font-weight: 600; line-height: 1.08; }
-.bz-segment-everyday .bh-hero-copy .bh-button { margin-top: 16px; }
-.bz-segment-everyday .bh-everyday-stats > h2 { grid-column: 1 / -1; font-size: 15px; margin: 0; font-weight: 700; }
-.bz-segment-everyday .bh-social-row { grid-template-columns: minmax(0,1fr); }
-.bz-segment-everyday .bh-social-card { align-items: center; background: transparent; }
-.bz-segment-everyday .bh-social-card h2 { font-size: 16px; }
-.bz-segment-everyday .bh-social-card a, .bz-segment-everyday .bh-section-heading > a { font-size: 12px; }
-.bz-segment-everyday .bh-topic-card { min-height: 91px; padding: 13px; }
-.bz-segment-everyday .bh-topic-card > span { margin-bottom: 8px; }
-
 @media (min-width: 820px) and (not ((pointer: coarse) and (max-height: 520px))) {
   .tc-app-shell .bz-layout {
     --tc-rail: 58px;
@@ -235,38 +215,111 @@
   .tc-app-shell .tc-navigation[data-expanded=true] .bz-nav a span { display: block; }
   .tc-app-shell .tc-navigation[data-expanded=true] .bz-nav a { justify-content: flex-start; padding-inline: 12px; }
 
-  .tc-app-shell[data-section="/home"] .bz-main { padding: clamp(26px, 4vw, 60px) clamp(32px, 6.5vw, 116px) 55px; }
-  .tc-app-shell[data-section="/home"] .bz-content { max-width: 1020px; }
-  .bz-segment-everyday .bh-heading { margin-bottom: 24px; }
-  .bz-segment-everyday .bh-heading h1 { font-size: clamp(31px, 3vw, 42px); }
-  .bh-everyday-top {
-    display: grid;
-    grid-template-columns: minmax(0, 2.05fr) minmax(190px, 1fr);
-    gap: 16px;
-    align-items: stretch;
-  }
-  .bz-segment-everyday .bh-everyday-hero { padding: clamp(22px, 3vw, 35px); }
-  .bz-segment-everyday .bh-everyday-stats { margin: 0; grid-template-columns: repeat(3,minmax(0,1fr)); align-content: center; padding: clamp(16px, 2.2vw, 24px); row-gap: 18px; }
-  .bz-segment-everyday .bh-everyday-stats > h2 { font-size: 17px; }
-  .bz-segment-everyday .bh-everyday-stats > a { grid-column: 1 / -1; font-size: 12px; }
-  .bz-segment-everyday .bh-everyday-stats > div { align-content: start; align-self: start; }
-  .bz-segment-everyday .bh-everyday-stats > div > span { font-size: 11px; }
-  .bz-segment-everyday .bh-section-heading { margin-top: 34px; margin-bottom: 14px; }
-  .bz-segment-everyday .bh-section-heading h2 { font-size: 23px; }
-  .bz-segment-everyday .bh-topic-grid { gap: 14px; }
-  .bz-segment-everyday .bh-topic-card { min-height: 112px; padding: 15px; }
-  .bz-segment-everyday .bh-topic-card strong { font-size: 14px; }
-  .bz-segment-everyday .bh-topic-card small { font-size: 11px; }
-}
-@media (min-width: 1140px) {
-  .bz-segment-everyday .bh-everyday-hero { grid-template-columns: minmax(0,1fr) 90px; }
-  .bz-segment-everyday .bh-hero-mark { display: grid; width: 88px; height: 88px; }
 }
 @media (max-width: 819px), (pointer: coarse) and (max-height: 520px) {
   .tc-app-shell .tc-navigation { order: 3; flex: none; }
   .tc-app-shell .tc-nav-inner { width: 100%; }
   .tc-app-shell .tc-navigation .bz-nav { margin-top: 0; }
-  .bz-segment-everyday .bh-hero-mark { display: none; }
-  .bz-segment-everyday .bh-everyday-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .bz-segment-everyday .bh-everyday-stats > a { grid-column: 1 / -1; font-size: 12px; padding-top: 4px; }
+}
+
+/* Everyday Play is a page, not a dashboard: one hero, then lightweight rows. */
+.bz-segment-everyday {
+  --bh-body: clamp(.9375rem, .90rem + .18vw, 1.0625rem);
+  --bh-label: clamp(.75rem, .72rem + .15vw, .875rem);
+  --bh-rule: #dce2d7;
+  --bh-copy: #49564b;
+  --bh-gap: clamp(24px, 3.5vw, 49px);
+  font-size: var(--bh-body);
+  padding: 0;
+}
+.bz-segment-everyday .bh-heading { margin: 0 0 clamp(18px, 2.6vw, 30px); }
+.bz-segment-everyday .bh-heading h1 {
+  margin: .25em 0 0;
+  font-size: clamp(1.875rem, 1.48rem + 1.58vw, 2.875rem);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.bz-segment-everyday .bh-eyebrow { font-size: var(--bh-label); color: var(--bh-copy); letter-spacing: .095em; }
+.bz-segment-everyday .bh-everyday-hero {
+  min-height: 0;
+  padding: clamp(22px, 4vw, 46px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  border-radius: clamp(15px, 1.8vw, 22px);
+}
+.bz-segment-everyday .bh-everyday-hero::after { display: none; }
+.bz-segment-everyday .bh-hero-copy .bh-eyebrow { color: #d1d6cc; }
+.bz-segment-everyday .bh-hero-copy h2 {
+  max-width: 23ch;
+  margin: .38em 0 .28em;
+  font-size: clamp(1.75rem, 1.35rem + 1.75vw, 2.75rem);
+  font-weight: 620;
+  line-height: 1.11;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.bz-segment-everyday .bh-hero-copy > p:not(.bh-eyebrow) { font-size: var(--bh-body); }
+.bz-segment-everyday .bh-hero-copy .bh-button { min-height: 46px; margin-top: 17px; font-size: var(--bh-body); }
+.bz-segment-everyday .bh-hero-mark { display: none; }
+
+.bh-progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 24px;
+  margin-top: clamp(8px, 1.6vw, 18px);
+  padding-block: 12px;
+  border-bottom: 1px solid var(--bh-rule);
+}
+.bh-progress-row dl { display: flex; gap: clamp(18px, 4vw, 52px); margin: 0; }
+.bh-progress-row dl > div { min-width: 32px; }
+.bh-progress-row dt { font-size: var(--bh-label); color: var(--bh-copy); }
+.bh-progress-row dd { margin: 2px 0 0; font-size: clamp(1.125rem, 1rem + .6vw, 1.4rem); font-weight: 720; font-variant-numeric: tabular-nums; }
+.bh-progress-row > a, .bz-segment-everyday .bh-section-heading > a, .bh-friend-row > a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  width: fit-content; color: #405437; font-weight: 700; font-size: var(--bh-body);
+  text-underline-offset: .22em;
+}
+.bh-progress-row > a:hover, .bz-segment-everyday .bh-section-heading > a:hover, .bh-friend-row > a:hover { text-decoration: underline; }
+.bh-topics-section { margin-top: var(--bh-gap); }
+.bz-segment-everyday .bh-section-heading { align-items: center; margin: 0 0 4px; }
+.bz-segment-everyday .bh-section-heading h2, .bh-friend-row h2 {
+  margin: 0; font-weight: 650; font-size: clamp(1.25rem, 1.12rem + .6vw, 1.625rem); line-height: 1.2; letter-spacing: -.025em;
+}
+.bh-topic-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 clamp(18px,5vw,56px); margin: 0; padding: 0; list-style: none; }
+.bh-topic-list li { border-bottom: 1px solid var(--bh-rule); min-width: 0; }
+.bh-topic-list a {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 52px; padding: 8px 6px; border-radius: 7px; color: #222920; font-weight: 660; overflow-wrap: anywhere;
+}
+.bh-topic-list a > svg { color: #52664a; }
+.bh-topic-list a:hover { background: #edf2e8; }
+.bh-friend-row {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 20px;
+  margin-top: var(--bh-gap); padding-top: clamp(15px, 2vw, 26px);
+  border-top: 1px solid var(--bh-rule);
+}
+.bh-friend-row p { margin: 4px 0 0; color: var(--bh-copy); }
+@media (min-width: 820px) and (not ((pointer: coarse) and (max-height: 520px))) {
+  .tc-app-shell[data-section="/home"] .bz-main { padding: clamp(26px, 4vw, 60px) clamp(32px, 6vw, 116px) 54px; }
+  .tc-app-shell[data-section="/home"] .bz-content { max-width: 980px; }
+  .bz-segment-everyday .bh-everyday-hero { grid-template-columns: minmax(0, 1fr) auto; }
+  .bz-segment-everyday .bh-hero-mark { display: grid; width: clamp(68px, 9vw, 108px); height: clamp(68px, 9vw, 108px); }
+}
+@media (max-width: 430px) {
+  .bh-progress-row { row-gap: 3px; }
+  .bh-progress-row dl { gap: clamp(14px, 4vw, 23px); }
+  .bh-progress-row > a { font-size: var(--bh-label); min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .bh-progress-row { align-items: start; }
+  .bh-friend-row { display: grid; }
+}
+@media (max-width: 819px), (pointer: coarse) and (max-height: 520px) {
+  .tc-app-shell .tc-navigation .bz-nav a {
+    font-size: clamp(.625rem, .55rem + .35vw, .75rem);
+  }
 }

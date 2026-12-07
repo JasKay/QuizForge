@@ -372,3 +372,24 @@
   }
   .tc-focused-game .solo-game .solo-feedback > button { align-self: flex-end; }
 }
+
+/* Keep the question and answers together. Feedback adds a row instead of moving the question. */
+.tc-focused-game .solo-question {
+  flex: 0 0 auto;
+  overflow: visible;
+  padding-block: clamp(14px, 3vw, 26px) 5px;
+}
+.tc-focused-game .solo-question-content { gap: 8px; }
+.tc-focused-game .solo-question .question-category { align-self: flex-start; }
+.tc-focused-game .solo-question h1 {
+  font-size: clamp(1.25rem, 1.1rem + .72vw, 1.75rem);
+  line-height: 1.32;
+  letter-spacing: -.025em;
+}
+.tc-focused-game .solo-game .answer-choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.tc-focused-game .solo-game .answer-choices.long-choices { grid-template-columns: minmax(0,1fr); }
+.tc-focused-game .solo-game .answer-choices button { font-size: .9375rem; line-height: 1.3; }
+@media (max-width: 600px) {
+  .tc-focused-game .solo-game .answer-choices { grid-template-columns: minmax(0,1fr); gap: 7px; }
+  .tc-focused-game .solo-game .answer-choices button { padding-block: 8px; }
+}

@@ -253,3 +253,22 @@ for (const [width, height] of [[320, 568], [1440, 900]]) {
     await expect(page).toHaveURL(/\/home$/);
   });
 }
+
+test("phone question stays put as feedback appears", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await session(page, "curiosity");
+  await page.addInitScript(() => { Math.random = () => 0.999999; });
+  await page.goto("/home");
+  await page.getByRole("link", { name: "Play a quick round" }).click();
+  const heading = page.locator(".solo-question h1");
+  const answers = page.getByRole("group", { name: "Answer choices" }).getByRole("button");
+  await expect(heading).toBeVisible();
+  const before = (await heading.boundingBox())!;
+  const first = (await answers.first().boundingBox())!;
+  const second = (await answers.nth(1).boundingBox())!;
+  expect(first.y - (before.y + before.height)).toBeLessThan(38);
+  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+  await page.getByRole("button", { name: "Sumerians", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeInViewport();
+  expect((await heading.boundingBox())!.y).toBe(before.y);
+});

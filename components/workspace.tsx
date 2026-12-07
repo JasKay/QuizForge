@@ -13,6 +13,7 @@ import {
 import { configured, supabase } from "@/lib/supabase";
 import { recordMastery } from "@/lib/mastery-client";
 import { isCorrect } from "@/lib/scoring";
+import { choicesForQuestion } from "@/lib/choices";
 import { UltimateChallenge } from "./ultimate-challenge";
 import { RoomHub } from "./room-hub";
 import { GameHeader } from "./game-header";
@@ -181,7 +182,17 @@ export default function Workspace() {
       );
       if (kind === "review")
         list = bank.filter((q) => reviewIds.includes(q.id));
-      list = shuffled(list).slice(0, 5);
+      const playable: Question[] = [];
+      for (const question of shuffled(list)) {
+        try {
+          choicesForQuestion(question, demoQuestions);
+          playable.push(question);
+          if (playable.length === 5) break;
+        } catch {
+          // A malformed community question must not break a playable round.
+        }
+      }
+      list = playable;
       if (!list.length)
         throw Error(
           "No questions match these filters. Try another subject or level.",
@@ -395,6 +406,8 @@ export default function Workspace() {
       players={players}
       playerScores={playerScores}
       onReplay={() => void begin(path === "/review" ? "review" : "normal")}
+      returnTo={path === "/review" ? "/mastery" :
+        new URLSearchParams(window.location.search).get("from") === "home" ? "/home" : "/play"}
     />
   ) : null;
   const shell = (children: React.ReactNode, focused = false) => focused ? (

@@ -121,7 +121,7 @@ export function BuzzerHome({ name }: { name?: string }) {
             <BookOpen size={20} />
             <strong>{practiceTopic}</strong>
             <span>{focusDomain ? "Your current focus" : "A good place to begin"}</span>
-            <Link href={"/practice?mode=category&subject=" + encodeURIComponent(practiceTopic)}>Practise this category<ArrowRight size={14} /></Link>
+            <Link href={"/practice?mode=category&from=home&subject=" + encodeURIComponent(practiceTopic)}>Practise this category<ArrowRight size={14} /></Link>
           </div>
         </section>
         <div className="bh-stat-strip">
@@ -140,7 +140,7 @@ export function BuzzerHome({ name }: { name?: string }) {
             <SectionTitle eyebrow="YOUR CATEGORY MASTERY" title="Keep building these strengths" action={{ label: "See all", href: "/mastery" }} />
             <div className="bh-domain-list">
               {activeDomains.map((domain) => (
-                <Link href={"/practice?mode=category&subject=" + encodeURIComponent(domain.subject)} className="bh-domain-row" key={domain.subject}>
+                <Link href={"/practice?mode=category&from=home&subject=" + encodeURIComponent(domain.subject)} className="bh-domain-row" key={domain.subject}>
                   <span><strong>{domain.subject}</strong><small>Level {domain.level} · {domain.attempts} answers</small></span>
                   <span className="bh-meter"><i style={{ width: domain.power + "%" }} /></span>
                   <b>{domain.power}</b>
@@ -211,7 +211,7 @@ export function BuzzerHome({ name }: { name?: string }) {
           <p className="bh-eyebrow">Quick play</p>
           <h2><span className="bh-quick-title-wide">Five questions. A fresh challenge.</span><span className="bh-quick-title-phone">Five questions</span></h2>
           <p>Play a quick round and see what you know.</p>
-          <Link className="bh-button bh-button-lime" href="/practice?mode=quick">
+          <Link className="bh-button bh-button-lime" href="/practice?mode=quick&from=home">
             Play a quick round <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>
@@ -232,7 +232,7 @@ export function BuzzerHome({ name }: { name?: string }) {
         <ul className="bh-topic-list">
           {dailyTopics.map((topic) => (
             <li key={topic}>
-              <Link href={"/practice?mode=category&subject=" + encodeURIComponent(topic)}>
+              <Link href={"/practice?mode=category&from=home&subject=" + encodeURIComponent(topic)}>
                 <span>{topic}</span><ArrowRight size={16} aria-hidden="true" />
               </Link>
             </li>

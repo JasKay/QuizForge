@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, RotateCcw } from "lucide-react";
 import type { Question } from "@/lib/questions";
 import type { Result } from "@/lib/types";
-import type { RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { AnswerChoices } from "./answer-choices";
 import { choicesForQuestion, questionStem } from "@/lib/choices";
 import { questions } from "@/lib/questions";
@@ -30,8 +30,16 @@ type Props = {
   players: string[];
   playerScores: number[];
   onReplay: () => void;
+  returnTo: "/home" | "/play" | "/mastery";
 };
 export function GameRound(p: Props) {
+  const nextButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!p.result || p.busy || !nextButton.current) return;
+    nextButton.current.focus({ preventScroll: true });
+    nextButton.current.scrollIntoView({ block: "nearest" });
+  }, [p.result, p.busy]);
+  const backLabel = p.returnTo === "/home" ? "Back to home" : p.returnTo === "/mastery" ? "Back to progress" : "Back to play";
   if (p.summary)
     return (
       <section className="solo-results" data-focus="true">
@@ -55,19 +63,19 @@ export function GameRound(p: Props) {
           <RotateCcw size={18} />
           Play again
         </button>
-        <Link href="/play" className="trivia-secondary">
-          Home
+        <Link href={p.returnTo} className="trivia-secondary">
+          {backLabel}
         </Link>
       </section>
     );
   return (
     <section className="solo-game" data-focus="true">
       <header className="play-top">
-        <Link href="/play" aria-label="Exit game">
+        <Link href={p.returnTo} aria-label="Exit game">
           <ArrowLeft size={20} />
         </Link>
         <span>
-          {p.index + 1} / {p.length}
+          Question {p.index + 1} of {p.length}
         </span>
         {p.timed ? (
           <span role="timer">{p.seconds}s</span>
@@ -123,7 +131,7 @@ export function GameRound(p: Props) {
                 : "No verified explanation is available for this question yet."}</p>
             </div>
           </div>
-          <button className="trivia-primary" onClick={p.next} disabled={p.busy}>
+          <button ref={nextButton} className="trivia-primary" onClick={p.next} disabled={p.busy}>
             {p.index + 1 === p.length ? "Results" : "Next"}
             <ArrowRight size={18} />
           </button>

@@ -186,8 +186,8 @@ test("Everyday keeps one primary action and comfortable type from phone to wides
     if (width === 1920) expect(layout.width).toBeLessThanOrEqual(980);
     previousSize = layout.titleSize;
   }
-  await expect(page.getByRole("link", { name: "Play a quick round" })).toHaveAttribute("href", "/practice?mode=quick");
-  await expect(page.getByRole("link", { name: "History", exact: true })).toHaveAttribute("href", "/practice?mode=category&subject=History");
+  await expect(page.getByRole("link", { name: "Play a quick round" })).toHaveAttribute("href", "/practice?mode=quick&from=home");
+  await expect(page.getByRole("link", { name: "History", exact: true })).toHaveAttribute("href", "/practice?mode=category&from=home&subject=History");
   await expect(page.getByRole("link", { name: "Challenge a friend" })).toHaveAttribute("href", "/rooms?host=1");
 });
 
@@ -224,4 +224,51 @@ test("desktop keeps the existing quick-play headline and full hero", async ({ pa
   await expect(page.getByRole("heading", { name: "Five questions. A fresh challenge.", exact: true })).toBeVisible();
   await expect(page.getByText("Play a quick round and see what you know.")).toBeVisible();
   expect((await page.getByRole("region", { name: "Quick play" }).boundingBox())!.height).toBeGreaterThan(200);
+});
+
+for (const [width, height] of [[320, 568], [1440, 900]]) {
+  test(`start, finish and return from Quick Play at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await session(page, "curiosity");
+    await page.route("**/api/answer-explanation", r => r.fulfill({ json: { explanation: "Here is why the answer fits this question." } }));
+    await page.goto("/home");
+    await page.getByRole("link", { name: "Play a quick round" }).click();
+
+    for (let index = 1; index <= 5; index++) {
+      await expect(page.getByText(`Question ${index} of 5`, { exact: true })).toBeVisible();
+      const answers = page.getByRole("group", { name: "Answer choices" }).getByRole("button");
+      await expect(answers).toHaveCount(4);
+      await answers.first().click();
+      const next = page.getByRole("button", { name: index === 5 ? "Results" : "Next", exact: true });
+      await expect(next).toBeFocused();
+      await expect(next).toBeInViewport();
+      await next.click();
+    }
+
+    await expect(page.getByText(/^Round complete$/i)).toBeVisible();
+    await page.getByRole("link", { name: "Back to home" }).click();
+    await expect(page).toHaveURL(/\/home$/);
+    await page.getByRole("link", { name: "Play a quick round" }).click();
+    await page.getByRole("link", { name: "Exit game" }).click();
+    await expect(page).toHaveURL(/\/home$/);
+  });
+}
+
+test("phone question stays put as feedback appears", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await session(page, "curiosity");
+  await page.addInitScript(() => { Math.random = () => 0.999999; });
+  await page.goto("/home");
+  await page.getByRole("link", { name: "Play a quick round" }).click();
+  const heading = page.locator(".solo-question h1");
+  const answers = page.getByRole("group", { name: "Answer choices" }).getByRole("button");
+  await expect(heading).toBeVisible();
+  const before = (await heading.boundingBox())!;
+  const first = (await answers.first().boundingBox())!;
+  const second = (await answers.nth(1).boundingBox())!;
+  expect(first.y - (before.y + before.height)).toBeLessThan(38);
+  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+  await page.getByRole("button", { name: "Sumerians", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeInViewport();
+  expect((await heading.boundingBox())!.y).toBe(before.y);
 });

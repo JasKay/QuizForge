@@ -228,7 +228,7 @@
   --bh-label: clamp(.75rem, .72rem + .15vw, .875rem);
   --bh-rule: #dce2d7;
   --bh-copy: #49564b;
-  --bh-gap: clamp(24px, 3.5vw, 49px);
+  --bh-gap: clamp(24px, 2.8vw, 38px);
   font-size: var(--bh-body);
   padding: 0;
 }
@@ -244,7 +244,7 @@
 .bz-segment-everyday .bh-eyebrow { font-size: var(--bh-label); color: var(--bh-copy); letter-spacing: .095em; }
 .bz-segment-everyday .bh-everyday-hero {
   min-height: 0;
-  padding: clamp(22px, 4vw, 46px);
+  padding: clamp(22px, 3vw, 38px);
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   border-radius: clamp(15px, 1.8vw, 22px);
@@ -304,7 +304,7 @@
 }
 .bh-friend-row p { margin: 4px 0 0; color: var(--bh-copy); }
 @media (min-width: 820px) and (not ((pointer: coarse) and (max-height: 520px))) {
-  .tc-app-shell[data-section="/home"] .bz-main { padding: clamp(26px, 4vw, 60px) clamp(32px, 6vw, 116px) 54px; }
+  .tc-app-shell[data-section="/home"] .bz-main { padding: clamp(26px, 3vw, 44px) clamp(32px, 6vw, 116px) 44px; }
   .tc-app-shell[data-section="/home"] .bz-content { max-width: 980px; }
   .bz-segment-everyday .bh-everyday-hero { grid-template-columns: minmax(0, 1fr) auto; }
   .bz-segment-everyday .bh-hero-mark { display: grid; width: clamp(68px, 9vw, 108px); height: clamp(68px, 9vw, 108px); }

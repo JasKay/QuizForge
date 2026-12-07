@@ -178,12 +178,13 @@ test("Everyday keeps one primary action and comfortable type from phone to wides
       };
     });
     expect(layout.fullWidth).toBeLessThanOrEqual(layout.width + 1);
-    expect(layout.titleSize).toBeGreaterThanOrEqual(previousSize);
+    if (width < 820) expect(layout.titleSize).toBeGreaterThanOrEqual(previousSize);
+    else expect(layout.titleSize).toBe(26);
     expect(layout.titleSize).toBeLessThanOrEqual(46);
-    expect(layout.actionSize).toBeGreaterThanOrEqual(15);
+    expect(layout.actionSize).toBeGreaterThanOrEqual(width < 820 ? 15 : 14);
     expect(layout.actionHeight).toBeGreaterThanOrEqual(44);
     expect(layout.progressTop).toBeGreaterThanOrEqual(layout.heroBottom);
-    if (width === 1920) expect(layout.width).toBeLessThanOrEqual(980);
+    if (width === 1920) expect(layout.width).toBeLessThanOrEqual(552);
     previousSize = layout.titleSize;
   }
   await expect(page.getByRole("link", { name: "Play a quick round" })).toHaveAttribute("href", "/practice?mode=quick&from=home");
@@ -217,13 +218,21 @@ test("phone layout puts the topics and friend action on screen without shrinking
   }
 });
 
-test("desktop keeps the existing quick-play headline and full hero", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test("desktop gives Play a compact footprint rather than scaling with the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 780 });
   await session(page, "curiosity");
   await page.goto("/home");
-  await expect(page.getByRole("heading", { name: "Five questions. A fresh challenge.", exact: true })).toBeVisible();
-  await expect(page.getByText("Play a quick round and see what you know.")).toBeVisible();
-  expect((await page.getByRole("region", { name: "Quick play" }).boundingBox())!.height).toBeGreaterThan(200);
+  await expect(page.getByRole("heading", { name: "Quick Play", exact: true })).toBeVisible();
+  await expect(page.getByText("Five questions per round.")).toBeVisible();
+  const measure = () => page.getByRole("region", { name: "Quick play" }).boundingBox();
+  const laptop = (await measure())!;
+  expect(laptop.width).toBeLessThanOrEqual(552);
+  expect(laptop.height).toBeLessThan(110);
+  await expect(page.getByRole("link", { name: "Challenge a friend" })).toBeInViewport();
+  await page.setViewportSize({ width: 1920, height: 900 });
+  const wide = (await measure())!;
+  expect(wide.width).toBe(laptop.width);
+  expect(wide.height).toBe(laptop.height);
 });
 
 for (const [width, height] of [[320, 568], [1440, 900]]) {

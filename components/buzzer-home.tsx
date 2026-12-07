@@ -5,9 +5,7 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
-  ChartNoAxesCombined,
   CirclePlay,
-  Compass,
   Flag,
   Gamepad2,
   Sparkles,
@@ -197,46 +195,58 @@ export function BuzzerHome({ name }: { name?: string }) {
   }
 
   const dailyTopics = [...new Set([...selectedTopics, ...defaultTopics])].slice(0, 4);
+  const topicsPlayed = mastery?.domains.filter((domain) => domain.attempts > 0).length || 0;
+
   return (
     <div className="bz-segment-home bz-segment-everyday">
       <header className="bh-heading">
-        <div><p className="bh-eyebrow">EVERYDAY PLAY</p><h1>{firstName ? "Hi, " + firstName + "." : "Everyday Play"}</h1></div>
-      </header>
-      <div className="bh-everyday-top">
-      <section className="bh-everyday-hero">
-        <div className="bh-hero-copy">
-          <span className="bh-eyebrow">QUICK PLAY</span>
-          <h2>Five questions.
-<br />A fresh challenge.</h2>
-          <p>Play a quick round and see what you know.</p>
-          <Link className="bh-button bh-button-lime" href="/practice?mode=quick">Play a quick round<ArrowRight size={17} /></Link>
+        <div>
+          <p className="bh-eyebrow">Everyday Play</p>
+          <h1>{firstName ? "Hi, " + firstName + "." : "Everyday Play"}</h1>
         </div>
-        <div className="bh-hero-mark" aria-hidden="true"><Gamepad2 size={40} strokeWidth={1.4} /></div>
-      </section>
-      <section className="bh-everyday-stats" aria-label="Your progress">
-        <h2>Your progress</h2>
-        <div><span>XP</span><strong>{xp.toLocaleString()}</strong></div>
-        <div><span>Level</span><strong>{level}</strong></div>
-        <div><span>Topics tried</span><strong>{mastery?.domains.filter((domain) => domain.attempts > 0).length || 0}</strong></div>
-        <Link href="/mastery">See progress<ArrowRight size={14} /></Link>
-      </section>
-      </div>
-      <SectionTitle title="Pick a topic" action={{ label: "All topics", href: "/practice" }} />
-      <div className="bh-topic-grid">
-        {dailyTopics.map((topic, index) => (
-          <Link href={"/practice?mode=category&subject=" + encodeURIComponent(topic)} className="bh-topic-card" key={topic}>
-            <span>{[<Compass size={18} key="compass" />, <BookOpen size={18} key="book" />, <Sparkles size={18} key="spark" />, <Flag size={18} key="flag" />][index % 4]}</span>
-            <strong>{topic}</strong><small>Play this topic</small><ArrowRight size={14} />
-          </Link>
-        ))}
-      </div>
-      <div className="bh-social-row">
-        <section className="bh-social-card">
-          <span className="bh-social-icon"><UsersRound size={19} /></span>
-          <div><span className="bh-eyebrow">FRIENDLY CHALLENGE</span><h2>See who knows more.</h2><p>Create a room and share the invite with a friend.</p><Link href="/rooms?host=1">Challenge a friend<ArrowRight size={15} /></Link></div>
-        </section>
+      </header>
 
-      </div>
+      <section className="bh-everyday-hero" aria-label="Quick play">
+        <div className="bh-hero-copy">
+          <p className="bh-eyebrow">Quick play</p>
+          <h2>Five questions. A fresh challenge.</h2>
+          <p>Play a quick round and see what you know.</p>
+          <Link className="bh-button bh-button-lime" href="/practice?mode=quick">
+            Play a quick round <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="bh-hero-mark" aria-hidden="true"><Gamepad2 size={42} strokeWidth={1.4} /></div>
+      </section>
+
+      <section className="bh-progress-row" aria-label="Your progress">
+        <dl>
+          <div><dt>XP</dt><dd>{xp.toLocaleString()}</dd></div>
+          <div><dt>Level</dt><dd>{level}</dd></div>
+          <div><dt>Topics tried</dt><dd>{topicsPlayed}</dd></div>
+        </dl>
+        <Link href="/mastery">See progress <ArrowRight size={15} aria-hidden="true" /></Link>
+      </section>
+
+      <section className="bh-topics-section" aria-label="Pick a topic">
+        <SectionTitle title="Pick a topic" action={{ label: "All topics", href: "/practice" }} />
+        <ul className="bh-topic-list">
+          {dailyTopics.map((topic) => (
+            <li key={topic}>
+              <Link href={"/practice?mode=category&subject=" + encodeURIComponent(topic)}>
+                <span>{topic}</span><ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="bh-friend-row">
+        <div>
+          <h2>Play with a friend</h2>
+          <p>Make a room and share the invite.</p>
+        </div>
+        <Link href="/rooms?host=1">Challenge a friend <ArrowRight size={15} aria-hidden="true" /></Link>
+      </section>
     </div>
   );
 }

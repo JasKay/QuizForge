@@ -1,10 +1,19 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import { aliases } from "./lib/app-routes";
 const config: NextConfig = {
   turbopack: { root: path.resolve(".") },
   outputFileTracingRoot: path.resolve("."),
   async redirects() {
-    return [{ source: "/app", destination: "/learn", permanent: false }];
+    return [
+      ...["hcascquiz.vercel.app", "quizforge-lilac.vercel.app"].map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host.replaceAll(".", "\\.") }],
+        destination: "https://www.triviaclan.com/:path*",
+        permanent: false,
+      })),
+      ...Object.entries(aliases).map(([source, destination]) => ({ source, destination, permanent: false })),
+    ];
   },
 };
 export default config;

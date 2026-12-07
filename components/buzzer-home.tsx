@@ -196,29 +196,32 @@ export function BuzzerHome({ name }: { name?: string }) {
     );
   }
 
-  const dailyTopics = selectedTopics.slice(0, 4);
+  const dailyTopics = [...new Set([...selectedTopics, ...defaultTopics])].slice(0, 4);
   return (
-    <main className="bz-segment-home bz-segment-everyday">
+    <div className="bz-segment-home bz-segment-everyday">
       <header className="bh-heading">
-        <div><p className="bh-eyebrow">EVERYDAY PLAY</p><h1>{greeting}</h1><p>A good question is never far away.</p></div>
-        <span className="bh-level-mark"><Sparkles size={15} /><b>{level}</b><small>LEVEL</small></span>
+        <div><p className="bh-eyebrow">EVERYDAY PLAY</p><h1>{firstName ? "Hi, " + firstName + "." : "Everyday Play"}</h1></div>
       </header>
+      <div className="bh-everyday-top">
       <section className="bh-everyday-hero">
         <div className="bh-hero-copy">
           <span className="bh-eyebrow">QUICK PLAY</span>
-          <h2>Five questions.<br />A fresh little challenge.</h2>
-          <p>Play a quick round, earn XP for correct answers and discover something new.</p>
+          <h2>Five questions.
+<br />A fresh challenge.</h2>
+          <p>Play a quick round and see what you know.</p>
           <Link className="bh-button bh-button-lime" href="/practice?mode=quick">Play a quick round<ArrowRight size={17} /></Link>
         </div>
-        <div className="bh-hero-mark" aria-hidden="true"><Gamepad2 size={72} strokeWidth={1.1} /></div>
+        <div className="bh-hero-mark" aria-hidden="true"><Gamepad2 size={40} strokeWidth={1.4} /></div>
       </section>
-      <section className="bh-everyday-stats">
-        <div><span>Your XP</span><strong>{xp.toLocaleString()}</strong></div>
+      <section className="bh-everyday-stats" aria-label="Your progress">
+        <h2>Your progress</h2>
+        <div><span>XP</span><strong>{xp.toLocaleString()}</strong></div>
         <div><span>Level</span><strong>{level}</strong></div>
         <div><span>Topics tried</span><strong>{mastery?.domains.filter((domain) => domain.attempts > 0).length || 0}</strong></div>
         <Link href="/mastery">See progress<ArrowRight size={14} /></Link>
       </section>
-      <SectionTitle eyebrow="PICK A TOPIC" title="What sounds good?" action={{ label: "Explore all", href: "/play" }} />
+      </div>
+      <SectionTitle title="Pick a topic" action={{ label: "All topics", href: "/practice" }} />
       <div className="bh-topic-grid">
         {dailyTopics.map((topic, index) => (
           <Link href={"/practice?mode=category&subject=" + encodeURIComponent(topic)} className="bh-topic-card" key={topic}>
@@ -232,11 +235,8 @@ export function BuzzerHome({ name }: { name?: string }) {
           <span className="bh-social-icon"><UsersRound size={19} /></span>
           <div><span className="bh-eyebrow">FRIENDLY CHALLENGE</span><h2>See who knows more.</h2><p>Create a room and share the invite with a friend.</p><Link href="/rooms?host=1">Challenge a friend<ArrowRight size={15} /></Link></div>
         </section>
-        <section className="bh-social-card bh-social-card-light">
-          <span className="bh-social-icon"><ChartNoAxesCombined size={19} /></span>
-          <div><span className="bh-eyebrow">YOUR KNOWLEDGE</span><h2>Keep your progress growing.</h2><p>Your XP and category strengths update as you play and learn.</p><Link href="/mastery">Explore your progress<ArrowRight size={15} /></Link></div>
-        </section>
+
       </div>
-    </main>
+    </div>
   );
 }

@@ -2,12 +2,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   ChartNoAxesCombined,
+  PanelLeft,
+  PanelLeftClose,
   CirclePlay,
-  Compass,
   Flag,
   Gamepad2,
   Home,
@@ -71,6 +72,21 @@ export function TriviaClanLogo() {
 
 export function BuzzerShell({ children, name }: { children: React.ReactNode; name?: string }) {
   const path = usePathname();
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [path]);
+  const [pinned, setPinned] = useState(false);
+  const [peek, setPeek] = useState(false);
+  const [suppressPeek, setSuppressPeek] = useState(false);
+  const expanded = pinned || (peek && !suppressPeek);
+  useEffect(() => {
+    try { setPinned(localStorage.getItem("tc:desktop-sidebar") === "open"); } catch {}
+  }, []);
+  function pinSidebar() {
+    const next = !pinned;
+    setPinned(next);
+    setSuppressPeek(!next);
+    try { localStorage.setItem("tc:desktop-sidebar", next ? "open" : "closed"); } catch {}
+  }
   const [goal, setGoal] = useState<Goal>("curiosity");
   useEffect(() => {
     const local = savedGoal();
@@ -101,14 +117,14 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
   function isCurrent(href: string) {
     const target = href.split("?")[0];
     if (path === target) return true;
-    if (target === "/home" && path === "/") return true;
-    if (target === "/practice" && (path.startsWith("/practice") || path.startsWith("/ultimate"))) return true;
-    if (target === "/rooms" && path.startsWith("/rooms")) return true;
-    if (target === "/play" && path === "/play") return true;
+    const isPractice = ["/practice", "/review", "/ultimate"].includes(path);
+    if (target === "/practice" && isPractice) return true;
+    if (target === "/play" && isPractice && goal !== "competition") return true;
+    if (target === "/mastery" && path === "/profile") return true;
     return false;
   }
   return (
-    <div className="buzzer-app" data-section={path} data-experience={goal}>
+    <div className="buzzer-app tc-app-shell" data-section={path} data-experience={goal} data-sidebar-pinned={pinned}>
       <div className="bz-layout">
         <header className="bz-header">
           <Link href="/home" aria-label="Trivia Clan home">
@@ -125,21 +141,42 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
             >
               <Bell size={19} />
             </button>
-            <Link href="/account" className="bz-avatar" aria-label="Your account">
+            <Link href="/account" className="bz-avatar" aria-label="Your account" aria-current={path === "/account" ? "page" : undefined}>
               {name ? name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase() : <UserRound size={18} />}
             </Link>
           </div>
         </header>
-        <nav className="bz-nav" aria-label={sectionName + " navigation"}>
-          <span className="bz-nav-label">{sectionName}</span>
-          {links.map(({ href, label, Icon }) => (
-            <Link key={label} href={href} aria-current={isCurrent(href) ? "page" : undefined}>
-              <Icon size={20} />
-              <span>{label}</span>
-            </Link>
-          ))}
-        </nav>
-        <main className="bz-main">
+        <aside
+          className="tc-navigation"
+          data-expanded={expanded}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse" && matchMedia("(hover: hover)").matches) setPeek(true);
+          }}
+          onPointerLeave={() => { setPeek(false); setSuppressPeek(false); }}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !expanded) return;
+            if (pinned) pinSidebar();
+            else setSuppressPeek(true);
+          }}
+        >
+          <div className="tc-nav-inner">
+            <button className="tc-nav-toggle" type="button"
+              aria-label={pinned ? "Collapse sidebar" : "Pin sidebar open"}
+              aria-controls="tc-main-nav" aria-expanded={expanded} onClick={pinSidebar}>
+              {pinned ? <PanelLeftClose size={19} /> : <PanelLeft size={19} />}
+            </button>
+            <nav id="tc-main-nav" className="bz-nav" aria-label={sectionName + " navigation"}>
+              <span className="bz-nav-label">{sectionName}</span>
+              {links.map(({ href, label, Icon }) => (
+                <Link key={label} href={href} aria-label={label} aria-current={isCurrent(href) ? "page" : undefined}>
+                  <Icon size={20} aria-hidden="true" />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </aside>
+        <main className="bz-main" id="app-content" ref={mainRef}>
           <div className="bz-content" key={path}>{content}</div>
         </main>
         {overlays}

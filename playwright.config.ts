@@ -8,12 +8,13 @@ export default defineConfig({
     actionTimeout: 15000,
     navigationTimeout: 25000,
     launchOptions: {
+      executablePath: process.env.PLAYWRIGHT_EXECUTABLE,
       args: [
         "--use-fake-ui-for-media-stream",
         "--use-fake-device-for-media-stream",
       ],
     },
-    channel: process.env.PLAYWRIGHT_CHANNEL || "msedge",
+    channel: process.env.PLAYWRIGHT_EXECUTABLE ? undefined : process.env.PLAYWRIGHT_CHANNEL || "msedge",
   },
   workers: 1,
   webServer: external

@@ -1,4 +1,6 @@
 "use client";
+import { authDestination, authLink } from "@/lib/app-routes";
+import { useAuthReturn } from "./use-auth-return";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -214,9 +216,10 @@ function Row({
   );
 }
 export default function BuzzerApp() {
+  const returnTo = useAuthReturn();
   const path = usePathname(),
     router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending, refetch } = authClient.useSession();
   const user = session?.user;
   const activeUser = useRef(user?.id);
   activeUser.current = user?.id;
@@ -530,8 +533,8 @@ export default function BuzzerApp() {
                 throw Error(
                   data.error.message || "Could not sign in. Please try again.",
                 );
-              router.push("/home");
-              router.refresh();
+              await refetch();
+              router.replace(authDestination(returnTo));
             });
           }}
         >
@@ -579,7 +582,7 @@ export default function BuzzerApp() {
           </button>
             </form>
         <p className="bz-auth-switch">
-          New to Trivia Clan? <Link href="https://triviaclan.com/onboarding">Get started</Link>
+          New to Trivia Clan? <Link href={authLink("/onboarding", returnTo)}>Get started</Link>
         </p>
             <Link className="bz-text-button" href="/">
               Back to Trivia Clan
@@ -611,7 +614,7 @@ export default function BuzzerApp() {
         </p>
       )}
       {path === "/home" && <BuzzerHome name={user?.name} />}
-      {(path === "/" || path === "/learn" || path === "/dashboard") && (
+      {path === "/learn" && (
         <LearnJourney
           mastery={mastery}
           catalog={progress?.catalog || []}
@@ -702,7 +705,7 @@ export default function BuzzerApp() {
               />
             </>
           ) : (
-            <Link className="bz-primary" href="https://triviaclan.com/onboarding">
+            <Link className="bz-primary" href="/onboarding">
               Create account <ArrowRight size={18} />
             </Link>
           )}

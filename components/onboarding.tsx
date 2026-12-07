@@ -1,4 +1,6 @@
 "use client";
+import { authDestination, authLink } from "@/lib/app-routes";
+import { useAuthReturn } from "./use-auth-return";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -73,6 +75,7 @@ const stepTitles: Record<Step, string> = {
 };
 
 export function Onboarding() {
+  const returnTo = useAuthReturn();
   const router = useRouter();
   const { data: session, refetch } = authClient.useSession();
   const user = session?.user;
@@ -150,7 +153,7 @@ export function Onboarding() {
       await refetch();
       saveSetupOnDevice();
       await savePreferences();
-      router.replace("/home");
+      router.replace(authDestination(returnTo));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Couldn’t create your account. Please try again.");
     } finally {
@@ -162,9 +165,9 @@ export function Onboarding() {
     if (!goal || busy) return;
     setBusy(true);
     setNotice("");
-    await savePreferences();
+    if (!(await savePreferences())) { setBusy(false); return; }
     saveSetupOnDevice();
-    router.replace("/home");
+    router.replace(authDestination(returnTo));
   }
 
   const advanceFromName = (event: FormEvent<HTMLFormElement>) => {
@@ -182,7 +185,7 @@ export function Onboarding() {
           <p>Your first steps in Trivia Clan</p>
         ) : (
           <p>
-            Already have an account? <Link href="https://triviaclan.com/login">Sign in</Link>
+            Already have an account? <Link href={authLink("/login", returnTo)}>Sign in</Link>
           </p>
         )}
       </header>

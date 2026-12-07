@@ -454,3 +454,193 @@
   .bz-segment-everyday .bh-topic-list a { min-height: 44px; padding: 5px 3px; }
   .bz-segment-everyday .bh-friend-row { padding-top: 10px; margin-top: 18px; }
 }
+
+/* Play, Challenge and Progress share Everyday Home's quiet, bounded canvas.
+   More screen gives the pages margins, not bigger controls or type. */
+.tc-app-shell .tc-compact-page {
+  --tc-page-ink: #222920;
+  --tc-page-copy: #49564b;
+  --tc-page-rule: #dce2d7;
+  --tc-page-accent: #405437;
+  --tc-page-tint: #edf2e8;
+  width: min(100%, 34.5rem);
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--tc-page-ink);
+  font-size: .875rem;
+  line-height: 1.43;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.tc-app-shell .tc-compact-page :where(h1, h2, p, ul, dl, dd) { margin: 0; }
+.tc-app-shell .tc-compact-page :where(svg) { flex: none; }
+.tc-app-shell .tc-compact-page :where(a, button, summary, select, input):focus-visible {
+  outline: 2px solid #57704d;
+  outline-offset: 2px;
+}
+.tc-app-shell .tc-page-heading { margin-bottom: 16px; }
+.tc-app-shell .tc-page-heading h1 { font-size: 1.625rem; line-height: 1.15; letter-spacing: -.035em; font-weight: 650; }
+.tc-app-shell .tc-page-heading p { color: var(--tc-page-copy); margin-top: 5px; }
+.tc-app-shell .tc-compact-page h2 { font-size: 1.0625rem; letter-spacing: -.02em; line-height: 1.25; font-weight: 680; }
+.tc-app-shell .tc-page-switch {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #eaece4;
+  margin: 0 0 15px;
+}
+.tc-app-shell .tc-page-switch > button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 4px 12px;
+  background: transparent;
+  color: var(--tc-page-copy);
+  font: inherit;
+  font-weight: 650;
+}
+.tc-app-shell .tc-page-switch > button:is([aria-pressed="true"], [aria-selected="true"]) {
+  background: #fff;
+  border-color: var(--tc-page-rule);
+  color: var(--tc-page-ink);
+}
+.tc-app-shell .tc-page-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--tc-page-rule);
+  border-radius: 11px;
+  background: #fff;
+}
+.tc-app-shell .tc-page-feature p { margin-top: 4px; color: var(--tc-page-copy); }
+.tc-app-shell .tc-page-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #dceaa8;
+  color: #24352b;
+  font: inherit;
+  font-weight: 720;
+  text-decoration: none;
+}
+.tc-app-shell .tc-page-action:hover:not(:disabled) { background: #cfdf90; }
+.tc-app-shell .tc-page-action:disabled { background: #ebede6; color: #59645a; opacity: 1; cursor: not-allowed; }
+.tc-app-shell .tc-page-section { margin-top: 21px; }
+.tc-app-shell .tc-page-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.tc-app-shell .tc-page-options { padding: 0; list-style: none; }
+.tc-app-shell .tc-page-options li { border-bottom: 1px solid var(--tc-page-rule); }
+.tc-app-shell .tc-page-option {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  min-height: 56px;
+  gap: 9px;
+  align-items: center;
+  padding: 7px 3px;
+  border-radius: 7px;
+  color: var(--tc-page-ink);
+  text-decoration: none;
+}
+.tc-app-shell .tc-page-option:hover { background: var(--tc-page-tint); }
+.tc-app-shell .tc-page-option-icon { display: grid; place-items: center; width: 29px; height: 29px; color: var(--tc-page-accent); background: var(--tc-page-tint); border-radius: 6px; }
+.tc-app-shell .tc-page-option > svg { color: var(--tc-page-accent); }
+.tc-app-shell .tc-page-option strong { display: block; font-weight: 670; }
+.tc-app-shell .tc-page-option small { display: block; margin-top: 1px; font-size: .8125rem; color: var(--tc-page-copy); }
+
+.tc-app-shell .tc-room-form {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--tc-page-rule);
+  border-radius: 11px;
+  background: #fff;
+}
+.tc-app-shell .tc-room-form label:not(.tc-room-watch) { display: block; font-weight: 650; }
+.tc-app-shell .tc-room-form :is(input:not([type="checkbox"]), select),
+.tc-app-shell .tc-page-section-heading select {
+  display: block;
+  min-height: 44px;
+  border: 1px solid #becabc;
+  border-radius: 7px;
+  background: #fcfdfb;
+  color: var(--tc-page-ink);
+  font: inherit;
+  font-weight: 500;
+  padding: 6px 8px;
+}
+.tc-app-shell .tc-room-form :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  margin-top: 4px;
+  font-size: 1rem; /* Keeps Safari from zooming the form on phones. */
+}
+.tc-app-shell .tc-room-form .optional { margin-inline-start: 4px; color: var(--tc-page-copy); font-size: .75rem; font-weight: 450; }
+.tc-app-shell .tc-room-watch { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; width: fit-content; }
+.tc-app-shell .tc-room-watch input { flex: none; width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; accent-color: var(--tc-page-accent); }
+.tc-app-shell .tc-room-entry .tc-room-hint { color: var(--tc-page-copy); font-size: .8125rem; max-width: 52ch; }
+.tc-app-shell .tc-room-entry .compact-error, .tc-app-shell .tc-room-entry section > .tc-room-hint { margin-block: 8px; }
+
+.tc-app-shell .tc-progress-summary, .tc-app-shell .tc-topic-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 8px 12px;
+}
+.tc-app-shell .tc-progress-summary { padding: 7px 0 12px; margin-bottom: 12px; border-bottom: 1px solid var(--tc-page-rule); }
+.tc-app-shell .tc-progress-summary dt, .tc-app-shell .tc-topic-stats dt { font-size: .75rem; color: var(--tc-page-copy); }
+.tc-app-shell .tc-progress-summary dd, .tc-app-shell .tc-topic-stats dd { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tc-app-shell .tc-topic-list { margin-top: 3px; }
+.tc-app-shell .tc-topic-list details { border-bottom: 1px solid var(--tc-page-rule); }
+.tc-app-shell .tc-topic-list summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 4px 3px;
+  border-radius: 6px;
+  list-style: none;
+  font-weight: 660;
+  cursor: pointer;
+}
+.tc-app-shell .tc-topic-list summary::-webkit-details-marker { display: none; }
+.tc-app-shell .tc-topic-list summary:hover { background: var(--tc-page-tint); }
+.tc-app-shell .tc-topic-list summary small { font-size: .75rem; color: var(--tc-page-copy); font-weight: 500; }
+.tc-app-shell .tc-topic-list summary svg { color: var(--tc-page-accent); }
+.tc-app-shell .tc-topic-list details[open] summary svg { rotate: 180deg; }
+.tc-app-shell .tc-topic-detail { padding: 9px 11px 4px; background: var(--tc-page-tint); border-radius: 7px; }
+.tc-app-shell .tc-topic-detail > p { color: var(--tc-page-copy); }
+.tc-app-shell .tc-topic-trend { display: block; width: 100%; height: 50px; color: var(--tc-page-accent); margin-top: 6px; }
+.tc-app-shell .tc-topic-chart-labels { display: flex; justify-content: space-between; gap: 9px; color: var(--tc-page-copy); font-size: .75rem; }
+.tc-app-shell .tc-topic-actions { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.tc-app-shell .tc-topic-actions a { display: inline-flex; align-items: center; gap: 6px; color: var(--tc-page-accent); font-weight: 700; min-height: 44px; }
+.tc-app-shell .tc-progress-help { margin-top: 8px; color: var(--tc-page-copy); font-size: .8125rem; }
+.tc-app-shell .tc-progress-help summary { min-height: 44px; padding-block: 12px; cursor: pointer; }
+@media (max-width: 480px) {
+  .tc-app-shell .tc-page-heading { margin-bottom: 12px; }
+  .tc-app-shell .tc-page-heading h1 { font-size: 1.375rem; }
+  .tc-app-shell .tc-page-switch { margin-bottom: 12px; }
+  .tc-app-shell .tc-page-feature, .tc-app-shell .tc-room-form { padding: 12px; }
+  .tc-app-shell .tc-page-feature { gap: 8px; }
+  .tc-app-shell .tc-page-section { margin-top: 16px; }
+}
+@media (max-width: 359px) {
+  .tc-app-shell .tc-page-feature { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 820px) and (not ((pointer: coarse) and (max-height: 520px))) {
+  .tc-app-shell[data-section="/play"] .bz-main,
+  .tc-app-shell[data-section="/mastery"] .bz-main,
+  .tc-app-shell[data-section="/rooms"]:has(.tc-room-entry) .bz-main {
+    padding: 32px clamp(20px, 5vw, 68px) 34px;
+  }
+}

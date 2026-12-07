@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
+import { AppPageTitle } from "./compact-app-page";
 import type { RoomState } from "@/lib/room-types";
 import { RoomArena } from "./room-arena";
 import { authClient } from "@/lib/auth-client";
@@ -20,8 +21,11 @@ export function RoomHub() {
     [connected, setConnected] = useState(true);
   const pending = useRef(false);
   useEffect(() => {
-    if (account?.user.name)
-      setName((current) => current || account.user.name.slice(0, 32));
+    try {
+      const fallback = account?.user.name?.slice(0, 32) || "";
+      const remembered = localStorage.getItem("qf-room-name");
+      setName((current) => current || remembered || fallback);
+    } catch {}
   }, [account?.user.name]);
   const accept = useCallback((value: RoomState) => {
     setRoom((old) =>
@@ -37,11 +41,8 @@ export function RoomHub() {
       invite = (params.get("code") || "").toUpperCase();
     setCode(invite);
     setWatch(params.get("watch") === "1");
-    if (params.get("host") === "1") setTab("host");
+    setTab(params.get("host") === "1" ? "host" : "join");
     if (params.get("mode") === "hcasc") setMode("hcasc");
-    try {
-      setName(localStorage.getItem("qf-room-name") || "");
-    } catch {}
     let active = true;
     fetch("/api/rooms?config=1", { cache: "no-store" })
       .then((r) => r.json())
@@ -204,7 +205,7 @@ export function RoomHub() {
   const parsed = inviteCode(code),
     valid = /^[A-F0-9]{8}$/.test(parsed);
   return (
-    <div className="room-hub compact-rooms">
+    <div className={room ? "room-hub compact-rooms" : "tc-compact-page tc-room-entry"}>
       {error && (
         <p className="compact-error" role="alert">
           {error}
@@ -213,37 +214,35 @@ export function RoomHub() {
       {room ? (
         <RoomArena room={room} send={send} busy={busy} connected={connected} />
       ) : (
-        <section className="room-entry-screen">
-          <div className="page-title">
-            <p className="overline">LIVE MULTIPLAYER · FRIENDS & SCHOOLS</p>
-            <h1>Play together</h1>
-          </div>
-          <div className="room-tabs" role="tablist" aria-label="Join or create">
-            <button
+        <section aria-label="Challenge">
+          <AppPageTitle title="Challenge" description="Join friends with an invite, or host a live match." />
+          <div className="tc-page-switch" role="tablist" aria-label="Join or create"
+            onKeyDown={(event) => {
+              const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+              if (!keys.includes(event.key)) return;
+              event.preventDefault();
+              const next = event.key === "Home" ? "join" : event.key === "End" ? "host" : tab === "join" ? "host" : "join";
+              setTab(next);
+              setError("");
+              document.getElementById("tc-room-" + next)?.focus();
+            }}>
+            {(["join", "host"] as const).map((value) => <button
+              key={value}
+              type="button"
+              id={"tc-room-" + value}
               role="tab"
-              aria-selected={tab === "join"}
-              onClick={() => {
-                setTab("join");
-                setError("");
-              }}
-            >
-              Join room
-            </button>
-            <button
-              role="tab"
-              aria-selected={tab === "host"}
-              onClick={() => {
-                setTab("host");
-                setError("");
-              }}
-            >
-              Create room
-            </button>
+              aria-selected={tab === value}
+              aria-controls="tc-room-panel"
+              tabIndex={tab === value ? 0 : -1}
+              onClick={() => { setTab(value); setError(""); }}
+            >{value === "join" ? "Join room" : "Create room"}</button>)}
           </div>
+          <div role="tabpanel" id="tc-room-panel" aria-labelledby={"tc-room-" + tab}>
           <form
-            className="room-compact-form"
+            className="tc-room-form"
             onSubmit={(e) => {
               e.preventDefault();
+              if (busy || available !== true || (tab === "join" && !valid)) return;
               void send(
                 tab === "host" ? "create" : "join",
                 tab === "host"
@@ -271,7 +270,7 @@ export function RoomHub() {
                 <input
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="Paste an invite link"
+                  placeholder="e.g. A1B2C3D4 or an invite link"
                   autoCorrect="off"
                   spellCheck={false}
                   maxLength={512}
@@ -292,7 +291,7 @@ export function RoomHub() {
               />
             </label>
             {tab === "join" && (
-              <label className="compact-watch">
+              <label className="tc-room-watch">
                 <input
                   type="checkbox"
                   checked={watch}
@@ -316,7 +315,7 @@ export function RoomHub() {
                     <option value="hcasc">Full Game</option>
                   </select>
                 </label>
-                <p className="room-create-hint">
+                <p className="tc-room-hint">
                   {mode === "hcasc"
                     ? "Three 4-minute face-off rounds, followed by a 60-second Ultimate Challenge for each team. Invite friends with the room link."
                     : mode === "classic"
@@ -326,7 +325,7 @@ export function RoomHub() {
               </>
             )}
             <button
-              className="trivia-primary"
+              className="tc-page-action"
               disabled={
                 busy || available !== true || (tab === "join" && !valid)
               }
@@ -336,11 +335,12 @@ export function RoomHub() {
                 : tab === "host"
                   ? "Create room"
                   : "Join room"}
-              <ArrowRight size={18} />
+              <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>
+          </div>
           {available === false && (
-            <p role="status">Rooms are unavailable. Try again shortly.</p>
+            <p className="tc-room-hint" role="status">Rooms are unavailable. Try again shortly.</p>
           )}
         </section>
       )}

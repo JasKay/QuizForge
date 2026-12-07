@@ -198,7 +198,6 @@
     border-right: 1px solid #e1e4dc;
     background: #fafaf8;
   }
-  .tc-app-shell .bz-nav-label { display: block; padding: 4px 11px 10px; color: #546054; font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .1em; }
   .tc-app-shell .bz-nav a { flex: 0 0 auto; display: flex; flex-direction: row; justify-content: flex-start; gap: 11px; width: 100%; min-height: 44px; padding: 0 11px; border-radius: 10px; font-size: 13px; }
   .tc-app-shell .bz-nav a[aria-current="page"] { background: #e9eee1; }
   .tc-app-shell .bz-nav a[aria-current]::after, .tc-app-shell .bz-nav a[aria-current]::before { content: none; }
@@ -214,7 +213,7 @@
   }
   .tc-app-shell .tc-logo-compact { font-size: 1rem; }
   .tc-app-shell .tc-logo-compact img { width: 24px; height: 24px; }
-  .tc-app-shell .bz-experience-label, .tc-app-shell .bz-nav-label { display: none; }
+  .tc-app-shell .bz-experience-label { display: none; }
   .tc-app-shell .bz-nav { flex-direction: row; align-self: stretch; align-items: center; justify-content: space-evenly; width: 100%; max-width: none; border: 0; border-top: 1px solid var(--bz-line); }
   .tc-app-shell .bz-nav a { flex-direction: column; justify-content: center; font-size: 10px; min-height: 44px; }
   .tc-welcome-hero .tr-welcome-fact { transform: rotate(-2deg); }
@@ -272,9 +271,8 @@
   }
   .tc-app-shell .tc-nav-toggle:hover, .tc-app-shell .bz-nav a:hover { background: #eef1e8; color: #18211a; }
   .tc-app-shell .bz-nav { border: 0; padding: 0; margin-top: 0; align-items: stretch; overflow: visible; }
-  .tc-app-shell .bz-nav-label, .tc-app-shell .bz-nav a span { display: none; }
+  .tc-app-shell .bz-nav a span { display: none; }
   .tc-app-shell .bz-nav a { padding: 0; justify-content: center; }
-  .tc-app-shell .tc-navigation[data-expanded=true] .bz-nav-label,
   .tc-app-shell .tc-navigation[data-expanded=true] .bz-nav a span { display: block; }
   .tc-app-shell .tc-navigation[data-expanded=true] .bz-nav a { justify-content: flex-start; padding-inline: 12px; }
 
@@ -685,8 +683,6 @@
 .tc-app-shell .tc-topic-chart-labels { display: flex; justify-content: space-between; gap: 9px; color: var(--tc-page-copy); font-size: .75rem; }
 .tc-app-shell .tc-topic-actions { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .tc-app-shell .tc-topic-actions a { display: inline-flex; align-items: center; gap: 6px; color: var(--tc-page-accent); font-weight: 700; min-height: 44px; }
-.tc-app-shell .tc-progress-help { margin-top: 8px; color: var(--tc-page-copy); font-size: .8125rem; }
-.tc-app-shell .tc-progress-help summary { min-height: 44px; padding-block: 12px; cursor: pointer; }
 @media (max-width: 480px) {
   .tc-app-shell .tc-page-heading { margin-bottom: 12px; }
   .tc-app-shell .tc-page-heading h1 { font-size: 1.375rem; }

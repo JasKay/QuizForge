@@ -416,3 +416,68 @@ test("app chrome stays compact without reducing tap targets or losing its action
   await logo.click();
   await expect(page).toHaveURL(/\/home$/);
 });
+
+test("Everyday reaches opt-in league, completes a ranked round and can hide the result", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 690 });
+  await session(page, "curiosity");
+  const blank = { member: false, alias: null, tier: "Bronze", points: 0, rank: null, count: 0, standings: [], today: null, resetAt: "2026-12-14T00:00:00.000Z" };
+  const joined = { ...blank, member: true, alias: "Player TEST1" };
+  const scored = {
+    ...joined, points: 400, rank: 2, count: 2, today: { correct: 4, points: 400 },
+    standings: [
+      { alias: "Player TEST2", self: false, rank: 1, points: 500 },
+      { alias: "Player TEST1", self: true, rank: 2, points: 400 },
+    ],
+  };
+  let listed = false;
+  let submitted = false;
+  await page.route("**/api/leagues", async route => {
+    if (route.request().method() === "GET") {
+      await route.fulfill({ json: listed ? (submitted ? scored : joined) : blank });
+      return;
+    }
+    const body = route.request().postDataJSON();
+    switch (body.action) {
+      case "join": listed = true; await route.fulfill({ json: joined }); break;
+      case "start": await route.fulfill({ json: { round: { day: "2026-12-07", questions: Array.from({ length: 5 }, (_, i) => ({
+        prompt: "Daily question " + (i + 1), subject: "Science", choices: ["First", "Second", "Third", "Fourth"],
+      })) } } }); break;
+      case "submit":
+        expect(body).toEqual({ action: "submit", day: "2026-12-07", picks: [0, 0, 0, 0, 0] });
+        submitted = true;
+        await route.fulfill({ json: scored });
+        break;
+      case "leave": listed = false; await route.fulfill({ json: blank }); break;
+      default: throw Error("Unexpected league action");
+    }
+  });
+  await page.goto("/home");
+  await page.getByRole("link", { name: /Weekly leagues/ }).click();
+  await expect(page).toHaveURL(/\/leagues$/);
+  await expect(page.getByText(/generated nickname/)).toBeVisible();
+  await page.getByRole("button", { name: "Join league" }).click();
+  await expect(page.getByRole("heading", { name: "Bronze League" })).toBeVisible();
+  await page.getByRole("button", { name: "Start round" }).click();
+  for (let i = 1; i <= 5; i++) {
+    await expect(page.getByRole("heading", { name: "Daily question " + i })).toBeFocused();
+    await page.getByRole("button", { name: "First", exact: true }).click();
+    await page.getByRole("button", { name: i < 5 ? "Next question" : "Submit round", exact: true }).click();
+  }
+  await expect(page.getByRole("heading", { name: "Round complete" })).toBeVisible();
+  await expect(page.getByText("4/5 correct · +400 points")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Bronze standings" })).toContainText("Player TEST2");
+  await expect(page.getByRole("button", { name: "Start round" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Hide me from standings" }).click();
+  await expect(page.getByRole("button", { name: "Join league" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Bronze standings" })).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const surface = await page.locator(".tc-league-page").boundingBox();
+  expect(surface?.width).toBe(552);
+});
+
+test("Competition Prep does not show Everyday ranked leagues on its home", async ({ page }) => {
+  await session(page, "competition");
+  await page.goto("/home");
+  await expect(page.locator(".bz-segment-competition")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Weekly leagues/ })).toHaveCount(0);
+});

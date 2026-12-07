@@ -2,6 +2,7 @@ import { Client } from "pg";
 import { readFileSync, existsSync } from "node:fs";
 import { ultimatePacks } from "../lib/ultimate-packs";
 import { questions } from "../lib/questions";
+import { leagueSchema } from "../lib/league-storage";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 if (!process.env.DATABASE_URL) throw Error("DATABASE_URL is required.");
 const connectionUrl = new URL(
@@ -28,6 +29,8 @@ async function main() {
   await db.connect();
   await db.query("begin");
   try {
+    // Serialize schema work with the application’s lazy league bootstrap.
+    await db.query("select pg_advisory_xact_lock(761544213)");
     await db.query(
       "create table if not exists public.quizforge_migrations(name text primary key,applied_at timestamptz not null default now())",
     );
@@ -72,6 +75,7 @@ async function main() {
         );
       }
     }
+    for (const sql of leagueSchema) await db.query(sql);
     await db.query(
       "insert into arena.questions(id,text,answer,alternatives,explanation,subject,difficulty,source) select id,text,answer,alternatives,explanation,subject,difficulty,source from jsonb_to_recordset($1::jsonb) as q(id uuid,text text,answer text,alternatives text[],explanation text,subject text,difficulty text,source text) on conflict(id) do nothing",
       [JSON.stringify(seedQuestions)],

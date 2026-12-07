@@ -24,6 +24,7 @@ function createAuth() {
     }),
     emailAndPassword: {
       enabled: true,
+      autoSignIn: true,
       minPasswordLength: 10,
       maxPasswordLength: 128,
     },

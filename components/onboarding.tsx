@@ -74,7 +74,7 @@ const stepTitles: Record<Step, string> = {
 
 export function Onboarding() {
   const router = useRouter();
-  const { data: session } = authClient.useSession();
+  const { data: session, refetch } = authClient.useSession();
   const user = session?.user;
   const [step, setStep] = useState<Step>(1);
   const [goal, setGoal] = useState<Goal | null>(null);
@@ -147,6 +147,7 @@ export function Onboarding() {
       if (result.error)
         throw Error(result.error.message || "Couldn’t create your account. Please try again.");
 
+      await refetch();
       saveSetupOnDevice();
       await savePreferences();
       router.replace("/home");

@@ -80,14 +80,14 @@ for (const goal of ["curiosity", "competition", "team"] as const) {
   });
 }
 
-test("an invite survives switching from onboarding to sign in; bad paths show a 404", async ({ page }) => {
+test("an invite survives switching from sign in to onboarding; bad paths show a 404", async ({ page }) => {
   await session(page);
   const invited = "/rooms?code=AB12CD34&watch=1";
   await page.goto(invited);
-  await expect(page.getByLabel("Your name")).toBeVisible();
-  expect(new URL(page.url()).searchParams.get("next")).toBe(invited);
-  await page.getByRole("link", { name: "Sign in" }).click();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("next")).toBe(invited);
+  await page.getByRole("link", { name: "Get started" }).click();
+  await expect(page.getByLabel("Your name")).toBeVisible();
   expect(new URL(page.url()).searchParams.get("next")).toBe(invited);
   const response = await page.goto("/not-a-trivia-clan-page");
   expect(response?.status()).toBe(404);
@@ -109,4 +109,50 @@ test("game actions open the appropriate host, join and solo screens", async ({ p
   await page.getByRole("link", { name: /Face-Off Practice/ }).click();
   await expect(page).toHaveURL(/\/practice$/);
   await expect(page.getByRole("heading", { name: "Categories" })).toBeVisible();
+});
+
+test("desktop rail peeks without moving content, pins on click, and stays out of the phone interface", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await session(page, "curiosity");
+  await page.goto("/home");
+  const rail = page.locator(".tc-navigation");
+  const toggle = page.getByRole("button", { name: "Pin sidebar open" });
+  const main = page.locator("#app-content");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  const original = (await main.boundingBox())!.x;
+  await toggle.hover();
+  await expect(rail).toHaveAttribute("data-expanded", "true");
+  expect((await main.boundingBox())!.x).toBe(original);
+  await toggle.click();
+  await page.mouse.move(1000, 100);
+  await expect(rail).toHaveAttribute("data-expanded", "true");
+  expect((await main.boundingBox())!.x).toBeGreaterThan(original);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(rail).toHaveAttribute("data-expanded", "false");
+  await expect(page.getByRole("link", { name: /All topics/ })).toHaveAttribute("href", "/practice");
+  const hero = (await page.locator(".bh-everyday-hero").boundingBox())!;
+  const stats = (await page.locator(".bh-everyday-stats").boundingBox())!;
+  expect(stats.x).toBeGreaterThan(hero.x + hero.width);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(toggle).not.toBeVisible();
+  expect((await page.locator(".bh-everyday-stats").boundingBox())!.y).toBeGreaterThan(hero.y);
+});
+
+test("an existing account skips onboarding; a session outage does not send it to signup", async ({ page }) => {
+  await session(page, "curiosity");
+  await page.goto("/onboarding");
+  await expect(page).toHaveURL(/\/home$/);
+  await page.goto("/login?next=%2Fplay");
+  await expect(page).toHaveURL(/\/play$/);
+  await page.route("**/api/auth/get-session*", route => route.fulfill({ status: 503, json: { message: "Unavailable" } }));
+  await page.goto("/home");
+  await expect(page.getByRole("heading", { name: "Couldn’t check your sign-in" })).toBeVisible();
+  await expect(page).toHaveURL(/\/home$/);
+  await page.unroute("**/api/auth/get-session*");
+  await session(page, "curiosity");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("navigation")).toBeVisible();
+  await expect(page).toHaveURL(/\/home$/);
 });

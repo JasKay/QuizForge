@@ -5,7 +5,15 @@ const config: NextConfig = {
   turbopack: { root: path.resolve(".") },
   outputFileTracingRoot: path.resolve("."),
   async redirects() {
-    return Object.entries(aliases).map(([source, destination]) => ({ source, destination, permanent: false }));
+    return [
+      ...["hcascquiz.vercel.app", "quizforge-lilac.vercel.app"].map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host.replaceAll(".", "\\.") }],
+        destination: "https://www.triviaclan.com/:path*",
+        permanent: false,
+      })),
+      ...Object.entries(aliases).map(([source, destination]) => ({ source, destination, permanent: false })),
+    ];
   },
 };
 export default config;

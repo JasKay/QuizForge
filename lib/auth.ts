@@ -11,6 +11,11 @@ function createAuth() {
     appName: "Trivia Clan",
     secret: process.env.BETTER_AUTH_SECRET,
     baseURL: process.env.BETTER_AUTH_URL,
+    trustedOrigins: [
+      "https://triviaclan.com",
+      "https://www.triviaclan.com",
+      ...(process.env.NODE_ENV === "development" ? ["http://localhost:3000"] : []),
+    ],
     database: new Pool({
       connectionString: process.env.DATABASE_URL,
       max: 3,

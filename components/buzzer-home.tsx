@@ -10,6 +10,7 @@ import {
   Gamepad2,
   Sparkles,
   Target,
+  Trophy,
   UsersRound,
 } from "lucide-react";
 import type { MasteryProfile } from "@/lib/mastery";
@@ -195,7 +196,6 @@ export function BuzzerHome({ name }: { name?: string }) {
   }
 
   const dailyTopics = [...new Set([...selectedTopics, ...defaultTopics])].slice(0, 4);
-  const topicsPlayed = mastery?.domains.filter((domain) => domain.attempts > 0).length || 0;
 
   return (
     <div className="bz-segment-home bz-segment-everyday">
@@ -218,13 +218,12 @@ export function BuzzerHome({ name }: { name?: string }) {
         <div className="bh-hero-mark" aria-hidden="true"><Gamepad2 size={42} strokeWidth={1.4} /></div>
       </section>
 
-      <section className="bh-progress-row" aria-label="Your progress">
-        <dl>
-          <div><dt>XP</dt><dd>{xp.toLocaleString()}</dd></div>
-          <div><dt>Level</dt><dd>{level}</dd></div>
-          <div><dt>Topics tried</dt><dd>{topicsPlayed}</dd></div>
-        </dl>
-        <Link href="/mastery">See progress <ArrowRight size={15} aria-hidden="true" /></Link>
+      <section className="bh-progress-row bh-league-row" aria-label="Weekly leagues">
+        <Link href="/leagues">
+          <span className="bh-league-icon"><Trophy size={17} aria-hidden="true" /></span>
+          <span><strong>Weekly leagues</strong><small>Play ranked and climb the standings.</small></span>
+          <ArrowRight size={15} aria-hidden="true" />
+        </Link>
       </section>
 
       <section className="bh-topics-section" aria-label="Pick a topic">

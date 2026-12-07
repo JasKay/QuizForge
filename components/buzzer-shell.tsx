@@ -116,7 +116,7 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
   const sectionName = goal === "competition" ? "Competition prep" : goal === "team" ? "Team space" : "Your space";
   function isCurrent(href: string) {
     const target = href.split("?")[0];
-    if (path === target) return true;
+    if (path === target || (path === "/leagues" && target === "/home")) return true;
     const isPractice = ["/practice", "/review", "/ultimate"].includes(path);
     if (target === "/practice" && isPractice) return true;
     if (target === "/play" && isPractice && goal !== "competition") return true;

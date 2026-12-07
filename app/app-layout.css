@@ -716,3 +716,117 @@
   .tc-app-shell .tc-page-option:hover,
   .tc-app-shell .tc-topic-list summary:hover { background: var(--tc-page-tint); }
 }
+
+/* A small doorway to ranked play, with the same scale as Everyday Home. */
+.bz-segment-everyday .bh-league-row { display: block; margin-top: 5px; padding-block: 4px; }
+.bz-segment-everyday .bh-league-row > a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 45px;
+  padding: 3px 4px;
+  border-radius: 7px;
+}
+.bz-segment-everyday .bh-league-row strong { display: block; color: #27332a; font-size: .875rem; line-height: 1.28; }
+.bz-segment-everyday .bh-league-row small { display: block; color: #49564b; font-size: .75rem; font-weight: 500; line-height: 1.28; }
+.bh-league-icon, .tc-app-shell .tc-league-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: #edf2e8;
+  color: #405437;
+}
+@media (hover: hover) {
+  .bz-segment-everyday .bh-league-row > a:hover { background: #edf2e8; text-decoration: none; }
+  .bz-segment-everyday .bh-league-row > a:hover strong { text-decoration: underline; }
+}
+.bz-segment-everyday .bh-league-row > a:focus-visible {
+  outline: 2px solid #57704d;
+  outline-offset: 1px;
+}
+.tc-app-shell .tc-league-note { margin: 7px 0 12px; font-size: .8125rem; color: var(--tc-page-copy); }
+.tc-app-shell .tc-league-standing {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  border-bottom: 1px solid var(--tc-page-rule);
+  padding: 7px 0 9px;
+}
+.tc-app-shell .tc-league-standing > div > p { margin-top: 3px; color: var(--tc-page-copy); font-size: .75rem; }
+.tc-app-shell .tc-league-standing > strong { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.tc-app-shell .tc-league-standing > strong > small { font-size: .75rem; color: var(--tc-page-copy); }
+.tc-app-shell .tc-league-list { margin: 4px 0 0; padding: 0; list-style: none; }
+.tc-app-shell .tc-league-list > li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 42px;
+  gap: 6px;
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--tc-page-rule);
+  font-variant-numeric: tabular-nums;
+}
+.tc-app-shell .tc-league-list > li[data-self="true"] { background: var(--tc-page-tint); border-radius: 6px; }
+.tc-app-shell .tc-league-list > li > span { color: var(--tc-page-copy); white-space: nowrap; }
+.tc-app-shell .tc-league-list > li > strong { font-weight: 670; }
+.tc-app-shell .tc-league-list small { margin-left: 5px; font-size: .6875rem; color: var(--tc-page-accent); }
+.tc-app-shell .tc-league-footer, .tc-app-shell .tc-league-round-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 12px;
+  margin-top: 4px;
+}
+.tc-app-shell .tc-league-text, .tc-app-shell .tc-ranked-q .tc-league-text {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 44px;
+  padding: 3px 0;
+  width: fit-content;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 680;
+  color: var(--tc-page-accent);
+  text-underline-offset: 3px;
+}
+.tc-app-shell .tc-league-text:hover { text-decoration: underline; }
+.tc-app-shell .tc-league-error { margin: 8px 0; color: #8a392c; }
+.tc-app-shell .tc-ranked-q .tc-league-round-top { color: var(--tc-page-copy); }
+.tc-app-shell .tc-ranked-q progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  accent-color: #687f59;
+}
+.tc-app-shell .tc-ranked-q progress::-webkit-progress-bar { background: var(--tc-page-tint); border-radius: 8px; }
+.tc-app-shell .tc-ranked-q progress::-webkit-progress-value { background: #687f59; border-radius: 8px; }
+.tc-app-shell .tc-ranked-q progress::-moz-progress-bar { background: #687f59; border-radius: 8px; }
+.tc-app-shell .tc-ranked-subject { margin: 14px 0 4px; color: var(--tc-page-accent); font-size: .75rem; font-weight: 700; }
+.tc-app-shell .tc-ranked-q h1 { font-size: 1.375rem; line-height: 1.26; letter-spacing: -.023em; }
+.tc-app-shell .tc-ranked-answers { display: grid; gap: 7px; margin: 14px 0; }
+.tc-app-shell .tc-ranked-answers button {
+  min-height: 44px;
+  padding: 7px 9px;
+  border: 1px solid var(--tc-page-rule);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--tc-page-ink);
+  text-align: start;
+}
+.tc-app-shell .tc-ranked-answers button[aria-pressed="true"] {
+  background: var(--tc-page-tint);
+  border-color: #627a56;
+  box-shadow: inset 0 0 0 1px #627a56;
+}
+@media (min-width: 820px) and (not ((pointer: coarse) and (max-height: 520px))) {
+  .tc-app-shell[data-section="/leagues"] .bz-main { padding: 32px clamp(20px, 5vw, 68px) 34px; }
+}

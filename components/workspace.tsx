@@ -407,7 +407,8 @@ export default function Workspace() {
       playerScores={playerScores}
       onReplay={() => void begin(path === "/review" ? "review" : "normal")}
       returnTo={path === "/review" ? "/mastery" :
-        new URLSearchParams(window.location.search).get("from") === "home" ? "/home" : "/play"}
+        new URLSearchParams(window.location.search).get("from") === "home" ? "/home" :
+        new URLSearchParams(window.location.search).get("from") === "progress" ? "/mastery" : "/play"}
     />
   ) : null;
   const shell = (children: React.ReactNode, focused = false) => focused ? (

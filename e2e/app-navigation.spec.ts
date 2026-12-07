@@ -1,6 +1,7 @@
 import { type Page } from "@playwright/test";
 import { test, expect } from "./preview";
 import { masteryProfile } from "../lib/mastery";
+import { questions } from "../lib/questions";
 type Goal = "curiosity" | "competition" | "team";
 
 async function session(page: Page, goal?: Goal) {
@@ -97,10 +98,13 @@ test("an invite survives switching from sign in to onboarding; bad paths show a 
 test("game actions open the appropriate host, join and solo screens", async ({ page }) => {
   await session(page, "curiosity");
   await page.goto("/play");
+  await expect(page.getByRole("link", { name: "Start round" })).toHaveAttribute("href", "/practice?mode=quick&from=play");
+  await page.getByRole("button", { name: "With others" }).click();
   await page.getByRole("link", { name: /Start a match/ }).click();
   await expect(page.getByRole("tab", { name: "Create room" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByLabel("Game format")).toBeVisible();
   await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
+  await page.getByRole("button", { name: "With others" }).click();
   await page.getByRole("link", { name: /Join a match/ }).click();
   await expect(page.getByRole("tab", { name: "Join room" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByLabel("Room link or code")).toBeVisible();
@@ -280,4 +284,86 @@ test("phone question stays put as feedback appears", async ({ page }) => {
   await page.getByRole("button", { name: "Sumerians", exact: true }).click();
   await expect(page.getByRole("button", { name: "Next", exact: true })).toBeInViewport();
   expect((await heading.boundingBox())!.y).toBe(before.y);
+});
+
+
+test("Play, Challenge and Progress keep Home’s scale and margins across screen sizes", async ({ page }) => {
+  await session(page, "curiosity");
+  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("/home");
+    const home = page.locator(".bz-segment-everyday");
+    await expect(home).toBeVisible();
+    const homeBox = (await home.boundingBox())!;
+    for (const [path, title] of [["/play", "Play"], ["/rooms", "Challenge"], ["/mastery", "Progress"]]) {
+      await page.goto(path);
+      const panel = page.locator(".tc-compact-page");
+      await expect(panel.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      if (title === "Progress") await expect(panel.getByRole("link", { name: "Quick Play" })).toBeVisible();
+      const box = (await panel.boundingBox())!;
+      expect(box.width).toBeLessThanOrEqual(552.1);
+      if (width >= 820) {
+        expect(Math.abs(box.width - homeBox.width)).toBeLessThan(3);
+        expect(Math.abs(box.x - homeBox.x)).toBeLessThan(3);
+        expect(await panel.locator("h1").evaluate((el) => getComputedStyle(el).fontSize)).toBe("26px");
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(await panel.locator("h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(26);
+      const primary = panel.locator(".tc-page-action");
+      expect((await primary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
+test("Challenge focuses the correct tab, accepts a room invite and shows errors in place", async ({ page }) => {
+  await session(page, "curiosity");
+  await page.route("**/api/rooms", route => {
+    expect(route.request().postDataJSON()).toMatchObject({ action: "join", code: "A1B2C3D4", watch: true });
+    return route.fulfill({ status: 404, json: { error: "That room has closed." } });
+  });
+  await page.goto("/rooms?host=1");
+  const host = page.getByRole("tab", { name: "Create room" });
+  const join = page.getByRole("tab", { name: "Join room" });
+  await expect(host).toHaveAttribute("aria-selected", "true");
+  await host.focus();
+  await host.press("ArrowLeft");
+  await expect(join).toBeFocused();
+  await expect(join).toHaveAttribute("aria-selected", "true");
+  const enter = page.getByRole("button", { name: "Join room" });
+  await expect(enter).toBeDisabled();
+  await page.getByLabel("Room link or code").fill("https://www.triviaclan.com/rooms?code=a1b2c3d4");
+  const watch = page.getByLabel("Watch instead of playing");
+  await watch.check();
+  const label = page.locator(".tc-room-watch");
+  expect(await label.evaluate(el => getComputedStyle(el).flexDirection)).toBe("row");
+  expect((await watch.boundingBox())!.height).toBeLessThan(22);
+  await enter.click();
+  await expect(page.locator(".tc-room-entry").getByRole("alert")).toContainText("That room has closed.");
+  await expect(page.getByLabel("Room link or code")).toHaveValue(/a1b2c3d4/);
+});
+
+test("Progress shows real profile totals, next practice and selectable topic details", async ({ page }) => {
+  await session(page, "curiosity");
+  const science = questions.find(q => q.subject === "Science")!;
+  const history = questions.find(q => q.subject === "History")!;
+  const now = Date.now();
+  const profile = masteryProfile([
+    { id: "s", questionId: science.id, correct: true, at: now, source: "play" },
+    { id: "h", questionId: history.id, correct: false, at: now, source: "play" },
+  ], now);
+  await page.route("**/api/mastery*", route => route.fulfill({ json: profile }));
+  await page.goto("/progress");
+  await expect(page).toHaveURL(/\/mastery$/);
+  await expect(page.locator(".tc-progress-summary")).toContainText(String(profile.xp));
+  await expect(page.getByRole("heading", { name: "Practise History" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Practise", exact: true })).toHaveAttribute("href", /mode=category&from=progress&subject=History$/);
+  const topics = page.locator(".tc-topic-list");
+  await page.getByLabel("Sort topics").selectOption("focus");
+  await expect(topics.locator("summary").first()).toContainText("History");
+  await topics.locator("summary").filter({ hasText: /^Science/ }).click();
+  await expect(page.getByRole("img", { name: /^Science recall score/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Practise Science" })).toBeVisible();
+  await topics.locator("summary").filter({ hasText: /^History/ }).click();
+  await expect(page.getByRole("link", { name: "Practise Science" })).not.toBeVisible();
+  await expect(page.getByRole("link", { name: "Practise History" })).toBeVisible();
 });

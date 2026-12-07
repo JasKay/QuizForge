@@ -625,9 +625,9 @@ export default function BuzzerApp() {
           onReview={() => void startLesson(undefined, true)}
         />
       )}
-      {path === "/play" && <PlayHome mastery={mastery} />}
+      {path === "/play" && <PlayHome />}
       {path === "/mastery" && (
-        <MasteryHome profile={mastery} signedIn={!!user} />
+        <MasteryHome profile={mastery} />
       )}
       {path === "/teams" && (
         <TeamsHome

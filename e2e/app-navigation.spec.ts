@@ -126,6 +126,8 @@ test("desktop rail peeks without moving content, pins on click, and stays out of
   const original = (await main.boundingBox())!.x;
   await toggle.hover();
   await expect(rail).toHaveAttribute("data-expanded", "true");
+  await expect(rail.getByRole("navigation").getByRole("link").first()).toHaveAccessibleName("Home");
+  await expect(rail.getByText("Your space", { exact: true })).toHaveCount(0);
   expect((await main.boundingBox())!.x).toBe(original);
   await toggle.click();
   await page.mouse.move(1000, 100);
@@ -355,6 +357,7 @@ test("Progress shows real profile totals, next practice and selectable topic det
   await page.goto("/progress");
   await expect(page).toHaveURL(/\/mastery$/);
   await expect(page.locator(".tc-progress-summary")).toContainText(String(profile.xp));
+  await expect(page.getByText("How recall and XP work", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Practise History" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Practise", exact: true })).toHaveAttribute("href", /mode=category&from=progress&subject=History$/);
   const topics = page.locator(".tc-topic-list");
@@ -454,7 +457,9 @@ test("Everyday reaches opt-in league, completes a ranked round and can hide the 
   await page.goto("/home");
   await page.getByRole("link", { name: /Weekly leagues/ }).click();
   await expect(page).toHaveURL(/\/leagues$/);
-  await expect(page.getByText(/generated nickname/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Join the weekly league" })).toBeVisible();
+  await expect(page.getByText(/Other signed-in players see/)).toHaveCount(0);
+  await expect(page.getByText("How leagues work", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Join league" }).click();
   await expect(page.getByRole("heading", { name: "Bronze League" })).toBeVisible();
   await page.getByRole("button", { name: "Start round" }).click();

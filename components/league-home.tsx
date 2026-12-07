@@ -83,16 +83,13 @@ export function LeagueHome() {
       {!state ? (busy ? <p role="status">Loading leagues…</p> : error ? (
         <button type="button" className="tc-page-action" onClick={() => void run(load)}>Try again</button>
       ) : null) : !state.member ? (
-        <>
-          <div className="tc-page-feature tc-league-invite">
-            <div><h2>Join the weekly league</h2><p>Five questions a day. Earn {rankedPointsPerAnswer} league points per correct answer.</p></div>
-            <button type="button" className="tc-page-action" disabled={busy}
-              onClick={() => void run(async () => setState(await leagueRequest<LeagueSnapshot>({ action: "join" })))}>
-              {busy ? "Joining…" : "Join league"}<ArrowRight size={16} aria-hidden="true" />
-            </button>
-          </div>
-          <p className="tc-league-note">Other signed-in players see a generated nickname and your league score, not your name or email. You can hide your scores any time.</p>
-        </>
+        <div className="tc-page-feature tc-league-invite">
+          <div><h2>Join the weekly league</h2><p>Five questions a day. Earn {rankedPointsPerAnswer} points per correct answer.</p></div>
+          <button type="button" className="tc-page-action" disabled={busy}
+            onClick={() => void run(async () => setState(await leagueRequest<LeagueSnapshot>({ action: "join" })))}>
+            {busy ? "Joining…" : "Join league"}<ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
       ) : (
         <>
           <div className="tc-league-standing">
@@ -134,9 +131,6 @@ export function LeagueHome() {
           </div>
         </>
       )}
-      <details className="tc-progress-help"><summary>How leagues work</summary>
-        <p>Only the daily ranked round earns league points. Weekly points put you into {leagueTiers.map(tier => tier.name + " (" + tier.points.toLocaleString() + ")").join(", ")}. You’re ranked against the players in your current league. Ordinary practice and your XP aren’t affected.</p>
-      </details>
     </section>
   );
 }

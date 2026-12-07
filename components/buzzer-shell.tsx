@@ -113,7 +113,7 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
     content = all.filter((child) => !overlays.includes(child));
 
   const links = navigation[goal];
-  const sectionName = goal === "competition" ? "Competition prep" : goal === "team" ? "Team space" : "Your space";
+  const sectionName = goal === "competition" ? "Competition prep" : goal === "team" ? "Team space" : "";
   function isCurrent(href: string) {
     const target = href.split("?")[0];
     if (path === target || (path === "/leagues" && target === "/home")) return true;
@@ -167,8 +167,7 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
               aria-controls="tc-main-nav" aria-expanded={expanded} onClick={pinSidebar}>
               {pinned ? <PanelLeftClose size={19} /> : <PanelLeft size={19} />}
             </button>
-            <nav id="tc-main-nav" className="bz-nav" aria-label={sectionName + " navigation"}>
-              <span className="bz-nav-label">{sectionName}</span>
+            <nav id="tc-main-nav" className="bz-nav" aria-label={sectionName ? sectionName + " navigation" : "Main navigation"}>
               {links.map(({ href, label, Icon }) => (
                 <Link key={label} href={href} aria-label={label} aria-current={isCurrent(href) ? "page" : undefined}>
                   <Icon size={20} aria-hidden="true" />

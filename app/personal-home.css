@@ -889,7 +889,6 @@
   content:""; position:absolute; right:5px; top:5px; width:6px; height:6px;
   border-radius:50%; background:#f27d50;
 }
-.bz-nav-label { display:none; }
 
 @media (min-width: 980px) {
   .buzzer-app { background:#eceee8; }
@@ -908,7 +907,6 @@
     justify-content:flex-start; gap:5px; padding:20px 12px;
     border:0; border-right:1px solid #e1e4dc; background:#fafaf8;
   }
-  .bz-nav-label { display:block; padding:6px 12px 9px; color:#81877d; font-size:9px; font-weight:850; letter-spacing:.12em; text-transform:uppercase; }
   .bz-nav a { flex:0 0 auto; width:100%; min-height:43px; flex-direction:row; justify-content:flex-start; gap:11px; padding:0 12px; border-radius:10px; font-size:11px; }
   .bz-nav a[aria-current="page"] { background:#eef1e8; color:#191d1a; }
   .bz-nav a[aria-current="page"] svg { color:#56643a; }

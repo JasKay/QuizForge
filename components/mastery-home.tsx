@@ -121,10 +121,6 @@ export function MasteryHome({ profile }: { profile: MasteryProfile | null }) {
             </details>
           ))}
         </div>
-        <details className="tc-progress-help">
-          <summary>How recall and XP work</summary>
-          <p>Correct answers earn XP based on difficulty. A question earns XP once per day and your earned XP stays with you. Recall measures how well you remember a topic. Misses lower it, and practice helps rebuild it over time. It’s a practice estimate, not an official competition rating.</p>
-        </details>
       </section>
     </section>
   );

@@ -61,11 +61,11 @@ const navigation: Record<Goal, NavItem[]> = {
   ],
 };
 
-export function TriviaClanLogo() {
+export function TriviaClanLogo({ compact = false }: { compact?: boolean } = {}) {
   return (
-    <span className="bz-logo tc-logo" aria-label="Trivia Clan">
-      <Image src="/trivia-clan-mascot.svg" alt="" aria-hidden="true" width={38} height={38} priority />
-      <span>Trivia Clan</span>
+    <span className={compact ? "bz-logo tc-logo tc-logo-compact" : "bz-logo tc-logo"} aria-label="Trivia Clan">
+      <Image src="/trivia-clan-mascot.svg" alt="" aria-hidden="true" width={compact ? 26 : 38} height={compact ? 26 : 38} priority />
+      <span className="tc-logo-text">Trivia Clan</span>
     </span>
   );
 }
@@ -127,10 +127,10 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
     <div className="buzzer-app tc-app-shell" data-section={path} data-experience={goal} data-sidebar-pinned={pinned}>
       <div className="bz-layout">
         <header className="bz-header">
-          <Link href="/home" aria-label="Trivia Clan home">
-            <TriviaClanLogo />
+          <Link href="/home" className="tc-header-brand" aria-label="Trivia Clan home">
+            <TriviaClanLogo compact />
           </Link>
-          <span className="bz-experience-label">{sectionName}</span>
+          {goal !== "curiosity" && goal !== "host" && <span className="bz-experience-label">{sectionName}</span>}
           <div className="bz-header-actions">
             <button
               type="button"
@@ -139,10 +139,12 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
               onClick={() => window.dispatchEvent(new Event("buzzer:open-install"))}
               className="bz-notification-button"
             >
-              <Bell size={19} />
+              <span className="tc-header-icon"><Bell size={17} strokeWidth={1.75} aria-hidden="true" /></span>
             </button>
             <Link href="/account" className="bz-avatar" aria-label="Your account" aria-current={path === "/account" ? "page" : undefined}>
-              {name ? name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase() : <UserRound size={18} />}
+              <span className="tc-header-icon" aria-hidden="true">
+                {name ? name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => Array.from(part)[0]).join("").toUpperCase() : <UserRound size={16} strokeWidth={1.75} />}
+              </span>
             </Link>
           </div>
         </header>

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { unlockSound } from "@/lib/game";
 import { ArrowLeft, UserRound } from "lucide-react";
 import { TriviaClanLogo } from "./buzzer-shell";
-export function GameHeader(_: { name?: string; xp?: number }) {
+export function GameHeader() {
   useEffect(() => {
     const resize = () =>
       document.documentElement.style.setProperty(
@@ -22,24 +22,16 @@ export function GameHeader(_: { name?: string; xp?: number }) {
       window.removeEventListener("keydown", unlockSound, true);
     };
   }, []);
-  const path = usePathname(),
-    home = path === "/" || path === "/dashboard";
+  const path = usePathname();
+  const back = path === "/review" ? "/mastery" : "/play";
   return (
     <header className="trivia-header">
-      {home ? (
-        <Link href="/learn" className="trivia-wordmark">
-          <TriviaClanLogo />
-        </Link>
-      ) : (
-        <Link href="/play" className="trivia-back" aria-label="Home">
-          <ArrowLeft size={20} />
-        </Link>
-      )}
-      {!home && (
-        <Link href="/learn" className="trivia-wordmark">
-          <TriviaClanLogo />
-        </Link>
-      )}
+      <Link href={back} className="trivia-back" aria-label={path === "/review" ? "Back to progress" : "Back to play"}>
+        <ArrowLeft size={20} />
+      </Link>
+      <Link href="/home" aria-label="Trivia Clan home" className="trivia-wordmark">
+        <TriviaClanLogo />
+      </Link>
       <Link href="/account" className="trivia-profile" aria-label="My Profile">
         <UserRound size={21} />
       </Link>

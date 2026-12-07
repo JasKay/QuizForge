@@ -1,0 +1,93 @@
+import { type Page } from "@playwright/test";
+import { test, expect } from "./preview";
+type Goal = "curiosity" | "competition" | "team";
+
+async function session(page: Page, goal?: Goal) {
+  await page.route("**/api/auth/get-session*", route => route.fulfill({
+    json: goal ? {
+      user: { id: "layout-qa", name: "Layout Tester", email: "layout@example.test", emailVerified: true },
+      session: { id: "layout-qa", userId: "layout-qa", expiresAt: new Date(Date.now() + 3600000).toISOString() },
+    } : null,
+  }));
+  if (goal) {
+    await page.route("**/api/preferences*", route => route.fulfill({ json: { goal, focus: [] } }));
+    await page.route("**/api/rooms?config=1", route => route.fulfill({ json: { available: true } }));
+    await page.route("**/api/teams*", route => route.fulfill({ json: { team: null, matches: [] } }));
+    await page.route("**/api/learn*", route => route.fulfill({ json: { catalog: [{ id: "trail-geography", title: "Explore the world", subject: "Geography", learned: 0, total: 5 }], xp: 0, due: 0 } }));
+  }
+}
+
+for (const [label, width, height] of [["small phone", 360, 640], ["large phone", 430, 932], ["laptop", 1024, 768], ["desktop", 1440, 900]] as const) {
+  test(`welcome, sign in and onboarding fit a ${label}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await session(page);
+    await page.goto("/");
+    const headline = page.getByRole("heading", { name: /A little more/ });
+    const art = page.locator(".tr-welcome-art");
+    await expect(headline).toBeVisible();
+    const copy = (await headline.boundingBox())!;
+    const card = (await art.boundingBox())!;
+    if (width >= 820) expect(card.x).toBeGreaterThan(copy.x + copy.width);
+    else expect(card.y).toBeGreaterThan(copy.y + copy.height);
+    await page.getByRole("link", { name: "Get started" }).click();
+    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(page.getByLabel("Your name")).toBeVisible();
+    await page.getByRole("link", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+for (const goal of ["curiosity", "competition", "team"] as const) {
+  test(`one set of links works in the ${goal} desktop rail and phone tab bar`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await session(page, goal);
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/home$/);
+    const nav = page.getByRole("navigation", { name: /navigation/ });
+    const main = page.locator("#app-content");
+    await expect(nav).toBeVisible();
+    await expect(page.locator("[data-experience]")).toHaveAttribute("data-experience", goal);
+    const rail = (await nav.boundingBox())!;
+    const content = (await main.boundingBox())!;
+    expect(rail.x + rail.width).toBeLessThanOrEqual(content.x + 1);
+
+    const routes = goal === "competition"
+      ? [["Learn", "/learn"], ["Practice", "/practice"], ["Mastery", "/mastery"], ["Challenge", "/rooms"]]
+      : goal === "team"
+        ? [["My team", "/teams"], ["Game formats", "/play"], ["Live rooms", "/rooms"]]
+        : [["Play", "/play"], ["Progress", "/mastery"], ["Challenge", "/rooms"]];
+    for (const [name, href] of routes) {
+      await nav.getByRole("link", { name, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(href + "$"));
+      await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(main.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    }
+    await page.setViewportSize({ width: 375, height: 667 });
+    const tabs = (await nav.boundingBox())!;
+    const phoneContent = (await main.boundingBox())!;
+    expect(tabs.y).toBeGreaterThanOrEqual(phoneContent.y + phoneContent.height - 1);
+    expect(tabs.width).toBe(375);
+    await page.getByRole("link", { name: "Your account" }).click();
+    await expect(page).toHaveURL(/\/account$/);
+    await page.getByRole("link", { name: "Trivia Clan home" }).click();
+    await expect(page).toHaveURL(/\/home$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/account$/);
+  });
+}
+
+test("an invite survives switching from onboarding to sign in; bad paths show a 404", async ({ page }) => {
+  await session(page);
+  const invited = "/rooms?code=AB12CD34&watch=1";
+  await page.goto(invited);
+  await expect(page.getByLabel("Your name")).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("next")).toBe(invited);
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("next")).toBe(invited);
+  const response = await page.goto("/not-a-trivia-clan-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+});

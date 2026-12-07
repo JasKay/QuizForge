@@ -1,9 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
+import { BuzzerShell } from "./buzzer-shell";
 import Link from "next/link";
-import { ArrowRight, Zap } from "lucide-react";
-import { Button } from "./ui/button";
+import { ArrowRight } from "lucide-react";
 import {
   questions as demoQuestions,
   subjects,
@@ -12,7 +13,6 @@ import {
 import { configured, supabase } from "@/lib/supabase";
 import { recordMastery } from "@/lib/mastery-client";
 import { isCorrect } from "@/lib/scoring";
-import { Landing } from "./landing";
 import { UltimateChallenge } from "./ultimate-challenge";
 import { RoomHub } from "./room-hub";
 import { GameHeader } from "./game-header";
@@ -33,6 +33,7 @@ function loadLocal<T>(key: string, fallback: T): T {
 }
 export default function Workspace() {
   const path = usePathname();
+  const { data: account } = authClient.useSession();
   const [ready, setReady] = useState(false),
     [profile, setProfile] = useState<Profile | null>(null),
     [bank, setBank] = useState<Question[]>(configured ? [] : demoQuestions),
@@ -50,10 +51,6 @@ export default function Workspace() {
     [session, setSession] = useState(""),
     [summary, setSummary] = useState(false),
     [sessionCorrect, setSessionCorrect] = useState(0),
-    [email, setEmail] = useState(""),
-    [password, setPassword] = useState(""),
-    [signup, setSignup] = useState(false),
-    [name, setName] = useState(""),
     [goal, setGoal] = useState(10);
   const [party, setParty] = useState(false),
     [players, setPlayers] = useState(["Player 1", "Player 2"]),
@@ -373,28 +370,6 @@ export default function Workspace() {
     submitting.current = false;
     setTimeout(() => input.current?.focus(), 50);
   }
-  async function auth(e: React.FormEvent) {
-    e.preventDefault();
-    if (!supabase) {
-      setNotice(
-        "Add the Supabase environment variables to enable accounts. You can use the local demo now.",
-      );
-      return;
-    }
-    setBusy(true);
-    const { error, data } = signup
-      ? await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: { display_name: name || "Learner" } },
-        })
-      : await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (error) setNotice(error.message);
-    else if (!data.session)
-      setNotice("Check your email to confirm your account, then sign in.");
-    else window.location.href = "/dashboard";
-  }
   const quizUI = current ? (
     <GameRound
       key={`${session}:${index}`}
@@ -422,18 +397,22 @@ export default function Workspace() {
       onReplay={() => void begin(path === "/review" ? "review" : "normal")}
     />
   ) : null;
-  const shell = (children: React.ReactNode) => (
-    <div className="arcade trivia-app">
+  const shell = (children: React.ReactNode, focused = false) => focused ? (
+    <div className="arcade trivia-app tc-focused-game">
       <GameHeader />
-      <main className="trivia-main">{children}</main>
+      <main className="trivia-main">{notice && <p role="alert">{notice}</p>}{children}</main>
     </div>
+  ) : (
+    <BuzzerShell name={account?.user.name}>
+      <div className="arcade tc-game-page">{notice && <p role="alert">{notice}</p>}{children}</div>
+    </BuzzerShell>
   );
   if (path === "/practice")
     return shell(
       quizUI ||
         (!ready ||
         (typeof window !== "undefined" &&
-          new URLSearchParams(window.location.search).has("mode")) ? (
+          new URLSearchParams(window.location.search).has("mode") && !notice) ? (
           <p role="status">Loading…</p>
         ) : (
           <CategoryPicker
@@ -446,11 +425,12 @@ export default function Workspace() {
             busy={busy}
           />
         )),
+      !!quizUI,
     );
-  if (["/profile", "/settings", "/progress"].includes(path))
+  if (path === "/profile")
     return shell(
       <ProfilePanel
-        profileName={profile?.name || ""}
+        profileName={profile?.name || account?.user.name || ""}
         total={total}
         correct={correct}
         streak={streak}
@@ -498,112 +478,9 @@ export default function Workspace() {
           </Link>
         </section>
       ),
+      !!quizUI,
     );
-  if (path === "/" || path === "/dashboard")
-    return <Landing name={profile?.name} correct={correct} total={total} />;
-  if (path === "/ultimate")
-    return (
-      <div className="arcade trivia-app">
-        <GameHeader name={profile?.name} xp={correct * 100} />
-        <main className="trivia-main">
-          <UltimateChallenge />
-        </main>
-      </div>
-    );
-  if (path === "/rooms")
-    return (
-      <div className="arcade trivia-app">
-        <GameHeader name={profile?.name} xp={correct * 100} />
-        <main className="trivia-main">
-          <RoomHub />
-        </main>
-      </div>
-    );
-  if (path === "/login")
-    return (
-      <div className="auth-wrap">
-        <Link href="/" className="brand">
-          <span className="logo">
-            <Zap />
-          </span>
-          Trivia
-        </Link>
-        <form className="card auth-card" onSubmit={auth}>
-          <span className="eyebrow">SIGN IN</span>
-          <h1>{signup ? "Create account" : "Welcome back."}</h1>
-          <p>{signup ? "" : ""}</p>
-          {signup && (
-            <label>
-              Name
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                maxLength={80}
-              />
-            </label>
-          )}
-          <label>
-            Email
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </label>
-          {notice && <p role="status">{notice}</p>}
-          <Button type="submit" disabled={busy}>
-            {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}
-            <ArrowRight size={16} />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setSignup(!signup)}
-          >
-            {signup
-              ? "Already have an account? Sign in"
-              : "New here? Create an account"}
-          </Button>
-          {!configured && (
-            <p className="small">
-              Accounts need Supabase configuration.{" "}
-              <Link href="/dashboard">Explore the local demo →</Link>
-            </p>
-          )}
-        </form>
-      </div>
-    );
-  if (!ready)
-    return (
-      <div className="loading">
-        <Zap />
-        Loading…
-      </div>
-    );
-  if (configured && !profile)
-    return (
-      <div className="auth-wrap">
-        <div className="card auth-card">
-          <h1>Sign in</h1>
-          <p>Sign in to save your sessions and track your progress.</p>
-          {notice && <p role="alert">{notice}</p>}
-          <Link className="trivia-primary" href="/login">
-            Sign in
-          </Link>
-        </div>
-      </div>
-    );
-  return <Landing />;
+  if (path === "/ultimate") return shell(<UltimateChallenge />);
+  if (path === "/rooms") return shell(<RoomHub />);
+  return null;
 }

@@ -1,0 +1,168 @@
+/* One visual system; the navigation and page hierarchy adapt to the available space. */
+.buzzer-app.tr-welcome {
+  --tc-welcome-width: 1180px;
+  width: 100%;
+  max-width: none;
+  min-height: 100svh;
+  height: auto;
+  border: 0;
+  padding: max(18px, env(safe-area-inset-top)) clamp(20px, 5vw, 64px) max(28px, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 85% 25%, #e8eedc 0, transparent 40rem), #fbfbf8;
+}
+.tr-welcome > .tc-welcome-header {
+  width: min(100%, var(--tc-welcome-width));
+  margin: 0 auto;
+  min-height: 54px;
+}
+.tr-welcome > .tc-welcome-header > a { color: #26332f; min-height: 44px; }
+.tr-welcome > .tc-welcome-header > .tc-welcome-login {
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 650;
+  border: 1px solid #dce3d6;
+  border-radius: 12px;
+}
+.tr-welcome > .tc-welcome-hero {
+  display: grid;
+  gap: 22px;
+  width: min(100%, var(--tc-welcome-width));
+  margin: clamp(30px, 6vh, 74px) auto 0;
+}
+.tc-welcome-copy .tr-kicker { color: #526159; text-transform: uppercase; }
+.tc-welcome-copy h1 {
+  font-size: clamp(40px, 8vw, 64px);
+  letter-spacing: -.055em;
+  margin: 12px 0;
+}
+.tc-welcome-copy .tr-welcome-intro { color: #505f55; max-width: 41ch; }
+.tc-welcome-hero .tr-welcome-art {
+  display: flex;
+  margin: 0 5px 0;
+  min-height: 0;
+  width: auto;
+  height: auto;
+  align-items: stretch;
+}
+.tc-welcome-hero .tr-welcome-fact {
+  padding: clamp(16px, 3.25vw, 34px);
+  min-height: clamp(145px, 33vw, 270px);
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tc-welcome-hero .tr-welcome-fact > strong { font-size: clamp(19px, 4.5vw, 36px); }
+.tc-welcome-hero .tr-welcome-fact > div { display: flex; }
+.tc-welcome-hero .tr-welcome-backcard { display: block; inset: 5px 0; }
+.tr-welcome-actions > p { color: #526159; margin: 9px 0 0; font-size: 12px; }
+
+.tc-app-shell { height: var(--app-height, 100dvh); overflow: hidden; }
+.tc-app-shell .bz-layout { height: 100%; min-height: 0; border: 0; }
+.tc-app-shell .bz-main { min-height: 0; }
+.tc-app-shell .bz-header-actions > * { min-width: 44px; min-height: 44px; }
+.tc-app-shell .bz-avatar[aria-current] { outline: 2px solid #627345; outline-offset: 1px; }
+.tc-app-shell .bz-nav { order: 3; }
+.tc-app-shell .bz-nav a { flex: 1 1 0; min-width: 0; padding-inline: 2px; }
+.tc-app-shell .bz-nav a span { line-height: 1.2; text-align: center; }
+.tc-app-shell .bz-main { padding-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+.tc-game-page { display: flow-root; width: 100%; min-width: 0; }
+.tc-game-page [role="alert"] { overflow-wrap: anywhere; }
+.tc-app-shell:has(.room-presentation) .bz-header,
+.tc-app-shell:has(.room-presentation) .bz-nav,
+.tc-app-shell:has(.compact-arena[data-focus="true"]) .bz-header,
+.tc-app-shell:has(.compact-arena[data-focus="true"]) .bz-nav,
+.tc-app-shell:has(.ultimate-game[data-focus="true"]) .bz-header,
+.tc-app-shell:has(.ultimate-game[data-focus="true"]) .bz-nav { display: none; }
+.tc-app-shell:has(.room-presentation) .bz-layout,
+.tc-app-shell:has(.compact-arena[data-focus="true"]) .bz-layout,
+.tc-app-shell:has(.ultimate-game[data-focus="true"]) .bz-layout { display: flex; width: 100%; max-width: none; border: 0; }
+.tc-app-shell:has(.room-presentation) :is(.bz-main, .bz-content) { max-width: none; padding: 0; }
+
+.tc-not-found {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: clamp(22px, 5vw, 64px);
+}
+.tc-not-found h1 { font-size: clamp(32px, 6vw, 56px); margin: 32px 0 0; }
+
+@media (min-width: 820px) and (not ((pointer: coarse) and (max-height: 520px))) {
+  .tr-welcome > .tc-welcome-hero {
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    grid-template-areas: "copy art" "actions art";
+    align-content: center;
+    min-height: min(620px, calc(100svh - 165px));
+    column-gap: clamp(30px, 6vw, 92px);
+    row-gap: 26px;
+    margin-top: 24px;
+  }
+  .tc-welcome-copy { grid-area: copy; align-self: end; }
+  .tc-welcome-copy h1 { font-size: clamp(50px, 6vw, 90px); }
+  .tc-welcome-copy .tr-welcome-intro { font-size: clamp(16px, 1.4vw, 20px); }
+  .tc-welcome-hero .tr-welcome-art { grid-area: art; align-self: center; margin: 0; }
+  .tc-welcome-hero .tr-welcome-fact { min-height: clamp(240px, 26vw, 365px); }
+  .tc-welcome-hero .tr-welcome-fact > strong { font-size: clamp(26px, 3.15vw, 45px); }
+  .tr-welcome-actions { grid-area: actions; }
+  .tr-welcome-actions > .tr-button { width: max-content; min-width: 180px; gap: 26px; }
+  .tr-welcome-actions > p { text-align: left; }
+
+  .tc-app-shell .bz-layout {
+    display: grid;
+    grid-template-columns: clamp(166px, 17vw, 220px) minmax(0, 1fr);
+    grid-template-rows: 65px minmax(0, 1fr);
+    width: min(100%, 1440px);
+    max-width: none;
+    background: #fafaf8;
+  }
+  .tc-app-shell .bz-header { grid-area: 1 / 1 / 2 / 3; padding-inline: clamp(22px, 3vw, 44px); min-height: 0; }
+  .tc-app-shell .bz-main { grid-area: 2 / 2 / 3 / 3; padding: clamp(22px, 3vw, 44px) clamp(24px, 4vw, 58px) 48px; }
+  .tc-app-shell .bz-content { max-width: 1120px; }
+  .tc-app-shell .bz-nav {
+    grid-area: 2 / 1 / 3 / 2;
+    order: 0;
+    align-self: stretch;
+    position: static;
+    width: auto;
+    max-width: none;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 20px 12px;
+    overflow-y: auto;
+    border: 0;
+    border-right: 1px solid #e1e4dc;
+    background: #fafaf8;
+  }
+  .tc-app-shell .bz-nav-label { display: block; padding: 4px 11px 10px; color: #546054; font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .1em; }
+  .tc-app-shell .bz-nav a { flex: 0 0 auto; display: flex; flex-direction: row; justify-content: flex-start; gap: 11px; width: 100%; min-height: 44px; padding: 0 11px; border-radius: 10px; font-size: 13px; }
+  .tc-app-shell .bz-nav a[aria-current="page"] { background: #e9eee1; }
+  .tc-app-shell .bz-nav a[aria-current]::after, .tc-app-shell .bz-nav a[aria-current]::before { content: none; }
+  .tc-app-shell .bz-nav a span { text-align: left; }
+  .tc-focused-game .trivia-header { width: min(100%, 1100px); }
+  .tc-focused-game .trivia-main { width: min(100%, 920px); }
+}
+
+@media (max-width: 819px), (pointer: coarse) and (max-height: 520px) {
+  .tc-app-shell .bz-layout { display: flex; width: 100%; max-width: none; }
+  .tc-app-shell .bz-header { min-height: 56px; padding: max(6px, env(safe-area-inset-top)) 15px 6px; }
+  .tc-app-shell .bz-experience-label, .tc-app-shell .bz-nav-label { display: none; }
+  .tc-app-shell .bz-nav { flex-direction: row; align-self: stretch; align-items: center; justify-content: space-evenly; width: 100%; max-width: none; border: 0; border-top: 1px solid var(--bz-line); }
+  .tc-app-shell .bz-nav a { flex-direction: column; justify-content: center; font-size: 10px; min-height: 44px; }
+  .tc-welcome-hero .tr-welcome-fact { transform: rotate(-2deg); }
+  .tr-welcome-actions > .tr-button { width: 100%; }
+  .bz-onboarding .bz-onboarding-layout, .buzzer-app .bz-auth-layout { grid-template-columns: minmax(0, 1fr); width: min(100%, 520px); gap: 24px; min-height: 0; margin-top: 32px; }
+  .bz-onboarding .bz-onboarding-intro { position: static; padding: 0; }
+}
+@media (max-width: 390px) {
+  .buzzer-app.tr-welcome { padding-inline: 16px; }
+  .tc-app-shell .bz-nav a { font-size: 9px; }
+}
+@media (max-height: 650px) {
+  .tr-welcome > .tc-welcome-hero { margin-top: 18px; gap: 15px; }
+}

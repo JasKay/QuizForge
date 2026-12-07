@@ -2,12 +2,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   ChartNoAxesCombined,
   CirclePlay,
-  Compass,
   Flag,
   Gamepad2,
   Home,
@@ -71,6 +70,8 @@ export function TriviaClanLogo() {
 
 export function BuzzerShell({ children, name }: { children: React.ReactNode; name?: string }) {
   const path = usePathname();
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [path]);
   const [goal, setGoal] = useState<Goal>("curiosity");
   useEffect(() => {
     const local = savedGoal();
@@ -101,14 +102,14 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
   function isCurrent(href: string) {
     const target = href.split("?")[0];
     if (path === target) return true;
-    if (target === "/home" && path === "/") return true;
-    if (target === "/practice" && (path.startsWith("/practice") || path.startsWith("/ultimate"))) return true;
-    if (target === "/rooms" && path.startsWith("/rooms")) return true;
-    if (target === "/play" && path === "/play") return true;
+    const isPractice = ["/practice", "/review", "/ultimate"].includes(path);
+    if (target === "/practice" && isPractice) return true;
+    if (target === "/play" && isPractice && goal !== "competition") return true;
+    if (target === "/mastery" && path === "/profile") return true;
     return false;
   }
   return (
-    <div className="buzzer-app" data-section={path} data-experience={goal}>
+    <div className="buzzer-app tc-app-shell" data-section={path} data-experience={goal}>
       <div className="bz-layout">
         <header className="bz-header">
           <Link href="/home" aria-label="Trivia Clan home">
@@ -125,7 +126,7 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
             >
               <Bell size={19} />
             </button>
-            <Link href="/account" className="bz-avatar" aria-label="Your account">
+            <Link href="/account" className="bz-avatar" aria-label="Your account" aria-current={path === "/account" ? "page" : undefined}>
               {name ? name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase() : <UserRound size={18} />}
             </Link>
           </div>
@@ -139,7 +140,7 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
             </Link>
           ))}
         </nav>
-        <main className="bz-main">
+        <main className="bz-main" id="app-content" ref={mainRef}>
           <div className="bz-content" key={path}>{content}</div>
         </main>
         {overlays}

@@ -6,13 +6,15 @@ import "./refinement.css";
 import "./mastery.css";
 import "./onboarding.css";
 import "./personal-home.css";
+import "./app-layout.css";
 import type { Metadata, Viewport } from "next";
-import { DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { PwaEnhancements } from "@/components/pwa-enhancements";
 
-const font = DM_Sans({
-  subsets: ["latin"],
+const font = localFont({
+  src: "./fonts/dm-sans-latin.woff2",
+  weight: "100 1000",
   variable: "--font-buzzer",
   display: "swap",
 });

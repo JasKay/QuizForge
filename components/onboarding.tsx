@@ -13,14 +13,13 @@ import {
   Eye,
   EyeOff,
   Flag,
-  PartyPopper,
   UsersRound,
 } from "lucide-react";
 import { subjects } from "@/lib/questions";
 import { TriviaClanLogo } from "./buzzer-shell";
 
 type Goal = "curiosity" | "competition" | "team" | "host";
-type Step = 1 | 2 | 3 | 4 | 5;
+type Step = 1 | 2 | 3 | 4;
 
 const goals: {
   id: Goal;
@@ -71,12 +70,11 @@ const stepTitles: Record<Step, string> = {
   2: "Which Trivia Clan experience is for you?",
   3: "What would you like to explore?",
   4: "Create your account",
-  5: "You’re in",
 };
 
 export function Onboarding() {
   const router = useRouter();
-  const { data: session } = authClient.useSession();
+  const { data: session, refetch } = authClient.useSession();
   const user = session?.user;
   const [step, setStep] = useState<Step>(1);
   const [goal, setGoal] = useState<Goal | null>(null);
@@ -87,11 +85,8 @@ export function Onboarding() {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [accountCreated, setAccountCreated] = useState(false);
-  const [preferencesSaved, setPreferencesSaved] = useState(false);
-  const hasAccount = Boolean(user || accountCreated);
+  const hasAccount = Boolean(user);
   const selectedGoal = goals.find((item) => item.id === goal);
-  const firstName = (name || user?.name || "there").trim().split(/\s+/)[0];
 
   useEffect(() => {
     if (user?.name) setName((current) => current || user.name);
@@ -130,7 +125,6 @@ export function Onboarding() {
         const data = await response.json().catch(() => ({}));
         throw Error(data.error || "Your choices couldn’t be saved. Please try again.");
       }
-      setPreferencesSaved(true);
       setNotice("");
       return true;
     } catch (error) {
@@ -153,13 +147,10 @@ export function Onboarding() {
       if (result.error)
         throw Error(result.error.message || "Couldn’t create your account. Please try again.");
 
-      setAccountCreated(true);
+      await refetch();
       saveSetupOnDevice();
-      const saved = await savePreferences();
-      if (!saved)
-        setNotice("Your account is ready. Your choices are saved on this device and can be synced later.");
-      setStep(5);
-      router.refresh();
+      await savePreferences();
+      router.replace("/home");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Couldn’t create your account. Please try again.");
     } finally {
@@ -171,20 +162,9 @@ export function Onboarding() {
     if (!goal || busy) return;
     setBusy(true);
     setNotice("");
-    const saved = await savePreferences();
+    await savePreferences();
     saveSetupOnDevice();
-    setStep(5);
-    if (!saved)
-      setNotice("Your setup is saved on this device. We’ll sync it to your account when available.");
-    setBusy(false);
-  }
-
-  async function enterTriviaClan() {
-    if (!goal || !hasAccount || busy) return;
-    setBusy(true);
-    if (!preferencesSaved) await savePreferences();
-    saveSetupOnDevice();
-    router.push("/home");
+    router.replace("/home");
   }
 
   const advanceFromName = (event: FormEvent<HTMLFormElement>) => {
@@ -210,17 +190,16 @@ export function Onboarding() {
       <div className="bz-onboarding-layout">
         <section className="bz-onboarding-intro">
           <span className="bz-eyebrow">
-            {step === 5 ? "READY TO GO · 05 / 05" : `GETTING STARTED · 0${step} / 05`}
+            {`GETTING STARTED · 0${step} / 04`}
           </span>
-          <h1>{step === 5 ? `You’re in, ${firstName}.` : stepTitles[step]}</h1>
+          <h1>{stepTitles[step]}</h1>
           <p>
             {step === 1 && "Let’s make this feel like your space from the start."}
             {step === 2 && "Your choice shapes your home screen. You can still explore every part of Trivia Clan."}
             {step === 3 && "Pick up to three subjects or formats to shape your first visit. You can skip this for now."}
             {step === 4 && "Your account saves your setup and progress across devices."}
-            {step === 5 && (goal === "competition" ? "Your competition practice has a home. Let’s build your next edge." : goal === "team" ? "Your team experience has a home. Let’s bring people together." : "Your next quick round is ready. Let’s play, learn and have some fun.")}
           </p>
-          {step < 5 && (
+          {step < 4 && (
             <div className="bz-onboarding-note">
               <Check size={17} aria-hidden="true" />
               <span>Quick setup. You can change your choices anytime.</span>
@@ -232,12 +211,12 @@ export function Onboarding() {
           <div
             className="bz-onboarding-progress"
             role="progressbar"
-            aria-label={`Step ${step} of 5`}
+            aria-label={`Step ${step} of 4`}
             aria-valuemin={1}
-            aria-valuemax={5}
+            aria-valuemax={4}
             aria-valuenow={step}
           >
-            {[1, 2, 3, 4, 5].map((value) => (
+            {[1, 2, 3, 4].map((value) => (
               <span key={value} className={value <= step ? "is-complete" : ""} aria-hidden="true" />
             ))}
           </div>
@@ -372,28 +351,8 @@ export function Onboarding() {
             </div>
           )}
 
-          {step === 5 && goal && selectedGoal && (
-            <div className="bz-onboarding-celebration">
-              <div className="bz-onboarding-confetti" aria-hidden="true">
-                <span /><span /><span /><span /><span /><span />
-                <div><Check size={34} strokeWidth={2.7} /></div>
-              </div>
-              <span className="bz-eyebrow">YOUR FIRST ROUND IS READY</span>
-              <h2>{goal === "competition" ? "A stronger next practice starts here." : goal === "team" ? "Better team moments start here." : goal === "host" ? "Bring on a little friendly competition." : "Play a quick round. Learn something. Do it again."}</h2>
-              <p>
-                We’ll start with <strong>{selectedGoal.title.toLowerCase()}</strong>
-                {focus.length ? ` and ${focus.join(", ")}.` : "."}
-              </p>
-              <div className="bz-onboarding-ready">
-                <PartyPopper size={17} aria-hidden="true" />
-                <span>Setup complete. Your progress is ready to grow.</span>
-              </div>
-              {notice && <p className="bz-onboarding-error" role="status">{notice}</p>}
-            </div>
-          )}
-
           <div className="bz-onboarding-actions">
-            {step > 1 && step < 5 && (
+            {step > 1 && (
               <button
                 type="button"
                 className="bz-onboarding-back"
@@ -432,16 +391,7 @@ export function Onboarding() {
                 {busy ? "Saving…" : "Save and continue"} <ArrowRight size={18} />
               </button>
             )}
-            {step === 5 && hasAccount && (
-              <button
-                type="button"
-                className="bz-primary bz-onboarding-continue"
-                disabled={busy}
-                onClick={() => void enterTriviaClan()}
-              >
-                Open Trivia Clan <ArrowRight size={18} />
-              </button>
-            )}
+
           </div>
         </section>
       </div>

@@ -323,3 +323,37 @@
     font-size: clamp(.625rem, .55rem + .35vw, .75rem);
   }
 }
+
+.bh-quick-title-phone { display: none; }
+
+/* A phone gets a shorter quick-play block, not a shrunken desktop hero. */
+@media (max-width: 600px), (pointer: coarse) and (max-height: 520px) {
+  .bz-segment-everyday { --bh-gap: 17px; --bh-body: .9375rem; }
+  .tc-app-shell[data-section="/home"][data-experience="curiosity"] .bz-main,
+  .tc-app-shell[data-section="/home"][data-experience="host"] .bz-main { padding-block: 13px 20px; }
+
+  .bz-segment-everyday .bh-heading { margin-bottom: 12px; }
+  .bz-segment-everyday .bh-heading h1 { font-size: clamp(1.35rem, 1.16rem + .95vw, 1.65rem); margin-top: .15em; }
+  .bz-segment-everyday .bh-heading .bh-eyebrow { font-size: .6875rem; }
+  .bz-segment-everyday .bh-everyday-hero { padding: 15px 16px; border-radius: 14px; }
+  .bz-segment-everyday .bh-hero-copy .bh-eyebrow { font-size: .6875rem; }
+  .bz-segment-everyday .bh-hero-copy h2 { margin: 4px 0 0; font-size: clamp(1.35rem, 1.13rem + 1.08vw, 1.625rem); }
+  .bh-quick-title-wide, .bz-segment-everyday .bh-hero-copy > p:not(.bh-eyebrow), .bz-segment-everyday .bh-hero-mark { display: none; }
+  .bh-quick-title-phone { display: inline; }
+  .bz-segment-everyday .bh-hero-copy .bh-button { margin-top: 10px; min-height: 44px; }
+
+  .bz-segment-everyday .bh-progress-row { margin-top: 4px; padding-block: 6px; column-gap: 12px; }
+  .bz-segment-everyday .bh-progress-row dl { gap: clamp(12px, 4vw, 24px); }
+  .bz-segment-everyday .bh-progress-row dt { font-size: .6875rem; }
+  .bz-segment-everyday .bh-progress-row dd { margin-top: 1px; font-size: 1.0625rem; }
+  .bz-segment-everyday .bh-progress-row > a { font-size: .8125rem; }
+
+  .bz-segment-everyday .bh-section-heading { margin-bottom: 1px; }
+  .bz-segment-everyday .bh-section-heading h2 { font-size: 1.125rem; }
+  .bz-segment-everyday .bh-section-heading > a { font-size: .875rem; }
+  .bz-segment-everyday .bh-topic-list { gap: 0 14px; }
+  .bz-segment-everyday .bh-topic-list a { min-height: 45px; padding: 6px 2px; }
+  .bz-segment-everyday .bh-friend-row { display: block; padding-top: 4px; }
+  .bz-segment-everyday .bh-friend-row > div { display: none; }
+  .bz-segment-everyday .bh-friend-row > a { display: flex; justify-content: space-between; width: 100%; padding-inline: 2px; }
+}

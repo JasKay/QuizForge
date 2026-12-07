@@ -190,3 +190,38 @@ test("Everyday keeps one primary action and comfortable type from phone to wides
   await expect(page.getByRole("link", { name: "History", exact: true })).toHaveAttribute("href", "/practice?mode=category&subject=History");
   await expect(page.getByRole("link", { name: "Challenge a friend" })).toHaveAttribute("href", "/rooms?host=1");
 });
+
+test("phone layout puts the topics and friend action on screen without shrinking tap targets", async ({ browser, baseURL }) => {
+  const phone = await browser.newContext({ baseURL, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  try {
+    const page = await phone.newPage();
+    await session(page, "curiosity");
+    for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/home");
+      await expect(page.getByRole("heading", { name: "Five questions", exact: true })).toBeVisible();
+      const hero = (await page.getByRole("region", { name: "Quick play" }).boundingBox())!;
+      const play = (await page.getByRole("link", { name: "Play a quick round" }).boundingBox())!;
+      const firstTopic = (await page.getByRole("link", { name: "History", exact: true }).boundingBox())!;
+      const friend = (await page.getByRole("link", { name: "Challenge a friend" }).boundingBox())!;
+      const nav = (await page.getByRole("navigation").boundingBox())!;
+      expect(hero.height).toBeLessThan(155);
+      expect(play.height).toBeGreaterThanOrEqual(44);
+      expect(firstTopic.height).toBeGreaterThanOrEqual(44);
+      expect(firstTopic.y + firstTopic.height).toBeLessThan(nav.y);
+      if (height >= 667) expect(friend.y + friend.height).toBeLessThanOrEqual(nav.y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  } finally {
+    await phone.close();
+  }
+});
+
+test("desktop keeps the existing quick-play headline and full hero", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await session(page, "curiosity");
+  await page.goto("/home");
+  await expect(page.getByRole("heading", { name: "Five questions. A fresh challenge.", exact: true })).toBeVisible();
+  await expect(page.getByText("Play a quick round and see what you know.")).toBeVisible();
+  expect((await page.getByRole("region", { name: "Quick play" }).boundingBox())!.height).toBeGreaterThan(200);
+});

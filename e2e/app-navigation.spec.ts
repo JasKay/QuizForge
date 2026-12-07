@@ -367,3 +367,52 @@ test("Progress shows real profile totals, next practice and selectable topic det
   await expect(page.getByRole("link", { name: "Practise Science" })).not.toBeVisible();
   await expect(page.getByRole("link", { name: "Practise History" })).toBeVisible();
 });
+
+test("app chrome stays compact without reducing tap targets or losing its actions", async ({ page }) => {
+  await session(page, "curiosity");
+  await page.goto("/home");
+  const header = page.locator(".bz-header");
+  const logo = header.getByRole("link", { name: "Trivia Clan home" });
+  const bell = header.getByRole("button", { name: "Install Trivia Clan and notification settings" });
+  const profile = header.getByRole("link", { name: "Your account" });
+  await expect(logo.getByText("Trivia Clan", { exact: true })).toBeVisible();
+  for (const [width, height] of [[320, 568], [390, 844], [768, 480], [1024, 768], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    const head = (await header.boundingBox())!;
+    const brand = (await logo.boundingBox())!;
+    const label = (await logo.locator(".tc-logo-text").boundingBox())!;
+    const bellBox = (await bell.boundingBox())!;
+    const profileBox = (await profile.boundingBox())!;
+    for (const box of [brand, bellBox, profileBox]) {
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    expect(brand.x + brand.width).toBeLessThan(bellBox.x);
+    expect(bellBox.x + bellBox.width).toBeLessThanOrEqual(profileBox.x);
+    expect(head.height).toBeLessThanOrEqual(width < 820 ? 50 : 54);
+    expect(label.width).toBeLessThan(95);
+    expect(await logo.locator(".tc-logo-text").evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    expect(await logo.locator("img").evaluate(el => el.getBoundingClientRect().width)).toBeLessThanOrEqual(26);
+    expect((await bell.locator(".tc-header-icon").boundingBox())!.width).toBe(30);
+    expect((await profile.locator(".tc-header-icon").boundingBox())!.width).toBe(30);
+    expect(await bell.evaluate(el => getComputedStyle(el, "::after").content)).toBe("none");
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await bell.focus();
+  await expect(bell).toBeFocused();
+  await bell.press("Enter");
+  const panel = page.getByRole("complementary", { name: "Trivia Clan app options" });
+  await expect(panel).toBeVisible();
+  const panelBox = (await panel.boundingBox())!;
+  expect(panelBox.x).toBeGreaterThanOrEqual(0);
+  expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(320);
+  await panel.getByRole("button", { name: "Dismiss app options" }).click();
+  await expect(panel).toBeHidden();
+  await profile.click();
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(profile).toHaveAttribute("aria-current", "page");
+  await logo.click();
+  await expect(page).toHaveURL(/\/home$/);
+});

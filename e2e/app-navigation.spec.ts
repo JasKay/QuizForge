@@ -1,5 +1,6 @@
 import { type Page } from "@playwright/test";
 import { test, expect } from "./preview";
+import { masteryProfile } from "../lib/mastery";
 type Goal = "curiosity" | "competition" | "team";
 
 async function session(page: Page, goal?: Goal) {
@@ -12,6 +13,7 @@ async function session(page: Page, goal?: Goal) {
   if (goal) {
     await page.route("**/api/preferences*", route => route.fulfill({ json: { goal, focus: [] } }));
     await page.route("**/api/rooms?config=1", route => route.fulfill({ json: { available: true } }));
+    await page.route("**/api/mastery*", route => route.fulfill({ json: masteryProfile([]) }));
     await page.route("**/api/teams*", route => route.fulfill({ json: { team: null, matches: [] } }));
     await page.route("**/api/learn*", route => route.fulfill({ json: { catalog: [{ id: "trail-geography", title: "Explore the world", subject: "Geography", learned: 0, total: 5 }], xp: 0, due: 0 } }));
   }
@@ -90,4 +92,21 @@ test("an invite survives switching from onboarding to sign in; bad paths show a 
   const response = await page.goto("/not-a-trivia-clan-page");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+});
+
+test("game actions open the appropriate host, join and solo screens", async ({ page }) => {
+  await session(page, "curiosity");
+  await page.goto("/play");
+  await page.getByRole("link", { name: /Start a match/ }).click();
+  await expect(page.getByRole("tab", { name: "Create room" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("Game format")).toBeVisible();
+  await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
+  await page.getByRole("link", { name: /Join a match/ }).click();
+  await expect(page.getByRole("tab", { name: "Join room" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("Room link or code")).toBeVisible();
+  await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Solo", exact: true }).click();
+  await page.getByRole("link", { name: /Face-Off Practice/ }).click();
+  await expect(page).toHaveURL(/\/practice$/);
+  await expect(page.getByRole("heading", { name: "Categories" })).toBeVisible();
 });

@@ -209,8 +209,8 @@ export function BuzzerHome({ name }: { name?: string }) {
       <section className="bh-everyday-hero" aria-label="Quick play">
         <div className="bh-hero-copy">
           <p className="bh-eyebrow">Quick play</p>
-          <h2><span className="bh-quick-title-wide">Five questions. A fresh challenge.</span><span className="bh-quick-title-phone">Five questions</span></h2>
-          <p>Play a quick round and see what you know.</p>
+          <h2><span className="bh-quick-title-desktop">Quick Play</span><span className="bh-quick-title-wide">Five questions. A fresh challenge.</span><span className="bh-quick-title-phone">Five questions</span></h2>
+          <p><span className="bh-quick-title-desktop">Five questions per round.</span><span className="bh-quick-title-wide">Play a quick round and see what you know.</span></p>
           <Link className="bh-button bh-button-lime" href="/practice?mode=quick&from=home">
             Play a quick round <ArrowRight size={17} aria-hidden="true" />
           </Link>

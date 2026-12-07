@@ -393,3 +393,64 @@
   .tc-focused-game .solo-game .answer-choices { grid-template-columns: minmax(0,1fr); gap: 7px; }
   .tc-focused-game .solo-game .answer-choices button { padding-block: 8px; }
 }
+
+.bh-quick-title-desktop { display: none; }
+
+/* The desktop Everyday surface is a small play area, not a viewport-sized hero. */
+@media (min-width: 820px) and (not ((pointer: coarse) and (max-height: 520px))) {
+  .tc-app-shell[data-section="/home"]:is([data-experience="curiosity"], [data-experience="host"]) .bz-main {
+    padding: 32px clamp(20px, 5vw, 68px) 34px;
+  }
+  .bz-segment-everyday {
+    width: min(100%, 34.5rem);
+    margin-inline: auto;
+    --bh-body: .875rem;
+    --bh-label: .75rem;
+    --bh-gap: 22px;
+  }
+  .bz-segment-everyday .bh-heading { margin-bottom: 16px; }
+  .bz-segment-everyday .bh-heading h1 { font-size: 1.625rem; line-height: 1.15; margin-top: .2em; }
+  .bz-segment-everyday .bh-everyday-hero {
+    display: block;
+    padding: 14px 16px;
+    border: 1px solid var(--bh-rule);
+    border-radius: 11px;
+    background: #fff;
+    color: #222920;
+  }
+  .bz-segment-everyday .bh-hero-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 2px 14px;
+    align-items: center;
+  }
+  .bz-segment-everyday .bh-hero-copy .bh-eyebrow,
+  .bz-segment-everyday .bh-quick-title-wide,
+  .bz-segment-everyday .bh-hero-mark { display: none; }
+  .bz-segment-everyday .bh-quick-title-desktop { display: inline; }
+  .bz-segment-everyday .bh-hero-copy h2 {
+    grid-column: 1;
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+  }
+  .bz-segment-everyday .bh-hero-copy > p:not(.bh-eyebrow) { grid-column: 1; color: var(--bh-copy); }
+  .bz-segment-everyday .bh-hero-copy .bh-button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: 8px;
+    font-size: .875rem;
+  }
+  .bz-segment-everyday .bh-progress-row { margin-top: 5px; padding-block: 8px; }
+  .bz-segment-everyday .bh-progress-row dd { font-size: 1rem; }
+  .bz-segment-everyday .bh-progress-row dl { gap: 25px; }
+  .bz-segment-everyday .bh-section-heading h2,
+  .bz-segment-everyday .bh-friend-row h2 { font-size: 1.0625rem; }
+  .bz-segment-everyday .bh-topic-list { gap: 0 20px; }
+  .bz-segment-everyday .bh-topic-list a { min-height: 44px; padding: 5px 3px; }
+  .bz-segment-everyday .bh-friend-row { padding-top: 10px; margin-top: 18px; }
+}

@@ -11,8 +11,10 @@ import {
   Sparkles,
   Target,
   Trophy,
+  Timer,
   UsersRound,
 } from "lucide-react";
+import { everydayRound, everydayTopics } from "@/lib/everyday-topics";
 import type { MasteryProfile } from "@/lib/mastery";
 
 type Goal = "curiosity" | "competition" | "team" | "host";
@@ -134,6 +136,7 @@ export function BuzzerHome({ name }: { name?: string }) {
         <div className="bh-action-grid">
           <Link className="bh-action-card" href="/learn"><span><BookOpen size={19} /></span><strong>Learn a topic</strong><small>Follow a guided trail and connect related ideas.</small><ArrowRight size={16} /></Link>
           <Link className="bh-action-card" href="/practice"><span><CirclePlay size={19} /></span><strong>Competition practice</strong><small>Use question rounds to sharpen recall by category.</small><ArrowRight size={16} /></Link>
+          <Link className="bh-action-card" href="/ultimate"><span><Timer size={19} /></span><strong>Ultimate Challenge</strong><small>10 questions · 60 seconds</small><ArrowRight size={16} /></Link>
           <Link className="bh-action-card" href="/rooms?host=1"><span><UsersRound size={19} /></span><strong>Challenge a player</strong><small>Bring your knowledge into a live room.</small><ArrowRight size={16} /></Link>
         </div>
         {activeDomains.length > 0 && (
@@ -195,7 +198,10 @@ export function BuzzerHome({ name }: { name?: string }) {
     );
   }
 
-  const dailyTopics = [...new Set([...selectedTopics, ...defaultTopics])].slice(0, 4);
+  const fallbackTopics = ["History", "Film & Television", "Music", "Sports"];
+  const dailyTopics = [...new Set([...preferences.focus, ...fallbackTopics])]
+    .map(subject => everydayTopics.find(topic => topic.subject === subject))
+    .filter((topic): topic is (typeof everydayTopics)[number] => !!topic).slice(0, 4);
 
   return (
     <div className="bz-segment-home bz-segment-everyday">
@@ -227,12 +233,12 @@ export function BuzzerHome({ name }: { name?: string }) {
       </section>
 
       <section className="bh-topics-section" aria-label="Pick a topic">
-        <SectionTitle title="Pick a topic" action={{ label: "All topics", href: "/practice" }} />
+        <SectionTitle title="Pick a topic" action={{ label: "All topics", href: "/play#topics" }} />
         <ul className="bh-topic-list">
           {dailyTopics.map((topic) => (
-            <li key={topic}>
-              <Link href={"/practice?mode=category&from=home&subject=" + encodeURIComponent(topic)}>
-                <span>{topic}</span><ArrowRight size={16} aria-hidden="true" />
+            <li key={topic.subject} data-tone={topic.tone}>
+              <Link href={everydayRound(topic.subject, "home")}>
+                <span>{topic.label}</span><ArrowRight size={16} aria-hidden="true" />
               </Link>
             </li>
           ))}

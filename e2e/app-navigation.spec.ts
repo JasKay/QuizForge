@@ -99,8 +99,7 @@ test("game actions open the appropriate host, join and solo screens", async ({ p
   await session(page, "curiosity");
   await page.goto("/play");
   await expect(page.getByRole("link", { name: "Start round" })).toHaveAttribute("href", "/practice?mode=quick&from=play");
-  await page.getByRole("button", { name: "With others" }).click();
-  await expect(page).toHaveURL(/\/play\?with=friends$/);
+  await expect(page).toHaveURL(/\/play$/);
   await page.getByRole("link", { name: "Create room" }).click();
   await expect(page.getByRole("tab", { name: "Create room" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByLabel("Game format")).toHaveCount(0);
@@ -114,12 +113,10 @@ test("game actions open the appropriate host, join and solo screens", async ({ p
   await page.unroute("**/api/rooms");
   await expect(page.getByRole("navigation").getByRole("link", { name: "Play" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
-  await page.getByRole("button", { name: "With others" }).click();
   await page.getByRole("link", { name: "Join room" }).click();
   await expect(page.getByRole("tab", { name: "Join room" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByLabel("Room link or code")).toBeVisible();
   await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
-  await page.getByRole("button", { name: "Solo", exact: true }).click();
   await expect(page.getByRole("link", { name: /Face-Off|Ultimate Challenge/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Movies & TV" }).click();
   await expect(page).toHaveURL(/mode=category&from=play&subject=Film%20%26%20Television$/);
@@ -134,13 +131,36 @@ test("Everyday friends setup and invites return players to the right screen", as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/home");
   await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
-  await page.getByRole("button", { name: "With others" }).click();
   await page.getByRole("link", { name: "Join room" }).click();
   await expect(page.getByLabel("Room link or code")).toBeVisible();
-  await page.getByRole("link", { name: "Back to With others" }).click();
-  await expect(page).toHaveURL(/\/play\?with=friends$/);
+  await page.getByRole("link", { name: "Back to play" }).click();
+  await expect(page).toHaveURL(/\/play$/);
   await expect(page.getByRole("link", { name: "Create room" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "With others" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("link", { name: "Challenge", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "With others" })).toHaveCount(0);
+});
+
+test("one Play screen shows all Everyday modes without a toggle", async ({ page }) => {
+  await session(page, "curiosity");
+  // Old links to the friends tab still land on the new, complete screen.
+  await page.goto("/play?with=friends");
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const quick = page.getByRole("link", { name: "Quick Play: Start round", exact: true });
+    const challenge = page.getByRole("link", { name: "Challenge", exact: true });
+    await expect(quick).toHaveAttribute("href", "/practice?mode=quick&from=play");
+    await expect(challenge).toHaveAttribute("href", "/duel?find=1");
+    await expect(page.getByRole("link", { name: "Movies & TV" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Weekly leagues/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Create room" })).toHaveAttribute("href", "/rooms?host=1");
+    await expect(page.getByRole("link", { name: "Join room" })).toHaveAttribute("href", "/rooms");
+    await expect(page.getByRole("group", { name: "How to play" })).toHaveCount(0);
+    const q = (await quick.boundingBox())!, c = (await challenge.boundingBox())!;
+    expect(Math.abs(q.y - c.y)).toBeLessThan(2);
+    expect(q.width).toBeGreaterThanOrEqual(44);
+    expect(c.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
 });
 
 test("a friends invite uses the matching lobby and question board", async ({ page }) => {
@@ -401,7 +421,7 @@ test("Play, Challenge and Progress keep Home’s scale and margins across screen
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       expect(await panel.locator("h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(26);
-      const primary = panel.locator(".tc-page-action");
+      const primary = panel.locator(title === "Play" ? ".tc-play-tile" : ".tc-page-action").first();
       expect((await primary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
   }

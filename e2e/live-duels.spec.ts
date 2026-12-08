@@ -31,7 +31,7 @@ test("two browsers queue, play all ten questions and see the same winner without
     };
     await Promise.all([mock(page,"a"), mock(b,"b")]);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await Promise.all([page.goto("/play?with=friends"), b.goto("/play?with=friends")]);
+    await Promise.all([page.goto("/play"), b.goto("/play")]);
     await page.getByRole("link", { name: "Challenge", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Looking for a player" })).toBeVisible();
     await b.getByRole("link", { name: "Challenge", exact: true }).click();

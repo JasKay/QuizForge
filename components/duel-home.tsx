@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { Check, CircleUserRound, LoaderCircle, RotateCcw, Swords, Trophy, Zap } from "lucide-react";
 import { duelLength, type DuelPlayer, type DuelState } from "@/lib/duels";
 import { AnswerChoices } from "./answer-choices";
@@ -102,7 +101,7 @@ export function DuelHome() {
   if (!live) {
     const searching = snapshot?.state === "searching";
     return <section className="tc-compact-page tc-duel" aria-label="Challenge">
-      <AppTrail href="/play?with=friends">Back to With others</AppTrail>
+      <AppTrail href="/play">Back to play</AppTrail>
       <AppPageTitle title="Challenge" />
       <div className="tc-duel-hero">
         <Swords size={29} aria-hidden="true" />
@@ -120,7 +119,7 @@ export function DuelHome() {
   const pendingAnswer = live.state === "question" && live.selected !== null;
   const finished = live.state === "finished";
   return <section className="tc-compact-page tc-duel" aria-label="One-on-one challenge">
-    {finished ? <AppTrail href="/play?with=friends">Back to With others</AppTrail> :
+    {finished ? <AppTrail href="/play">Back to play</AppTrail> :
       <button type="button" className="tc-duel-leave" onClick={() => setExit(!exit)}>{exit ? "Keep playing" : "Leave duel"}</button>}
     {exit && !finished && <div className="tc-duel-confirm">
       <p>Leaving gives your opponent the win.</p>
@@ -151,6 +150,5 @@ export function DuelHome() {
       {live.state === "reveal" && <p className="tc-duel-recap" role="status">{live.earned ? `Correct · +${live.earned} points` : live.selected === null ? "Time’s up" : "Not quite"}<span>{live.index + 1 === duelLength ? "Calculating results…" : "Next question…"}</span></p>}
     </>}
     {error && <p className="tc-duel-error" role="alert">Connection interrupted. {finished ? "Try again." : "Reconnecting…"}</p>}
-    {finished && <Link href="/play?with=friends" className="tc-progress-badges">Other ways to play</Link>}
   </section>;
 }

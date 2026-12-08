@@ -633,15 +633,15 @@ export default function BuzzerApp() {
       {path === "/learn/review" && (
         <div className="cp-page cp-review">
           <header className="cp-heading"><h1>Review queue</h1></header>
-          <section className="cp-feature" aria-label="Spaced review">
+          <section className="cp-feature tc-app-spotlight" aria-label="Spaced review">
             <div className="cp-feature-copy">
               <h2>{progress ? (progress.due ? `${progress.due} ${progress.due === 1 ? "question" : "questions"} ready` : "You’re caught up") : notice ? "Review is unavailable" : "Checking your queue…"}</h2>
               {progress?.due ? (
-                <button type="button" className="cp-cta" disabled={busy || loading} onClick={() => void startLesson(undefined, true)}>
+                <button type="button" className="cp-cta tc-app-spotlight-action" disabled={busy || loading} onClick={() => void startLesson(undefined, true)}>
                   {busy ? "Opening review…" : "Start review"} <ArrowRight size={16} aria-hidden="true" />
                 </button>
               ) : progress ? (
-                <Link className="cp-cta" href="/learn">Explore topics <ArrowRight size={16} aria-hidden="true" /></Link>
+                <Link className="cp-cta tc-app-spotlight-action" href="/learn">Explore topics <ArrowRight size={16} aria-hidden="true" /></Link>
               ) : null}
             </div>
           </section>

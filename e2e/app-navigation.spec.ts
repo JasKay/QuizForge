@@ -774,3 +774,26 @@ test("an existing Everyday player switches to Competition without losing interes
   await expect(page.getByRole("heading", { name: "Competition Prep" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Competition prep navigation" })).toBeVisible();
 });
+
+test("Everyday and Competition share the spotlight and action palette", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await session(page, "curiosity");
+  const colors = async () => {
+    const spotlight = page.locator(".tc-app-spotlight").first();
+    await expect(spotlight).toBeVisible();
+    return spotlight.evaluate(node => {
+      const button = node.querySelector(".tc-app-spotlight-action")!;
+      const base = getComputedStyle(node);
+      const action = getComputedStyle(button);
+      return [base.backgroundColor, base.color, action.backgroundColor, action.color, action.fontFamily];
+    });
+  };
+  await page.goto("/home");
+  const everyday = await colors();
+  await page.route("**/api/preferences*", route => route.fulfill({ json: { goal: "competition", focus: [] } }));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Competition Prep" })).toBeVisible();
+  expect(await colors()).toEqual(everyday);
+  await expect(page.getByRole("link", { name: "Choose a topic", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Play a quick round" })).toHaveCount(0);
+});

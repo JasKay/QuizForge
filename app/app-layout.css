@@ -464,7 +464,7 @@
     --bh-gap: 22px;
   }
   .bz-segment-everyday .bh-heading { margin-bottom: 16px; }
-  .bz-segment-everyday .bh-heading h1 { font-size: 1.625rem; line-height: 1.15; margin-top: .2em; }
+  .bz-segment-everyday .bh-heading h1 { font-size: var(--tc-game-title-size); line-height: 1.15; margin-top: .2em; }
   .bz-segment-everyday .bh-everyday-hero {
     display: block;
     padding: 14px 16px;
@@ -1044,25 +1044,48 @@
   .tc-app-shell .tc-ranked-q .answer-choices:not(.long-choices) { grid-template-columns: 1fr 1fr; }
 }
 
-/* Everyday's paths share the round palette, without growing the layout. */
-.bz-segment-everyday .bh-everyday-hero,
-.tc-app-shell .tc-page-feature[data-tone="spotlight"] {
-  background: #39304f; color: #fff; border-color: #332947; border-radius: 13px;
+/* Shared Trivia Clan vocabulary. A mode changes actions, not the visual rules. */
+.tc-app-shell {
+  --tc-game-ink: #332842;
+  --tc-game-copy: #564b60;
+  --tc-game-line: #e2d9e8;
+  --tc-game-hover: #f0ebf4;
+  --tc-game-plum: #39304f;
+  --tc-game-plum-edge: #332947;
+  --tc-game-on-plum: #eee6f6;
+  --tc-game-gold: #f4e798;
+  --tc-game-gold-hover: #fbefad;
+  --tc-game-gold-edge: #e8d988;
+  --tc-game-on-gold: #312746;
+  --tc-game-action-radius: 8px;
+  --tc-game-surface-radius: 13px;
+  --tc-game-action-size: .875rem;
+  --tc-game-title-size: 1.625rem;
+  --tc-game-touch: 44px;
 }
-.bz-segment-everyday .bh-everyday-hero :is(h2, .bh-eyebrow),
+.tc-app-shell .tc-app-spotlight,
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] {
+  background: var(--tc-game-plum);
+  color: #fff;
+  border-color: var(--tc-game-plum-edge);
+  border-radius: var(--tc-game-surface-radius);
+}
+.tc-app-shell .tc-app-spotlight :is(h2, .bh-eyebrow),
 .tc-app-shell .tc-page-feature[data-tone="spotlight"] h2 { color: #fff; }
-.bz-segment-everyday .bh-everyday-hero .bh-hero-copy > p:not(.bh-eyebrow),
-.tc-app-shell .tc-page-feature[data-tone="spotlight"] p { color: #eee6f6; }
-.bz-segment-everyday .bh-everyday-hero .bh-button-lime,
+.tc-app-shell .tc-app-spotlight .bh-hero-copy > p:not(.bh-eyebrow),
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] p { color: var(--tc-game-on-plum); }
+.tc-app-shell .tc-app-spotlight .tc-app-spotlight-action,
 .tc-app-shell .tc-page-feature[data-tone="spotlight"] .tc-page-action {
-  background: #f4e798; color: #312746; border-color: #e8d988;
+  background: var(--tc-game-gold);
+  color: var(--tc-game-on-gold);
+  border-color: var(--tc-game-gold-edge);
 }
-.bz-segment-everyday .bh-everyday-hero .bh-button-lime:hover,
-.tc-app-shell .tc-page-feature[data-tone="spotlight"] .tc-page-action:hover { background: #fbefad; }
+.tc-app-shell .tc-app-spotlight .tc-app-spotlight-action:hover:not(:disabled),
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] .tc-page-action:hover { background: var(--tc-game-gold-hover); }
 .tc-app-shell .tc-page-feature[data-tone="spotlight"] :is(a, button):focus-visible,
-.bz-segment-everyday .bh-everyday-hero a:focus-visible { outline-color: #fff; }
+.tc-app-shell .tc-app-spotlight :is(a, button):focus-visible { outline-color: #fff; }
 .tc-app-shell .tc-page-feature[data-tone="spotlight"] {
-  --game-emblem-bg: #514365; --game-emblem-fg: #f4e798;
+  --game-emblem-bg: #514365; --game-emblem-fg: var(--tc-game-gold);
 }
 .tc-app-shell .tc-page-feature[data-tone="spotlight"] .tc-league-text { color: #fff; }
 .tc-app-shell .tc-app-trail, .tc-app-shell .tc-progress-badges, .tc-result-collection {
@@ -1304,12 +1327,12 @@
 .bz-segment-everyday .bh-game-row {
   display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center;
   min-height: 50px; padding: 4px 3px; gap: 7px; border-bottom: 1px solid var(--bh-rule);
-  text-decoration: none; color: #332842;
+  text-decoration: none; color: var(--tc-game-ink);
 }
-.bz-segment-everyday .bh-game-row:hover { background: #f0ebf4; }
+.bz-segment-everyday .bh-game-row:hover { background: var(--tc-game-hover); }
 .bz-segment-everyday .bh-game-row strong, .bz-segment-everyday .bh-game-row small { display: block; }
 .bz-segment-everyday .bh-game-row strong { font-size: .875rem; line-height: 1.22; }
-.bz-segment-everyday .bh-game-row small { color: #564b60; font-size: .75rem; line-height: 1.24; margin-top: 2px; }
+.bz-segment-everyday .bh-game-row small { color: var(--tc-game-copy); font-size: .75rem; line-height: 1.24; margin-top: 2px; }
 .bh-game-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #eee4f5; color: #62457f; }
 .bh-game-mark[data-tone="league"] { background: #f4e8bd; color: #674b28; }
 .bh-game-mark[data-tone="topic"] { background: #e5eee0; color: #467048; }

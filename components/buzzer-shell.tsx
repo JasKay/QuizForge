@@ -11,11 +11,14 @@ import {
   Flag,
   Gamepad2,
   Home,
+  Heart,
   UsersRound,
   UserRound,
-  Bell,
+  Trophy,
+  Zap,
   Target,
 } from "lucide-react";
+import { soloRoundSize } from "@/lib/solo-round";
 import { isValidElement } from "react";
 import { flattenScreens } from "./viewport-pages";
 
@@ -38,6 +41,7 @@ const navigation: Record<Goal, NavItem[]> = {
   curiosity: [
     { href: "/home", label: "Home", Icon: Home },
     { href: "/play", label: "Play", Icon: Gamepad2 },
+    { href: "/leagues", label: "League", Icon: Trophy },
     { href: "/badges", label: "Badges", Icon: Award },
     { href: "/mastery", label: "Progress", Icon: ChartNoAxesCombined },
   ],
@@ -57,6 +61,7 @@ const navigation: Record<Goal, NavItem[]> = {
   host: [
     { href: "/home", label: "Home", Icon: Home },
     { href: "/play", label: "Play", Icon: Gamepad2 },
+    { href: "/leagues", label: "League", Icon: Trophy },
     { href: "/badges", label: "Badges", Icon: Award },
     { href: "/mastery", label: "Progress", Icon: ChartNoAxesCombined },
   ],
@@ -71,9 +76,30 @@ export function TriviaClanLogo({ compact = false }: { compact?: boolean } = {}) 
   );
 }
 
-export function BuzzerShell({ children, name }: { children: React.ReactNode; name?: string }) {
+export function BuzzerShell({ children, name, accountId }: { children: React.ReactNode; name?: string; accountId?: string }) {
   const path = usePathname();
   const mainRef = useRef<HTMLElement>(null);
+  const [playerXP, setPlayerXP] = useState<{ accountId: string; xp: number } | null>(null);
+  useEffect(() => {
+    if (!accountId) return;
+    let controller: AbortController | undefined;
+    const load = () => {
+      controller?.abort();
+      const current = controller = new AbortController();
+      void fetch("/api/mastery", { cache: "no-store", signal: current.signal })
+        .then(response => response.ok ? response.json() : null)
+        .then(data => {
+          if (!current.signal.aborted && Number.isFinite(data?.xp) && data.xp >= 0)
+            setPlayerXP({ accountId, xp: data.xp });
+        })
+        .catch(() => {});
+    };
+    load();
+    window.addEventListener("buzzer-mastery-saved", load);
+    return () => { controller?.abort(); window.removeEventListener("buzzer-mastery-saved", load); };
+  }, [accountId]);
+  const xp = playerXP && playerXP.accountId === accountId ? playerXP.xp : null;
+  const firstName = name?.trim().split(/\s+/)[0];
   useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [path]);
   const [peek, setPeek] = useState(false);
   const [keyboardPeek, setKeyboardPeek] = useState(false);
@@ -105,12 +131,13 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
     content = all.filter((child) => !overlays.includes(child));
 
   const links = navigation[goal];
+  const everydayPlayer = goal === "curiosity" || goal === "host";
   const sectionName = goal === "competition" ? "Competition prep" : goal === "team" ? "Team space" : "";
   function isCurrent(href: string) {
     const target = href.split("?")[0];
     if (path === target) return true;
     const everyday = goal === "curiosity" || goal === "host";
-    if (path === "/leagues" && target === (everyday ? "/play" : "/home")) return true;
+    if (path === "/leagues" && !everyday && target === "/home") return true;
     if (everyday && ["/rooms", "/duel"].includes(path) && target === "/play") return true;
     const isPractice = ["/practice", "/review", "/ultimate"].includes(path);
     if (target === "/practice" && isPractice) return true;
@@ -128,19 +155,19 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
           </Link>
           {goal !== "curiosity" && goal !== "host" && <span className="bz-experience-label">{sectionName}</span>}
           <div className="bz-header-actions">
-            <button
-              type="button"
-              aria-label="Install Trivia Clan and notification settings"
-              title="Install Trivia Clan and reminders"
-              onClick={() => window.dispatchEvent(new Event("buzzer:open-install"))}
-              className="bz-notification-button"
-            >
-              <span className="tc-header-icon"><Bell size={17} strokeWidth={1.75} aria-hidden="true" /></span>
-            </button>
+            {accountId && everydayPlayer && <span className="tc-header-hearts" title={soloRoundSize + " lives in each new solo round"}>
+              <Heart size={15} fill="currentColor" aria-hidden="true" /><b>{soloRoundSize}</b><span className="sr-only"> lives in your next solo round</span>
+            </span>}
+            {accountId && <Link href="/mastery" className="tc-header-xp" aria-label={xp === null ? "XP, open Progress" : `${xp.toLocaleString()} XP, open Progress`} title={xp === null ? "XP" : `${xp.toLocaleString()} XP`}>
+              <span><Zap size={15} fill="currentColor" aria-hidden="true" />
+                <b>{xp === null ? "–" : xp < 100_000 ? xp.toLocaleString() : new Intl.NumberFormat(undefined, { notation: "compact" }).format(xp)}</b> XP
+              </span>
+            </Link>}
             <Link href="/account" className="bz-avatar" aria-label="Your account" aria-current={path === "/account" ? "page" : undefined}>
               <span className="tc-header-icon" aria-hidden="true">
                 {name ? name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => Array.from(part)[0]).join("").toUpperCase() : <UserRound size={16} strokeWidth={1.75} />}
               </span>
+              {firstName && <span className="tc-header-name" aria-hidden="true">{firstName}</span>}
             </Link>
           </div>
         </header>

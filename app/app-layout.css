@@ -1240,3 +1240,80 @@
 @media (min-width: 320px) {
   .tc-app-shell .tc-topic-badges .tc-badge-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
+
+/* The player bar keeps the real XP counter nearby and settings out of the top row. */
+.tc-app-shell .tc-header-xp {
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 9px; color: #5d4625; text-decoration: none; font-size: .75rem;
+}
+.tc-app-shell .tc-header-xp > span {
+  display: flex; align-items: center; gap: 3px; padding: 5px 7px; border-radius: 8px;
+  background: #f4ebc4; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tc-app-shell .tc-header-xp:hover > span { background: #ecdf9d; }
+.tc-app-shell .tc-header-xp svg { flex: none; stroke: #6a511f; color: #d8b64f; }
+.tc-app-shell .tc-header-name { display: none; }
+@media (min-width: 820px) and (not ((pointer: coarse) and (max-height: 520px))) {
+  .tc-app-shell .bz-header-actions > .bz-avatar:has(.tc-header-name) {
+    display: inline-flex; gap: 5px; padding-inline: 5px; width: auto;
+    text-decoration: none;
+  }
+  .tc-app-shell .tc-header-name {
+    display: block; max-width: 8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: .8125rem; font-weight: 650; color: #364435;
+  }
+}
+.tc-app-shell .tc-league-ladder {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 5px; padding: 0; margin: 0 0 9px; list-style: none;
+}
+.tc-app-shell .tc-league-ladder > li {
+  --tier-bg: #f5e6d5; --tier-ink: #674427;
+  display: grid; justify-items: center; align-content: start; gap: 2px;
+  min-width: 0; padding: 7px 3px; border-radius: 9px; border: 1px solid #e4dfd8;
+  color: #544d53; background: #fff; text-align: center; line-height: 1.15;
+}
+.tc-app-shell .tc-league-ladder [data-tier="Silver"] { --tier-bg: #e7eaf1; --tier-ink: #48546b; }
+.tc-app-shell .tc-league-ladder [data-tier="Gold"] { --tier-bg: #f8edc0; --tier-ink: #6b5024; }
+.tc-app-shell .tc-league-ladder [data-tier="Elite"] { --tier-bg: #eee3f6; --tier-ink: #593c76; }
+.tc-app-shell .tc-league-ladder > li > svg { color: var(--tier-ink); }
+.tc-app-shell .tc-league-ladder > li[aria-current="step"] { border-color: var(--tier-ink); color: var(--tier-ink); background: var(--tier-bg); }
+.tc-app-shell .tc-league-ladder small { font-size: .625rem; font-variant-numeric: tabular-nums; }
+.tc-app-shell .tc-header-hearts, .tc-round-lives {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 5px 7px; min-height: 27px; border-radius: 8px;
+  background: #fae6e6; color: #902e44; font-size: .75rem; font-weight: 720;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tc-app-shell .tc-header-hearts svg, .tc-round-lives svg { color: #cf526c; stroke: #a93e56; }
+.tc-focused-game .tc-game-round .play-top {
+  grid-template-columns: minmax(44px,1fr) auto minmax(91px,1fr);
+}
+.tc-round-counters { display: flex; align-items: center; gap: 4px; justify-content: flex-end; white-space: nowrap; }
+.tc-round-lives[data-empty="true"] svg { fill: none; }
+
+/* Five primary Everyday destinations should still fit one row on a narrow phone. */
+@media (max-width: 819px), (pointer: coarse) and (max-height: 520px) {
+  .tc-app-shell:is([data-experience="curiosity"],[data-experience="host"]) .tc-navigation .bz-nav {
+    display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0;
+  }
+  .tc-app-shell:is([data-experience="curiosity"],[data-experience="host"]) .tc-navigation .bz-nav a { width: 100%; min-width: 0; }
+}
+.bz-segment-everyday .bh-your-game { margin-top: 16px; }
+.bz-segment-everyday .bh-your-game h2 { font-size: 1rem; margin: 0 0 4px; line-height: 1.25; }
+.bz-segment-everyday .bh-game-row {
+  display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center;
+  min-height: 50px; padding: 4px 3px; gap: 7px; border-bottom: 1px solid var(--bh-rule);
+  text-decoration: none; color: #332842;
+}
+.bz-segment-everyday .bh-game-row:hover { background: #f0ebf4; }
+.bz-segment-everyday .bh-game-row strong, .bz-segment-everyday .bh-game-row small { display: block; }
+.bz-segment-everyday .bh-game-row strong { font-size: .875rem; line-height: 1.22; }
+.bz-segment-everyday .bh-game-row small { color: #564b60; font-size: .75rem; line-height: 1.24; margin-top: 2px; }
+.bh-game-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #eee4f5; color: #62457f; }
+.bh-game-mark[data-tone="league"] { background: #f4e8bd; color: #674b28; }
+.bh-game-mark[data-tone="topic"] { background: #e5eee0; color: #467048; }
+.bz-segment-everyday .bh-all-games {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  color: #55406b; font-size: .8125rem; font-weight: 700;
+}

@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Award, Check, Flame, RotateCcw, Star, Trophy, X, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, Check, Flame, Heart, RotateCcw, Star, Trophy, X, Zap } from "lucide-react";
 import type { Question } from "@/lib/questions";
+import { remainingHearts } from "@/lib/solo-round";
 import type { Result } from "@/lib/types";
 import { useEffect, useRef, type RefObject } from "react";
 import { RoundPips, RoundQuestion } from "./round-art";
@@ -74,6 +75,7 @@ export function GameRound(p: Props) {
   }
   const options = choicesForQuestion(p.question, questions);
   const correctChoice = p.result ? options.find(option => option === p.result?.answer) ?? p.question.answer : undefined;
+  const lives = remainingHearts(p.length, p.index + Number(!!p.result), p.correct);
   const explanation = p.result?.explanation;
   const hasExplanation = explanation && !/^Open Trivia DB(?:'s)? community answer is\b/i.test(explanation);
   return (
@@ -85,11 +87,11 @@ export function GameRound(p: Props) {
         <span>
           Question {p.index + 1} of {p.length}
         </span>
-        {p.timed ? (
-          <span role="timer" className="tc-round-score">{p.seconds}s</span>
-        ) : (
-          <span className="tc-round-score" aria-label={p.points + " round points"}><Zap size={15} aria-hidden="true" />{p.points.toLocaleString()}</span>
-        )}
+        <div className="tc-round-counters">
+          <span className="tc-round-lives" data-empty={lives === 0}><Heart size={14} fill="currentColor" aria-hidden="true" />{lives}<span className="sr-only"> lives remaining</span></span>
+          {p.timed ? <span role="timer" className="tc-round-score">{p.seconds}s</span>
+            : <span className="tc-round-score" aria-label={p.points + " round points"}><Zap size={15} aria-hidden="true" />{p.points.toLocaleString()}</span>}
+        </div>
       </header>
       <RoundPips total={p.length} completed={p.index + (p.result ? 1 : 0)} current={p.index} />
       <RoundQuestion subject={p.question.subject} prompt={questionStem(p.question.text)} headingRef={title} />

@@ -19,7 +19,8 @@ async function leagueRequest<T>(data?: object): Promise<T> {
 }
 
 export function LeagueHome() {
-  const fromHome = useSearchParams().get("from") === "home";
+  const source = useSearchParams().get("from");
+  const fromHome = source === "home";
   const [state, setState] = useState<LeagueSnapshot | null>(null);
   const [round, setRound] = useState<RankedRound | null>(null);
   const [picks, setPicks] = useState<number[]>([]);
@@ -78,8 +79,15 @@ export function LeagueHome() {
   const reset = state && new Date(state.resetAt).toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
   return (
     <section className="tc-compact-page tc-league-page" aria-label="Everyday leagues">
-      <AppTrail href={fromHome ? "/home" : "/play"}>{fromHome ? "Back to home" : "Back to play"}</AppTrail>
-      <AppPageTitle title="Leagues" />
+      {(fromHome || source === "play") && <AppTrail href={fromHome ? "/home" : "/play"}>{fromHome ? "Back to home" : "Back to play"}</AppTrail>}
+      <AppPageTitle title="League" />
+      {state && <ol className="tc-league-ladder" aria-label="League tiers">
+        {leagueTiers.map(tier => <li key={tier.name} data-tier={tier.name}
+          aria-current={state.member && state.tier === tier.name ? "step" : undefined}>
+          <Trophy size={17} aria-hidden="true" /><strong>{tier.name}</strong>
+          <small>{state.member && state.tier === tier.name ? "Your league" : `${tier.points.toLocaleString()} pts`}</small>
+        </li>)}
+      </ol>}
       {error && <p role="alert" className="tc-league-error">{error}</p>}
       {!state ? (busy ? <p role="status">Loading leagues…</p> : error ? (
         <button type="button" className="tc-page-action" onClick={() => void run(load)}>Try again</button>

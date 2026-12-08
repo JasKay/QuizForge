@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { soloRoundSize } from "@/lib/solo-round";
+import { quickRoundSize, soloRoundSize } from "@/lib/solo-round";
 import { roundReturn } from "@/lib/app-routes";
 import { authClient } from "@/lib/auth-client";
 import { BuzzerShell } from "./buzzer-shell";
@@ -202,7 +202,7 @@ export default function Workspace() {
         try {
           choicesForQuestion(question, demoQuestions);
           playable.push(question);
-          if (playable.length === soloRoundSize) break;
+          if (playable.length === (mixedQuickRound ? quickRoundSize : soloRoundSize)) break;
         } catch {
           // A malformed community question must not break a playable round.
         }

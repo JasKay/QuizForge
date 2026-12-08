@@ -1,22 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, CircleUserRound, LoaderCircle, RotateCcw, Swords, Trophy, Zap } from "lucide-react";
-import { duelLength, type DuelPlayer, type DuelState } from "@/lib/duels";
+import { Bot, Check, CircleUserRound, LoaderCircle, RotateCcw, Swords, Trophy, Zap } from "lucide-react";
+import { botDifficulties, duelLength, type BotDifficulty, type DuelPlayer, type DuelState } from "@/lib/duels";
 import { AnswerChoices } from "./answer-choices";
 import { AppPageTitle, AppTrail } from "./compact-app-page";
 import { RoundPips, RoundQuestion } from "./round-art";
 
-type Command = { action: "find" | "pulse" | "cancel" | "forfeit" | "answer"; duel?: string; index?: number; choice?: number };
+type Command = { action: "find" | "bot" | "pulse" | "cancel" | "forfeit" | "answer"; duel?: string; index?: number; choice?: number; difficulty?: BotDifficulty };
 
 function Player({ player, side }: { player: DuelPlayer; side: "you" | "opponent" }) {
   return <div className="tc-duel-player" data-side={side}>
-    <CircleUserRound size={21} aria-hidden="true" />
+    {player.cpu ? <Bot size={21} aria-hidden="true" /> : <CircleUserRound size={21} aria-hidden="true" />}
     <span><strong>{side === "you" ? "You" : player.name}</strong>
-      <small>{player.locked ? "Locked in" : side === "you" ? player.name : "Opponent"}</small></span>
+      <small>{player.cpu ? `CPU · ${levelName(player.cpu)}${player.locked ? " · Locked in" : ""}`
+        : player.locked ? "Locked in" : side === "you" ? (player.name === "You" ? "Player" : player.name) : "Opponent"}</small></span>
     <b>{player.points.toLocaleString()} <small>pts</small></b>
   </div>;
 }
+
+const levelName = (level: BotDifficulty) => level[0].toUpperCase() + level.slice(1);
+const CPU_WAIT_MS = 7000;
 
 export function DuelHome() {
   const [snapshot, setSnapshot] = useState<DuelState | null>(null);
@@ -24,6 +28,7 @@ export function DuelHome() {
   const [error, setError] = useState("");
   const [exit, setExit] = useState(false);
   const [clock, setClock] = useState(0);
+  const [showCPU, setShowCPU] = useState(false);
   const offset = useRef(0);
   const inflight = useRef<{ controller: AbortController; pulse: boolean } | null>(null);
   const stateRef = useRef<DuelState | null>(null);
@@ -92,6 +97,13 @@ export function DuelHome() {
     };
   }, [dispatched]);
 
+  const searching = snapshot?.state === "searching";
+  useEffect(() => {
+    if (!searching) { setShowCPU(false); return; }
+    const delay = window.setTimeout(() => setShowCPU(true), CPU_WAIT_MS);
+    return () => window.clearTimeout(delay);
+  }, [searching]);
+
   const live = snapshot && "duel" in snapshot ? snapshot : null;
   const questionIndex = live?.index;
   useEffect(() => {
@@ -99,18 +111,22 @@ export function DuelHome() {
   }, [questionIndex, snapshot?.state]);
 
   if (!live) {
-    const searching = snapshot?.state === "searching";
     return <section className="tc-compact-page tc-duel" aria-label="Challenge">
       <AppTrail href="/play">Back to play</AppTrail>
       <AppPageTitle title="Challenge" />
       <div className="tc-duel-hero">
         <Swords size={29} aria-hidden="true" />
-        {searching ? <><h2><LoaderCircle size={16} className="tc-duel-spin" aria-hidden="true" />Looking for a player</h2><p role="status">Waiting for someone else to tap Challenge.</p></> :
+        {searching ? <><h2><LoaderCircle size={16} className="tc-duel-spin" aria-hidden="true" />Looking for a player</h2><p role="status">Searching live players…</p></> :
           <><h2>One-on-one</h2><p>10 questions. Fast, correct answers earn more points.</p></>}
         <button type="button" className="tc-page-action" disabled={busy || (!snapshot && !error)} onClick={() => void dispatched({ action: searching ? "cancel" : "find" })}>
           {searching ? "Cancel search" : "Find opponent"}
         </button>
       </div>
+      {searching && showCPU && <section className="tc-duel-cpu" aria-labelledby="tc-cpu-title">
+        <h2 id="tc-cpu-title"><Bot size={18} aria-hidden="true" /> Play a CPU opponent</h2>
+        <div>{botDifficulties.map(difficulty => <button type="button" className="tc-page-action" key={difficulty}
+          disabled={busy} onClick={() => void dispatched({ action: "bot", difficulty })}>{levelName(difficulty)}</button>)}</div>
+      </section>}
       {error && <p className="tc-duel-error" role="alert">{error}</p>}
     </section>;
   }
@@ -133,8 +149,12 @@ export function DuelHome() {
       <button type="button" className="tc-page-action" disabled={busy} onClick={() => void dispatched({ action: "find" })}>
         <RotateCcw size={16} aria-hidden="true" /> Find another opponent
       </button>
+      {live.opponent.cpu && <button type="button" className="tc-duel-cpu-replay" disabled={busy}
+        onClick={() => void dispatched({ action: "bot", difficulty: live.opponent.cpu ?? undefined })}>
+        Another {levelName(live.opponent.cpu)} CPU
+      </button>}
     </div> : live.state === "ready" ? <div className="tc-duel-hero tc-duel-countdown">
-      <Zap size={24} aria-hidden="true" /><h1>Opponent found</h1><strong role="timer" aria-label={`Starting in ${seconds} seconds`}>{Math.max(1, seconds)}</strong>
+      <Zap size={24} aria-hidden="true" /><h1>{live.opponent.cpu ? "CPU match" : "Opponent found"}</h1><strong role="timer" aria-label={`Starting in ${seconds} seconds`}>{Math.max(1, seconds)}</strong>
     </div> : <>
       <div className="tc-duel-question-top"><strong>Question {live.index + 1} of {duelLength}</strong>
         {live.state === "question" && <span role="timer" aria-label={seconds + " seconds left"}>{seconds}s</span>}</div>

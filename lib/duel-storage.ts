@@ -15,6 +15,7 @@ export const duelSchema = [
     forfeit text,
     created timestamptz not null default clock_timestamp()
   )`,
+  "alter table buzzer.live_duels add column if not exists bot jsonb",
   `create table if not exists buzzer.live_duel_players (
     user_id text primary key references public.buzzer_user(id) on delete cascade,
     duel_id uuid not null references buzzer.live_duels(id) on delete cascade
@@ -56,10 +57,15 @@ export const duelSchema = [
     other_locked boolean;
     result text;
     moved boolean := false;
+    cpu_id text;
+    cpu_due timestamptz;
+    cpu_pick int;
+    cpu_correct boolean;
+    cpu_points int;
     duration constant int := 10000;
   begin
     -- Coordinate queue transitions, never lock the queue for ordinary gameplay.
-    if command in ('find','cancel') then
+    if command in ('find','bot','cancel') then
       perform pg_advisory_xact_lock(761544219);
     end if;
     select d.* into m from buzzer.live_duel_players p join buzzer.live_duels d on d.id=p.duel_id
@@ -67,7 +73,26 @@ export const duelSchema = [
     t := clock_timestamp();
     if m.id is not null and m.finished is null then
       -- Catch up even after both clients disconnect. Opening and cutoff always use server time.
-      while t >= m.reveal + interval '2 seconds' and m.finished is null loop
+      while m.finished is null loop
+        if m.bot is not null then
+          cpu_id := 'cpu:' || m.id::text;
+          cpu_due := m.opens + ((m.bot->'moves'->m.round->>'delay')::int * interval '1 millisecond');
+          if t >= cpu_due and cpu_due < m.reveal then
+            cpu_pick := (m.bot->'moves'->m.round->>'pick')::int;
+            cpu_correct := cpu_pick=(m.questions->m.round->>'answerIndex')::int;
+            cpu_points := case when cpu_correct then 700+greatest(0, floor(300 * extract(epoch from (m.opens+interval '10 seconds'-cpu_due)) / 10)::int) else 0 end;
+            insert into buzzer.live_duel_answers(duel_id,user_id,round,pick,points)
+              values(m.id,cpu_id,m.round,cpu_pick,cpu_points) on conflict do nothing;
+            if found then
+              update buzzer.live_duel_seats set points=points+cpu_points,correct=correct+cpu_correct::int where duel_id=m.id and user_id=cpu_id;
+              if exists (select from buzzer.live_duel_answers where duel_id=m.id and round=m.round and user_id=actor) then
+                m.reveal := cpu_due;
+                moved := true;
+              end if;
+            end if;
+          end if;
+        end if;
+        exit when t < m.reveal + interval '2 seconds';
         moved := true;
         if m.round = 9 then m.finished := m.reveal + interval '2 seconds';
         else
@@ -79,6 +104,17 @@ export const duelSchema = [
       if moved then
         update buzzer.live_duels set round=m.round,opens=m.opens,reveal=m.reveal,finished=m.finished where id=m.id;
       end if;
+    end if;
+
+    if command = 'bot' and (m.id is null or m.finished is not null) then
+      -- Prefer any human pairing already committed. Otherwise detach from the queue atomically.
+      delete from buzzer.live_duel_players where user_id=actor;
+      delete from buzzer.live_duel_queue where user_id=actor;
+      insert into buzzer.live_duels(id,questions,opens,reveal,bot)
+        values(new_id,deck->'questions',t+interval '4 seconds',t+interval '14 seconds',deck->'bot') returning * into m;
+      insert into buzzer.live_duel_players(user_id,duel_id) values(actor,m.id);
+      insert into buzzer.live_duel_seats(duel_id,user_id,alias)
+        values(m.id,actor,'You'),(m.id,'cpu:'||m.id::text,m.bot->>'name');
     end if;
 
     if command = 'find' and (m.id is null or m.finished is not null) then
@@ -148,7 +184,7 @@ export const duelSchema = [
         (case when pstate='ready' then m.opens when pstate='question' then m.reveal else m.reveal+interval '2 seconds' end))*1000) else null end,
       'player',jsonb_build_object('name',own.alias,'points',own.points-case when pstate='question' then coalesce(earned,0) else 0 end,
         'correct',case when pstate<>'question' then own.correct else 0 end,'locked',selected is not null),
-      'opponent',jsonb_build_object('name',rival.alias,'points',rival.points-case when pstate='question' then coalesce(
+      'opponent',jsonb_build_object('name',rival.alias,'cpu',m.bot->>'difficulty','points',rival.points-case when pstate='question' then coalesce(
         (select points from buzzer.live_duel_answers where duel_id=m.id and user_id=rival.user_id and round=m.round),0) else 0 end,
         'correct',case when pstate<>'question' then rival.correct else 0 end,'locked',other_locked),
       'question',case when pstate in('question','reveal') then q-'answerIndex' else null end,

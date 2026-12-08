@@ -106,7 +106,7 @@ export function MasteryHome({ profile }: { profile: MasteryProfile | null }) {
             : "Put your recall to the test."}
           href={subjectUrl("/practice?mode=category&from=progress", nextTopic.subject)} action="Practise" />
       ) : (
-        <AppFeature title="Start with one round" description="5 questions to find your strengths." icon={Zap} tone="quest"
+        <AppFeature title="Start with one round" description="10 mixed questions." icon={Zap} tone="quest"
           href="/practice?mode=quick&from=progress" action="Quick Play" />
       )}
       {everyday && <Link className="tc-progress-badges" href="/badges">

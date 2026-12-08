@@ -1,6 +1,8 @@
 import type { RankedQuestion } from "./leagues";
 export const duelLength = 10;
-export type DuelPlayer = { name: string; points: number; correct: number; locked: boolean };
+export const botDifficulties = ["easy", "medium", "hard"] as const;
+export type BotDifficulty = (typeof botDifficulties)[number];
+export type DuelPlayer = { name: string; points: number; correct: number; locked: boolean; cpu?: BotDifficulty | null };
 export type DuelState =
   | { state: "idle" | "searching"; now: number }
   | {

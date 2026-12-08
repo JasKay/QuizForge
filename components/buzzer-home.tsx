@@ -5,19 +5,18 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Award,
-  BookOpen,
   CirclePlay,
   Flag,
   Gamepad2,
   Sparkles,
   Target,
   Trophy,
-  Timer,
   UsersRound,
 } from "lucide-react";
 import { everydayRound, everydayTopics } from "@/lib/everyday-topics";
 import { badgeCollection } from "@/lib/everyday-badges";
 import type { LeagueSnapshot } from "@/lib/leagues";
+import { CompetitionHome } from "./competition-home";
 import type { MasteryProfile } from "@/lib/mastery";
 
 type Goal = "curiosity" | "competition" | "team" | "host";
@@ -36,7 +35,6 @@ type TeamSnapshot = {
 };
 
 const goals = ["curiosity", "competition", "team", "host"];
-const defaultTopics = ["History", "Science", "Geography", "Literature"];
 
 function localPreferences(): Preferences | null {
   try {
@@ -66,6 +64,7 @@ export function BuzzerHome({ name }: { name?: string }) {
   const [preferences, setPreferences] = useState<Preferences>({ goal: "curiosity", focus: [] });
   const [mastery, setMastery] = useState<MasteryProfile | null>(null);
   const [teams, setTeams] = useState<TeamSnapshot | null>(null);
+  const [due, setDue] = useState<number | null>(null);
   const [league, setLeague] = useState<LeagueSnapshot | null>(null);
 
   useEffect(() => {
@@ -107,69 +106,22 @@ export function BuzzerHome({ name }: { name?: string }) {
     return () => controller.abort();
   }, [preferences.goal]);
 
+  useEffect(() => {
+    if (preferences.goal !== "competition") return;
+    const controller = new AbortController();
+    fetch("/api/learn", { cache: "no-store", signal: controller.signal })
+      .then(async response => response.ok ? response.json() : null)
+      .then(data => { if (!controller.signal.aborted && Number.isInteger(data?.due) && data.due >= 0) setDue(data.due); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [preferences.goal]);
+
   const firstName = name?.trim().split(/\s+/)[0];
   const greeting = firstName ? "Good to have you here, " + firstName + "." : "Welcome to Trivia Clan.";
-  const selectedTopics = preferences.focus.length ? preferences.focus : defaultTopics;
-  const xp = mastery?.xp || 0;
-  const level = Math.floor(Math.sqrt(xp / 50)) + 1;
-  const focusDomain = mastery?.domains.find((domain) => domain.subject === mastery.focus);
   const team = teams?.team;
 
-  if (preferences.goal === "competition") {
-    const practiceTopic = focusDomain?.subject || selectedTopics[0] || "Science";
-    const due = mastery?.domains.reduce((total, domain) => total + domain.due, 0) || 0;
-    const activeDomains = (mastery?.domains || []).filter((domain) => domain.attempts > 0).slice(0, 4);
-    return (
-      <main className="bz-segment-home bz-segment-competition">
-        <header className="bh-heading">
-          <div><p className="bh-eyebrow">COMPETITION PREP</p><h1>{greeting}</h1><p>Build recall, understand the ideas and prepare for the next round.</p></div>
-          <span className="bh-heading-mark"><Target size={22} /></span>
-        </header>
-        <section className="bh-competition-hero">
-          <div className="bh-hero-copy">
-            <span className="bh-eyebrow">YOUR NEXT STUDY SESSION</span>
-            <h2>{due ? "Bring back what needs another look." : "Build your " + practiceTopic + " knowledge."}</h2>
-            <p>{due ? due + " questions are ready for review. Revisit the idea, not just the answer." : "A focused session with connected concepts and useful explanations."}</p>
-            <Link className="bh-button bh-button-dark" href={due ? "/mastery" : "/learn"}>
-              {due ? "Review your progress" : "Continue learning"}<ArrowRight size={17} />
-            </Link>
-          </div>
-          <div className="bh-session-card">
-            <BookOpen size={20} />
-            <strong>{practiceTopic}</strong>
-            <span>{focusDomain ? "Your current focus" : "A good place to begin"}</span>
-            <Link href={"/practice?mode=category&from=home&subject=" + encodeURIComponent(practiceTopic)}>Practise this category<ArrowRight size={14} /></Link>
-          </div>
-        </section>
-        <div className="bh-stat-strip">
-          <div><span>XP earned</span><strong>{xp.toLocaleString()}</strong></div>
-          <div><span>Current level</span><strong>{level}</strong></div>
-          <div><span>Questions reviewed</span><strong>{mastery?.attempts || 0}</strong></div>
-        </div>
-        <SectionTitle eyebrow="MAKE YOUR NEXT SESSION COUNT" title="Choose how to practise" />
-        <div className="bh-action-grid">
-          <Link className="bh-action-card" href="/learn"><span><BookOpen size={19} /></span><strong>Learn a topic</strong><small>Follow a guided trail and connect related ideas.</small><ArrowRight size={16} /></Link>
-          <Link className="bh-action-card" href="/practice"><span><CirclePlay size={19} /></span><strong>Competition practice</strong><small>Use question rounds to sharpen recall by category.</small><ArrowRight size={16} /></Link>
-          <Link className="bh-action-card" href="/ultimate"><span><Timer size={19} /></span><strong>Ultimate Challenge</strong><small>10 questions · 60 seconds</small><ArrowRight size={16} /></Link>
-          <Link className="bh-action-card" href="/rooms?host=1"><span><UsersRound size={19} /></span><strong>Challenge a player</strong><small>Bring your knowledge into a live room.</small><ArrowRight size={16} /></Link>
-        </div>
-        {activeDomains.length > 0 && (
-          <>
-            <SectionTitle eyebrow="YOUR CATEGORY MASTERY" title="Keep building these strengths" action={{ label: "See all", href: "/mastery" }} />
-            <div className="bh-domain-list">
-              {activeDomains.map((domain) => (
-                <Link href={"/practice?mode=category&from=home&subject=" + encodeURIComponent(domain.subject)} className="bh-domain-row" key={domain.subject}>
-                  <span><strong>{domain.subject}</strong><small>Level {domain.level} · {domain.attempts} answers</small></span>
-                  <span className="bh-meter"><i style={{ width: domain.power + "%" }} /></span>
-                  <b>{domain.power}</b>
-                </Link>
-              ))}
-            </div>
-          </>
-        )}
-      </main>
-    );
-  }
+  if (preferences.goal === "competition")
+    return <CompetitionHome mastery={mastery} due={due} preferred={preferences.focus[0]} />;
 
   if (preferences.goal === "team") {
     const weekly = team?.weekly || { answers: 0, goal: 50 };

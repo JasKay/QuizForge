@@ -1,11 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 import { unlockSound } from "@/lib/game";
 import { ArrowLeft, UserRound } from "lucide-react";
 import { TriviaClanLogo } from "./buzzer-shell";
-export function GameHeader() {
+export function GameHeader({ back = { href: "/play", label: "Back to play" } }: { back?: { href: string; label: string } }) {
   useEffect(() => {
     const resize = () =>
       document.documentElement.style.setProperty(
@@ -22,11 +21,9 @@ export function GameHeader() {
       window.removeEventListener("keydown", unlockSound, true);
     };
   }, []);
-  const path = usePathname();
-  const back = path === "/review" ? "/mastery" : "/play";
   return (
     <header className="trivia-header">
-      <Link href={back} className="trivia-back" aria-label={path === "/review" ? "Back to progress" : "Back to play"}>
+      <Link href={back.href} className="trivia-back" aria-label={back.label}>
         <ArrowLeft size={20} />
       </Link>
       <Link href="/home" aria-label="Trivia Clan home" className="trivia-wordmark">

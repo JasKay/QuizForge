@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { quickRoundSize, soloRoundSize } from "@/lib/solo-round";
 import { roundReturn } from "@/lib/app-routes";
 import { authClient } from "@/lib/auth-client";
-import { BuzzerShell } from "./buzzer-shell";
+import { BuzzerShell, useExperience } from "./buzzer-shell";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
@@ -19,11 +19,22 @@ import { choicesForQuestion } from "@/lib/choices";
 import { UltimateChallenge } from "./ultimate-challenge";
 import { RoomHub } from "./room-hub";
 import { GameHeader } from "./game-header";
+import { CompetitionFormats } from "./competition-home";
 import { CategoryPicker } from "./category-picker";
 import { ProfilePanel } from "./profile-panel";
 import { GameRound } from "./game-round";
 import { arcadePoints, shuffled, playSound } from "@/lib/game";
 import type { Attempt, Profile, Result } from "@/lib/types";
+function PracticeMenu({ startDrill, ...props }: React.ComponentProps<typeof CategoryPicker> & { startDrill: () => void }) {
+  const competition = useExperience() === "competition";
+  if (!competition) return <CategoryPicker {...props} />;
+  return (
+    <div className="cp-page cp-practice">
+      <CategoryPicker {...props} competition start={startDrill} />
+      <CompetitionFormats />
+    </div>
+  );
+}
 function dayKey(date = new Date()) {
   return date.toISOString().slice(0, 10);
 }
@@ -64,6 +75,7 @@ export default function Workspace() {
     [bestCombo, setBestCombo] = useState(0);
   const comboRef = useRef(0),
     launchedRoute = useRef("");
+  const drillEntry = useRef(false);
   const started = useRef(0),
     submitting = useRef(false),
     input = useRef<HTMLInputElement>(null);
@@ -128,6 +140,7 @@ export default function Workspace() {
     };
   }, [refresh]);
   useEffect(() => {
+    drillEntry.current = false;
     setQuiz([]);
     setSummary(false);
     setResult(null);
@@ -396,6 +409,8 @@ export default function Workspace() {
     submitting.current = false;
     setTimeout(() => input.current?.focus(), 50);
   }
+  const from = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("from");
+  const returnTo = roundReturn(path === "/review" ? "progress" : from || (drillEntry.current ? "practice" : null));
   const quizUI = current ? (
     <GameRound
       key={`${session}:${index}`}
@@ -421,12 +436,12 @@ export default function Workspace() {
       players={players}
       playerScores={playerScores}
       onReplay={() => void begin(path === "/review" ? "review" : "normal")}
-      returnTo={roundReturn(path === "/review" ? "progress" : new URLSearchParams(window.location.search).get("from"))}
+      returnTo={returnTo}
     />
   ) : null;
   const shell = (children: React.ReactNode, focused = false) => focused ? (
     <div className="arcade trivia-app tc-focused-game">
-      <GameHeader />
+      <GameHeader back={returnTo} />
       <main className="trivia-main">{notice && <p role="alert">{notice}</p>}{children}</main>
     </div>
   ) : (
@@ -442,13 +457,14 @@ export default function Workspace() {
           new URLSearchParams(window.location.search).has("mode") && !notice) ? (
           <p role="status">Loading…</p>
         ) : (
-          <CategoryPicker
+          <PracticeMenu
             subject={subject}
             difficulty={difficulty}
             setSubject={setSubject}
             setDifficulty={setDifficulty}
             bank={bank}
             start={() => void begin()}
+            startDrill={() => { drillEntry.current = true; void begin(); }}
             busy={busy}
           />
         )),

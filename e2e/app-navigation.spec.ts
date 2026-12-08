@@ -222,7 +222,10 @@ test("HCASC formats stay available to Competition Prep and Teams", async ({ page
   await session(page, "competition");
   await page.goto("/home");
   await expect(page.getByRole("link", { name: /Ultimate Challenge/ })).toHaveAttribute("href", "/ultimate");
-  await page.getByRole("link", { name: /Challenge a player/ }).click();
+  await page.getByRole("link", { name: /Face-Off Head-to-head/ }).click();
+  await expect(page.getByRole("combobox", { name: "Game format" })).toHaveValue("classic");
+  await page.getByRole("navigation").getByRole("link", { name: "Home", exact: true }).click();
+  await page.getByRole("link", { name: /Full match/ }).click();
   await expect(page.getByRole("combobox", { name: "Game format" })).toHaveValue("hcasc");
   await page.route("**/api/preferences*", route => route.fulfill({ json: { goal: "team", focus: [] } }));
   await page.goto("/play");
@@ -700,4 +703,47 @@ test("Competition Prep does not show Everyday ranked leagues on its home", async
   await page.goto("/home");
   await expect(page.locator(".bz-segment-competition")).toBeVisible();
   await expect(page.getByRole("link", { name: /Weekly leagues/ })).toHaveCount(0);
+});
+
+test("Competition Prep fits small phones and uses two columns on desktop", async ({ page }) => {
+  await session(page, "competition");
+  await page.goto("/home");
+  for (const width of [320, 390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.getByRole("heading", { name: "Competition Prep", exact: true })).toBeVisible();
+    const feature = (await page.getByRole("region", { name: "Next session" }).boundingBox())!;
+    const shortcuts = (await page.getByRole("region", { name: "Training shortcuts" }).boundingBox())!;
+    if (width >= 920) expect(shortcuts.x).toBeGreaterThan(feature.x + feature.width);
+    else expect(shortcuts.y).toBeGreaterThan(feature.y + feature.height);
+    expect(await page.evaluate(() => document.querySelector("#app-content")!.scrollWidth)).toBeCloseTo(
+      await page.locator("#app-content").evaluate(el => el.clientWidth), 0);
+  }
+  await page.getByRole("link", { name: "Choose a topic" }).click();
+  await expect(page.getByRole("heading", { name: "Category drills" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Subject" }).selectOption("Geography");
+  await page.getByRole("combobox", { name: "Difficulty" }).selectOption("Easy");
+  await page.getByRole("button", { name: "Start practice" }).click();
+  await expect(page.getByText(/Question 1 of/)).toBeVisible();
+  await page.getByRole("link", { name: "Exit game" }).click();
+  await expect(page).toHaveURL(/\/practice$/);
+  await page.getByRole("link", { name: /Ultimate Challenge/ }).click();
+  await expect(page.getByRole("heading", { name: /Ultimate\s*Challenge/i })).toBeVisible();
+});
+
+test("Competition review opens the actual due queue and starts a session", async ({ page }) => {
+  await session(page, "competition");
+  const question = { id: "review-1", text: "Which planet is closest to the Sun?", subject: "Science", difficulty: "Easy", choices: ["Mercury", "Earth", "Mars", "Venus"] };
+  await page.route("**/api/learn*", route => {
+    const isReview = new URL(route.request().url()).searchParams.has("review");
+    return route.fulfill({
+      json: { catalog: [], questions: isReview ? [question] : [], due: 1, xp: 0, total: 1, correct: 0, attempts: 1 },
+    });
+  });
+  await page.goto("/home");
+  await expect(page.getByText("1 question ready to revisit")).toBeVisible();
+  await page.getByRole("link", { name: "Open review" }).click();
+  await expect(page).toHaveURL(/\/learn\/review$/);
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Learn" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "Start review" }).click();
+  await expect(page.getByText("Which planet is closest to the Sun?")).toBeVisible();
 });

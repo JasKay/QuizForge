@@ -414,7 +414,7 @@ export default function BuzzerApp() {
       }
       const item = data.catalog.find((l) => l.id === trailId);
       setLesson({
-        title: review ? "Back in the mix" : item?.title || "Your next trail",
+        title: review ? (path === "/learn/review" ? "Review session" : "Back in the mix") : item?.title || "Your next trail",
         trailId,
         token: crypto.randomUUID(),
         related: (item?.related || [])
@@ -628,6 +628,23 @@ export default function BuzzerApp() {
           onStart={(id) => void startLesson(id)}
           onReview={() => void startLesson(undefined, true)}
         />
+      )}
+      {path === "/learn/review" && (
+        <div className="cp-page cp-review">
+          <header className="cp-heading"><h1>Review queue</h1></header>
+          <section className="cp-feature" aria-label="Spaced review">
+            <div className="cp-feature-copy">
+              <h2>{progress ? (progress.due ? `${progress.due} ${progress.due === 1 ? "question" : "questions"} ready` : "You’re caught up") : notice ? "Review is unavailable" : "Checking your queue…"}</h2>
+              {progress?.due ? (
+                <button type="button" className="cp-cta" disabled={busy || loading} onClick={() => void startLesson(undefined, true)}>
+                  {busy ? "Opening review…" : "Start review"} <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              ) : progress ? (
+                <Link className="cp-cta" href="/learn">Explore topics <ArrowRight size={16} aria-hidden="true" /></Link>
+              ) : null}
+            </div>
+          </section>
+        </div>
       )}
       {path === "/play" && <PlayHome />}
       {path === "/badges" && <BadgesHome profile={mastery} loading={loading} />}

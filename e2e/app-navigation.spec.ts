@@ -714,7 +714,13 @@ test("Competition Prep fits small phones and uses two columns on desktop", async
     const feature = (await page.getByRole("region", { name: "Next session" }).boundingBox())!;
     const shortcuts = (await page.getByRole("region", { name: "Training shortcuts" }).boundingBox())!;
     if (width >= 920) expect(shortcuts.x).toBeGreaterThan(feature.x + feature.width);
-    else expect(shortcuts.y).toBeGreaterThan(feature.y + feature.height);
+    else {
+      expect(shortcuts.y).toBeGreaterThan(feature.y + feature.height);
+      const links = await page.getByRole("navigation").getByRole("link").all();
+      const boxes = await Promise.all(links.map(link => link.boundingBox()));
+      expect(boxes).toHaveLength(5);
+      expect(new Set(boxes.map(box => Math.round(box!.y))).size).toBe(1);
+    }
     expect(await page.evaluate(() => document.querySelector("#app-content")!.scrollWidth)).toBeCloseTo(
       await page.locator("#app-content").evaluate(el => el.clientWidth), 0);
   }

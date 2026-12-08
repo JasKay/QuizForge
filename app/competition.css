@@ -120,3 +120,15 @@
 @media (max-width: 359px) {
   .cp-switcher { grid-template-columns: minmax(0,1fr); }
 }
+
+@media (max-width: 819px), (pointer: coarse) and (max-height: 520px) {
+  .tc-app-shell[data-experience="competition"] .tc-navigation .bz-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+  }
+  .tc-app-shell[data-experience="competition"] .tc-navigation .bz-nav a {
+    width: 100%;
+    min-width: 0;
+  }
+}

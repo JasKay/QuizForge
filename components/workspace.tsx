@@ -436,6 +436,12 @@ export default function Workspace() {
       players={players}
       playerScores={playerScores}
       onReplay={() => void begin(path === "/review" ? "review" : "normal")}
+      onExit={drillEntry.current ? () => {
+        drillEntry.current = false;
+        setQuiz([]);
+        setSummary(false);
+        setResult(null);
+      } : undefined}
       returnTo={returnTo}
     />
   ) : null;

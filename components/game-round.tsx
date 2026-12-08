@@ -32,6 +32,7 @@ type Props = {
   players: string[];
   playerScores: number[];
   onReplay: () => void;
+  onExit?: () => void;
   returnTo: { href: string; label: string };
 };
 export function GameRound(p: Props) {
@@ -66,7 +67,7 @@ export function GameRound(p: Props) {
           <RotateCcw size={17} aria-hidden="true" />
           Play again
         </button>
-        <Link href={p.returnTo.href} className="trivia-secondary">{p.returnTo.label}</Link>
+        <Link href={p.returnTo.href} onNavigate={p.onExit} className="trivia-secondary">{p.returnTo.label}</Link>
         {["/home", "/play"].includes(p.returnTo.href) && <Link href="/badges" className="tc-result-collection">
           <Award size={16} aria-hidden="true" />View badges
         </Link>}
@@ -81,7 +82,7 @@ export function GameRound(p: Props) {
   return (
     <section className="solo-game tc-game-round" data-focus="true">
       <header className="play-top">
-        <Link href={p.returnTo.href} aria-label="Exit game">
+        <Link href={p.returnTo.href} onNavigate={p.onExit} aria-label="Exit game">
           <ArrowLeft size={20} />
         </Link>
         <span>

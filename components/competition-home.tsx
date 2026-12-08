@@ -36,12 +36,12 @@ export function CompetitionHome({ mastery, preferred, due }: { mastery: MasteryP
     <div className="bz-segment-competition cp-page">
       <header className="cp-heading"><h1>Competition Prep</h1></header>
       <div className="cp-home-grid">
-        <section className="cp-feature" aria-label="Next session">
+        <section className="cp-feature tc-app-spotlight" aria-label="Next session">
           <div className="cp-feature-copy">
             <div className="cp-tag"><Crosshair size={15} aria-hidden="true" /> Next session</div>
             <h2>{reviewReady ? "Review past questions" : topic || "Run a category drill"}</h2>
             <p>{reviewReady ? `${due} ${due === 1 ? "question" : "questions"} ready to revisit` : topic ? (focus ? "Your recommended focus" : "From your interests") : "Pick a topic and difficulty"}</p>
-            <Link className="cp-cta" href={reviewReady ? "/learn/review" : practice}>
+            <Link className="cp-cta tc-app-spotlight-action" href={reviewReady ? "/learn/review" : practice}>
               {reviewReady ? "Open review" : topic ? "Start drill" : "Choose a topic"} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>

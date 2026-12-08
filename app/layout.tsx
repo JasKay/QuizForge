@@ -7,6 +7,7 @@ import "./mastery.css";
 import "./onboarding.css";
 import "./personal-home.css";
 import "./app-layout.css";
+import "./competition.css";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";

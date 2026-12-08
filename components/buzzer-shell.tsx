@@ -135,7 +135,7 @@ export function BuzzerShell({ children, name, accountId }: { children: React.Rea
   const sectionName = goal === "competition" ? "Competition prep" : goal === "team" ? "Team space" : "";
   function isCurrent(href: string) {
     const target = href.split("?")[0];
-    if (path === target) return true;
+    if (path === target || (target === "/learn" && path === "/learn/review")) return true;
     const everyday = goal === "curiosity" || goal === "host";
     if (path === "/leagues" && !everyday && target === "/home") return true;
     if (everyday && ["/rooms", "/duel"].includes(path) && target === "/play") return true;

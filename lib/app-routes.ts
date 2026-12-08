@@ -1,5 +1,5 @@
 const pages = new Set([
-  "/", "/welcome", "/home", "/learn", "/play", "/teams", "/mastery",
+  "/", "/welcome", "/home", "/learn", "/learn/review", "/play", "/teams", "/mastery",
   "/login", "/signup", "/account", "/onboarding", "/leagues", "/badges", "/duel",
 ]);
 const games = new Set(["/practice", "/review", "/profile", "/ultimate", "/rooms"]);
@@ -35,6 +35,7 @@ export function authLink(page: "/login" | "/onboarding", value?: string | null) 
 
 export const roundReturns = {
   home: { href: "/home", label: "Back to home" },
+  practice: { href: "/practice", label: "Back to practice" },
   play: { href: "/play", label: "Back to play" },
   progress: { href: "/mastery", label: "Back to progress" },
   badges: { href: "/badges", label: "Back to badges" },

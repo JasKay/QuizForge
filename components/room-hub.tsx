@@ -47,7 +47,8 @@ export function RoomHub() {
     setFromHome(params.get("from") === "home");
     setWatch(params.get("watch") === "1");
     setTab(params.get("host") === "1" ? "host" : "join");
-    if (params.get("mode") === "hcasc") setMode("hcasc");
+    const format = params.get("mode");
+    setMode(format === "classic" || format === "ultimate" ? format : "hcasc");
     let active = true;
     fetch("/api/rooms?config=1", { cache: "no-store" })
       .then((r) => r.json())

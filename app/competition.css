@@ -1,0 +1,134 @@
+/* Competition Prep keeps Trivia Clan's shell, with a more focused training palette. */
+.cp-page {
+  --cp-ink: #202546;
+  --cp-muted: #515873;
+  --cp-accent: #39338c;
+  --cp-line: #dedfec;
+  max-width: 880px;
+  margin-inline: auto;
+  color: var(--cp-ink);
+}
+.cp-heading { margin: 0 0 16px; }
+.cp-heading h1, .cp-practice .category-picker h1 {
+  margin: 0;
+  font: 850 1.875rem/1.1 var(--font-buzzer), system-ui, sans-serif;
+  letter-spacing: -.045em;
+  color: var(--cp-ink);
+}
+.cp-home-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
+.cp-feature {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  padding: 19px 17px;
+  min-height: 148px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #27245f;
+  color: #fff;
+}
+.cp-feature-copy { position: relative; z-index: 1; min-width: 0; }
+.cp-tag { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 750; color: #e9dfff; }
+.cp-feature h2 { margin: 6px 0; font-size: 1.32rem; line-height: 1.12; letter-spacing: -.025em; font-weight: 850; overflow-wrap: anywhere; }
+.cp-feature p { margin: 0; color: #e1ddff; font-size: .85rem; }
+.cp-target {
+  display: none;
+  pointer-events: none;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: -16px;
+  bottom: -27px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  border: 1px solid #a5a0f453;
+  background: radial-gradient(circle, #5e55ac80 0%, #51479859 52%, transparent 53%);
+  color: #a6a2f292;
+}
+.cp-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; width: fit-content; margin-top: 13px; padding: 0 12px;
+  border: 0; border-radius: 9px; background: #e4ddff; color: #242053;
+  font-size: .875rem; font-weight: 850; text-decoration: none;
+}
+.cp-cta:hover { background: #fff; }
+.cp-cta:disabled { opacity: .65; }
+.cp-page :is(a, button, select):focus-visible { outline: 2px solid #5547b5; outline-offset: 2px; }
+.cp-feature :is(a, button):focus-visible { outline-color: #fff; }
+.cp-training, .cp-format-grid { display: grid; gap: 6px; }
+.cp-format {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center; min-height: 56px; gap: 9px; padding: 8px 10px;
+  border: 1px solid var(--cp-line); border-radius: 10px;
+  color: var(--cp-ink); text-decoration: none; background: #fff;
+}
+.cp-format:hover { border-color: #8f85cb; background: #f6f4ff; }
+.cp-format-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: #38328b; background: #eeebff; }
+.cp-format-icon[data-tone="amber"] { color: #814410; background: #fff2d4; }
+.cp-format-icon[data-tone="teal"] { color: #235e58; background: #e6f3ee; }
+.cp-format-copy { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.cp-format-copy strong { font-size: .875rem; line-height: 1.15; font-weight: 820; }
+.cp-format-copy small { font-size: .75rem; line-height: 1.25; color: var(--cp-muted); }
+.cp-format > svg { color: #675d9c; }
+.cp-formats { margin-top: 20px; }
+.cp-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; }
+.cp-section-heading h2 { font-size: 1rem; font-weight: 850; margin: 0; }
+.cp-section-heading a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--cp-accent); font-size: .8rem; font-weight: 800; }
+.cp-section-heading a:hover { text-decoration: underline; }
+.cp-review { max-width: 540px; }
+.cp-practice .category-picker {
+  height: auto; padding: 16px; display: grid; gap: 13px;
+  background: #fff; border: 1px solid var(--cp-line); border-radius: 16px;
+}
+.cp-practice .category-picker :is(.page-title, .trivia-primary) { margin: 0; }
+.cp-practice .filter-fields { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+.cp-practice .filter-fields select { min-width: 0; width: 100%; min-height: 44px; }
+.cp-practice .category-match { flex-direction: row; align-items: baseline; justify-content: flex-start; }
+.cp-practice .category-match strong { font-size: 1rem; font-weight: 850; letter-spacing: 0; }
+.cp-practice .trivia-primary { min-height: 44px; padding: 0 14px; font-size: .875rem; background: var(--cp-accent); }
+.cp-practice .trivia-primary:hover:not(:disabled) { background: #292464; }
+@media (min-width: 680px) {
+  .cp-practice .filter-fields { grid-template-columns: minmax(0, 1.5fr) minmax(0,1fr); }
+  .cp-practice .trivia-primary { justify-self: start; }
+}
+@media (min-width: 920px) {
+  .cp-heading { margin-bottom: 20px; }
+  .cp-home-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0,1fr); gap: 18px; }
+  .cp-feature { min-height: 192px; padding: 24px; }
+  .cp-feature-copy { max-width: 85%; }
+  .cp-target { display: flex; }
+  .cp-feature h2 { font-size: 1.6rem; }
+  .cp-format-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+  .cp-format-grid .cp-format { padding-block: 10px; }
+  .cp-practice .category-picker { padding: 20px; }
+}
+
+.cp-switcher {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border: 1px solid #dedfec;
+  border-radius: 10px;
+}
+.cp-switcher select { width: 100%; min-width: 0; min-height: 44px; }
+.cp-switcher .bz-primary { min-height: 44px; padding: 8px 11px; font-size: .8125rem; }
+.cp-switcher p { grid-column: 1 / -1; margin: 0; font-size: .8125rem; }
+@media (max-width: 359px) {
+  .cp-switcher { grid-template-columns: minmax(0,1fr); }
+}
+
+@media (max-width: 819px), (pointer: coarse) and (max-height: 520px) {
+  .tc-app-shell[data-experience="competition"] .tc-navigation .bz-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+  }
+  .tc-app-shell[data-experience="competition"] .tc-navigation .bz-nav a {
+    width: 100%;
+    min-width: 0;
+  }
+}

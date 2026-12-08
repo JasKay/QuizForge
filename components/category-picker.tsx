@@ -9,6 +9,7 @@ export function CategoryPicker({
   bank,
   start,
   busy,
+  competition = false,
 }: {
   subject: string;
   difficulty: string;
@@ -17,6 +18,7 @@ export function CategoryPicker({
   bank: Question[];
   start: () => void;
   busy: boolean;
+  competition?: boolean;
 }) {
   const count = bank.filter(
     (q) =>
@@ -26,9 +28,9 @@ export function CategoryPicker({
   return (
     <section className="category-picker">
       <div className="page-title">
-        <p className="overline">PRACTICE</p>
-        <h1>Categories</h1>
-        <p>Choose your focus.</p>
+        {!competition && <p className="overline">PRACTICE</p>}
+        <h1>{competition ? "Category drills" : "Categories"}</h1>
+        {!competition && <p>Choose your focus.</p>}
       </div>
       <div className="filter-fields">
         <label>

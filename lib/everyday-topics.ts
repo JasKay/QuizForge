@@ -9,6 +9,6 @@ export const everydayTopics = [
   { subject: "History", label: "History", icon: "history", tone: "peach" },
   { subject: "General Knowledge", label: "General Knowledge", icon: "general", tone: "lilac" },
 ] as const;
-export function everydayRound(subject: string, from: "home" | "play") {
+export function everydayRound(subject: string, from: "home" | "play" | "badges") {
   return "/practice?mode=category&from=" + from + "&subject=" + encodeURIComponent(subject);
 }

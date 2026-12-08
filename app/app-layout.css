@@ -1206,3 +1206,37 @@
   .tc-app-shell .tc-play-launches { gap: 6px; }
   .tc-app-shell .tc-play-tile h2 { font-size: .9375rem; }
 }
+
+/* Keep a large badge collection easy to browse instead of one long wall of tiles. */
+.tc-app-shell .tc-badge-shelf { margin-top: 14px; }
+.tc-app-shell .tc-badge-shelf-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.tc-app-shell .tc-badge-shelf-top > span { font-size: .75rem; font-weight: 700; color: #655275; }
+.tc-app-shell .tc-badge-shelf .tc-badge-grid { margin-block: 7px 4px; }
+.tc-app-shell .tc-badge-shelf :is(.tc-topic-badges, .tc-badge-more) { border-bottom: 1px solid var(--tc-page-rule); }
+.tc-app-shell .tc-badge-shelf summary {
+  display: grid; align-items: center; min-height: 44px; gap: 7px; cursor: pointer;
+  list-style: none; color: #554569;
+}
+.tc-app-shell .tc-badge-shelf summary::-webkit-details-marker { display: none; }
+.tc-app-shell .tc-badge-more summary { grid-template-columns: 1fr auto; font-size: .8125rem; font-weight: 700; }
+.tc-app-shell .tc-topic-badges summary { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.tc-app-shell .tc-topic-badges summary small { font-size: .75rem; }
+.tc-app-shell .tc-badge-shelf details[open] > summary > svg:last-child { rotate: 180deg; }
+.tc-app-shell .tc-topic-badge-icon {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px;
+  background: #efe2f5; color: #57396e;
+}
+.tc-app-shell .tc-topic-badge-icon[data-tone="peach"] { background: #f9e0cd; color: #733a24; }
+.tc-app-shell .tc-topic-badge-icon[data-tone="lime"] { background: #e7eebc; color: #40521f; }
+.tc-app-shell .tc-topic-badge-icon[data-tone="blue"] { background: #deebfa; color: #2f557a; }
+.tc-app-shell .tc-topic-badge-icon[data-tone="mint"] { background: #dceee0; color: #305840; }
+.tc-app-shell .tc-topic-badge-icon[data-tone="pink"] { background: #f7e0ea; color: #733b55; }
+.tc-app-shell .tc-badge-grid li[data-color="bronze"] { --medal-base: #f4dbc6; --medal-ink: #744225; }
+.tc-app-shell .tc-badge-grid li[data-color="silver"] { --medal-base: #e1e8f2; --medal-ink: #435475; }
+.tc-app-shell .tc-badge-topic-play {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  color: #554569; font-size: .8125rem; font-weight: 700;
+}
+@media (min-width: 320px) {
+  .tc-app-shell .tc-topic-badges .tc-badge-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}

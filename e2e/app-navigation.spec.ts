@@ -464,7 +464,7 @@ test("Badges unlock from real XP and answers, not from opening the collection", 
     id: String(i), questionId: q.id, correct: i === 0, at: now, source: "play" as const,
   })), now);
   await page.goto("/badges");
-  await expect(page.getByText("0 / 6 unlocked")).toBeVisible();
+  await expect(page.getByText("0 / 42 unlocked")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Next badge: First Move" })).toBeVisible();
   await page.getByRole("link", { name: "Play a round" }).click();
   await expect(page).toHaveURL(/from=badges$/);
@@ -473,7 +473,7 @@ test("Badges unlock from real XP and answers, not from opening the collection", 
   await expect(page).toHaveURL(/\/badges$/);
   await page.route("**/api/mastery*", route => route.fulfill({ json: profile }));
   await page.reload();
-  await expect(page.getByText("2 / 6 unlocked")).toBeVisible();
+  await expect(page.getByText("2 / 42 unlocked")).toBeVisible();
   const grid = page.getByRole("list", { name: "Badge collection" });
   await expect(grid.getByRole("listitem").filter({ hasText: "Explorer" })).toContainText("Unlocked");
   await expect(grid.getByRole("listitem").filter({ hasText: "On a Roll" })).toContainText("3 / 10");
@@ -483,6 +483,29 @@ test("Badges unlock from real XP and answers, not from opening the collection", 
     await expect(grid).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+});
+
+test("topic badge tiers show real counts and launch the matching round", async ({ page }) => {
+  await session(page, "curiosity");
+  await page.setViewportSize({ width: 390, height: 780 });
+  const now = Date.now();
+  const music = questions.filter(q => q.subject === "Music").slice(0, 5);
+  const profile = masteryProfile(music.map((q, i) => ({
+    id: String(i), questionId: q.id, correct: true, at: now, source: "play" as const,
+  })), now);
+  await page.route("**/api/mastery*", route => route.fulfill({ json: profile }));
+  await page.goto("/badges");
+  await page.locator("summary").filter({ hasText: /^Music/ }).click();
+  const medals = page.getByRole("list", { name: "Music badges" });
+  await expect(medals.getByRole("listitem").filter({ hasText: "Bronze" })).toContainText("Unlocked");
+  await expect(medals.getByRole("listitem").filter({ hasText: "Silver" })).toContainText("5 / 15");
+  await page.getByRole("link", { name: "Play Music", exact: true }).click();
+  await expect(page).toHaveURL(/from=badges&subject=Music$/);
+  await expect(page.getByText("Question 1 of 5", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Exit game" }).click();
+  await expect(page).toHaveURL(/\/badges$/);
+  await page.locator(".tc-badge-more summary").click();
+  await expect(page.getByRole("list", { name: "More milestones" }).getByText("Trivia Legend")).toBeVisible();
 });
 
 test("Progress shows real profile totals, next practice and selectable topic details", async ({ page }) => {

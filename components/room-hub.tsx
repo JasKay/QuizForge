@@ -5,9 +5,12 @@ import { ArrowRight } from "lucide-react";
 import { AppPageTitle } from "./compact-app-page";
 import type { RoomState } from "@/lib/room-types";
 import { RoomArena } from "./room-arena";
+import { useExperience } from "./buzzer-shell";
 import { authClient } from "@/lib/auth-client";
 export function RoomHub() {
   const { data: account } = authClient.useSession();
+  const experience = useExperience();
+  const casual = experience === "curiosity";
   const router = useRouter(),
     [available, setAvailable] = useState<boolean | null>(null),
     [room, setRoom] = useState<RoomState | null>(null),
@@ -248,10 +251,10 @@ export function RoomHub() {
                 tab === "host"
                   ? {
                       name: name.trim() || "Host",
-                      title: "Team room",
+                      title: casual ? "Friends match" : "Team room",
                       count: 5,
                       seconds: 30,
-                      mode,
+                      mode: casual ? "classic" : mode,
                     }
                   : {
                       name:
@@ -300,7 +303,8 @@ export function RoomHub() {
                 Watch instead of playing
               </label>
             )}
-            {tab === "host" && (
+            {tab === "host" && casual && <p className="tc-room-hint">5 questions. Buzz first to answer.</p>}
+            {tab === "host" && !casual && (
               <>
                 <label>
                   Game format

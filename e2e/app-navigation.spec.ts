@@ -102,7 +102,15 @@ test("game actions open the appropriate host, join and solo screens", async ({ p
   await page.getByRole("button", { name: "With others" }).click();
   await page.getByRole("link", { name: /Start a match/ }).click();
   await expect(page.getByRole("tab", { name: "Create room" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByLabel("Game format")).toBeVisible();
+  await expect(page.getByLabel("Game format")).toHaveCount(0);
+  await expect(page.getByText("5 questions. Buzz first to answer.")).toBeVisible();
+  await page.route("**/api/rooms", route => {
+    expect(route.request().postDataJSON()).toMatchObject({ action: "create", mode: "classic", count: 5 });
+    return route.fulfill({ status: 400, json: { error: "Test room not created." } });
+  });
+  await page.getByRole("button", { name: "Create room", exact: true }).click();
+  await expect(page.getByText("Test room not created.", { exact: true })).toBeVisible();
+  await page.unroute("**/api/rooms");
   await expect(page.getByRole("navigation").getByRole("link", { name: "Play" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
   await page.getByRole("button", { name: "With others" }).click();
@@ -111,9 +119,13 @@ test("game actions open the appropriate host, join and solo screens", async ({ p
   await expect(page.getByLabel("Room link or code")).toBeVisible();
   await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
   await page.getByRole("button", { name: "Solo", exact: true }).click();
-  await page.getByRole("link", { name: /Face-Off Practice/ }).click();
-  await expect(page).toHaveURL(/\/practice$/);
-  await expect(page.getByRole("heading", { name: "Categories" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Face-Off|Ultimate Challenge/ })).toHaveCount(0);
+  await page.getByRole("link", { name: "Movies & TV" }).click();
+  await expect(page).toHaveURL(/mode=category&from=play&subject=Film%20%26%20Television$/);
+  await expect(page.getByText("Question 1 of 5")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Answer choices" }).getByRole("button")).toHaveCount(4);
+  await page.getByRole("link", { name: "Exit game" }).click();
+  await expect(page).toHaveURL(/\/play$/);
 });
 
 test("desktop rail starts with Home, reveals labels on hover or focus, and keeps the game in place", async ({ page }) => {
@@ -144,6 +156,19 @@ test("desktop rail starts with Home, reveals labels on hover or focus, and keeps
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(home.getByText("Home")).toBeVisible();
   await expect(nav.getByRole("link")).toHaveCount(4);
+});
+
+test("HCASC formats stay available to Competition Prep and Teams", async ({ page }) => {
+  await session(page, "competition");
+  await page.goto("/home");
+  await expect(page.getByRole("link", { name: /Ultimate Challenge/ })).toHaveAttribute("href", "/ultimate");
+  await page.getByRole("link", { name: /Challenge a player/ }).click();
+  await expect(page.getByRole("combobox", { name: "Game format" })).toHaveValue("hcasc");
+  await page.route("**/api/preferences*", route => route.fulfill({ json: { goal: "team", focus: [] } }));
+  await page.goto("/play");
+  await expect(page.getByRole("link", { name: /Ultimate Challenge/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Face-Off Practice/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Movies & TV" })).toHaveCount(0);
 });
 
 test("an existing account skips onboarding; a session outage does not send it to signup", async ({ page }) => {
@@ -200,6 +225,7 @@ test("Everyday keeps one primary action and comfortable type from phone to wides
   await expect(page.getByRole("link", { name: "Play a quick round" })).toHaveAttribute("href", "/practice?mode=quick&from=home");
   await expect(page.getByRole("link", { name: "History", exact: true })).toHaveAttribute("href", "/practice?mode=category&from=home&subject=History");
   await expect(page.getByRole("link", { name: "Challenge a friend" })).toHaveAttribute("href", "/rooms?host=1");
+  await expect(page.getByRole("link", { name: "All topics" })).toHaveAttribute("href", "/play#topics");
 });
 
 test("phone layout puts the topics and friend action on screen without shrinking tap targets", async ({ browser, baseURL }) => {

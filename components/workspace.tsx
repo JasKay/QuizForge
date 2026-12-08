@@ -183,7 +183,20 @@ export default function Workspace() {
       if (kind === "review")
         list = bank.filter((q) => reviewIds.includes(q.id));
       const playable: Question[] = [];
-      for (const question of shuffled(list)) {
+      const mixedQuickRound = mode === "quick" && kind !== "review";
+      const seenSubjects = new Set<string>();
+      const ordered = shuffled(list);
+      if (mixedQuickRound) {
+        // Give a mixed round actual variety before falling back to repeats.
+        const firstBySubject: Question[] = [];
+        const rest: Question[] = [];
+        for (const question of ordered.filter(question => !question.tags?.includes("ultimate"))) {
+          (seenSubjects.has(question.subject) ? rest : firstBySubject).push(question);
+          seenSubjects.add(question.subject);
+        }
+        ordered.splice(0, ordered.length, ...firstBySubject, ...rest);
+      }
+      for (const question of ordered) {
         try {
           choicesForQuestion(question, demoQuestions);
           playable.push(question);

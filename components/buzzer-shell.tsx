@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   ChartNoAxesCombined,
@@ -20,6 +20,8 @@ import { isValidElement } from "react";
 import { flattenScreens } from "./viewport-pages";
 
 type Goal = "curiosity" | "competition" | "team" | "host";
+const ExperienceContext = createContext<Goal>("curiosity");
+export const useExperience = () => useContext(ExperienceContext);
 type NavItem = { href: string; label: string; Icon: typeof Home };
 const allowedGoals: Goal[] = ["curiosity", "competition", "team", "host"];
 
@@ -117,6 +119,7 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
     return false;
   }
   return (
+    <ExperienceContext.Provider value={goal}>
     <div className="buzzer-app tc-app-shell" data-section={path} data-experience={goal}>
       <div className="bz-layout">
         <header className="bz-header">
@@ -179,5 +182,6 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
         {overlays}
       </div>
     </div>
+    </ExperienceContext.Provider>
   );
 }

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { AppPageTitle } from "./compact-app-page";
+import { AppPageTitle, AppTrail } from "./compact-app-page";
 import type { RoomState } from "@/lib/room-types";
 import { RoomArena } from "./room-arena";
 import { useExperience } from "./buzzer-shell";
@@ -11,6 +11,7 @@ export function RoomHub() {
   const { data: account } = authClient.useSession();
   const experience = useExperience();
   const casual = experience === "curiosity";
+  const [fromHome, setFromHome] = useState(false);
   const router = useRouter(),
     [available, setAvailable] = useState<boolean | null>(null),
     [room, setRoom] = useState<RoomState | null>(null),
@@ -43,6 +44,7 @@ export function RoomHub() {
     const params = new URLSearchParams(window.location.search),
       invite = (params.get("code") || "").toUpperCase();
     setCode(invite);
+    setFromHome(params.get("from") === "home");
     setWatch(params.get("watch") === "1");
     setTab(params.get("host") === "1" ? "host" : "join");
     if (params.get("mode") === "hcasc") setMode("hcasc");
@@ -173,14 +175,14 @@ export function RoomHub() {
       if (data.left) {
         setRoom(null);
         setCode("");
-        router.replace("/rooms", { scroll: false });
+        router.replace(casual ? (fromHome ? "/home" : "/play?with=friends") : "/rooms", { scroll: false });
         return;
       }
       accept(data.room);
       if (action === "create" || action === "join") {
         localStorage.setItem("qf-room-name", name);
         localStorage.setItem("qf-last-room", data.room.code);
-        router.replace(`/rooms?code=${data.room.code}`, { scroll: false });
+        router.replace(`/rooms?code=${data.room.code}${fromHome ? "&from=home" : ""}`, { scroll: false });
       }
     } catch (e) {
       setError((e as Error).message);
@@ -208,7 +210,7 @@ export function RoomHub() {
   const parsed = inviteCode(code),
     valid = /^[A-F0-9]{8}$/.test(parsed);
   return (
-    <div className={room ? "room-hub compact-rooms" : "tc-compact-page tc-room-entry"}>
+    <div className={room ? "room-hub compact-rooms" : `tc-compact-page tc-room-entry${casual ? " tc-friends-entry" : ""}`}>
       {error && (
         <p className="compact-error" role="alert">
           {error}
@@ -218,7 +220,8 @@ export function RoomHub() {
         <RoomArena room={room} send={send} busy={busy} connected={connected} />
       ) : (
         <section aria-label="Challenge">
-          <AppPageTitle title="Challenge" description="Join friends with an invite, or host a live match." />
+          {casual && <AppTrail href={fromHome ? "/home" : "/play?with=friends"}>{fromHome ? "Back to home" : "Back to With others"}</AppTrail>}
+          <AppPageTitle title="Challenge" description={casual ? undefined : "Join friends with an invite, or host a live match."} />
           <div className="tc-page-switch" role="tablist" aria-label="Join or create"
             onKeyDown={(event) => {
               const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];

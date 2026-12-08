@@ -32,3 +32,18 @@ export function authLink(page: "/login" | "/onboarding", value?: string | null) 
   const next = authDestination(value);
   return next === "/home" ? page : page + "?next=" + encodeURIComponent(next);
 }
+
+export const roundReturns = {
+  home: { href: "/home", label: "Back to home" },
+  play: { href: "/play", label: "Back to play" },
+  progress: { href: "/mastery", label: "Back to progress" },
+  badges: { href: "/badges", label: "Back to badges" },
+  leagues: { href: "/leagues", label: "Back to leagues" },
+  "league-home": { href: "/leagues?from=home", label: "Back to leagues" },
+} as const;
+
+export function roundReturn(from: string | null) {
+  return Object.prototype.hasOwnProperty.call(roundReturns, from ?? "")
+    ? roundReturns[from as keyof typeof roundReturns]
+    : roundReturns.play;
+}

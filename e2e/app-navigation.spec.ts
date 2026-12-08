@@ -100,7 +100,8 @@ test("game actions open the appropriate host, join and solo screens", async ({ p
   await page.goto("/play");
   await expect(page.getByRole("link", { name: "Start round" })).toHaveAttribute("href", "/practice?mode=quick&from=play");
   await page.getByRole("button", { name: "With others" }).click();
-  await page.getByRole("link", { name: /Start a match/ }).click();
+  await expect(page).toHaveURL(/\/play\?with=friends$/);
+  await page.getByRole("link", { name: "Create room" }).click();
   await expect(page.getByRole("tab", { name: "Create room" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByLabel("Game format")).toHaveCount(0);
   await expect(page.getByText("5 questions. Buzz first to answer.")).toBeVisible();
@@ -114,7 +115,7 @@ test("game actions open the appropriate host, join and solo screens", async ({ p
   await expect(page.getByRole("navigation").getByRole("link", { name: "Play" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
   await page.getByRole("button", { name: "With others" }).click();
-  await page.getByRole("link", { name: /Join a match/ }).click();
+  await page.getByRole("link", { name: "Join room" }).click();
   await expect(page.getByRole("tab", { name: "Join room" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByLabel("Room link or code")).toBeVisible();
   await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
@@ -126,6 +127,48 @@ test("game actions open the appropriate host, join and solo screens", async ({ p
   await expect(page.getByRole("group", { name: "Answer choices" }).getByRole("button")).toHaveCount(4);
   await page.getByRole("link", { name: "Exit game" }).click();
   await expect(page).toHaveURL(/\/play$/);
+});
+
+test("Everyday friends setup and invites return players to the right screen", async ({ page }) => {
+  await session(page, "curiosity");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/home");
+  await page.getByRole("link", { name: "Challenge a friend" }).click();
+  await expect(page.getByRole("tab", { name: "Create room" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("link", { name: "Back to home" }).click();
+  await expect(page).toHaveURL(/\/home$/);
+  await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
+  await page.getByRole("button", { name: "With others" }).click();
+  await page.getByRole("link", { name: "Join room" }).click();
+  await expect(page.getByLabel("Room link or code")).toBeVisible();
+  await page.getByRole("link", { name: "Back to With others" }).click();
+  await expect(page).toHaveURL(/\/play\?with=friends$/);
+  await expect(page.getByRole("link", { name: "Create room" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "With others" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a friends invite uses the matching lobby and question board", async ({ page }) => {
+  await session(page, "curiosity");
+  const base = {
+    id: "mock-room", code: "AB12CD34", title: "Friends match", status: "waiting", mode: "classic",
+    index: 0, total: 5, seconds: 30, attempt: 1, armed: false,
+    version: 1, server_time: new Date().toISOString(), me: "qa", my_role: "player",
+    members: [{ id: "qa", name: "You", role: "player", team: "A", score: 0 }, { id: "host", name: "Alex", role: "moderator", team: "B", score: 0 }],
+  };
+  let room: Record<string, unknown> = base;
+  await page.route("**/api/rooms?code=AB12CD34", route => route.fulfill({ json: { room } }));
+  await page.route("**/api/rooms/stream*", route => route.fulfill({ status: 204 }));
+  await page.goto("/rooms?code=AB12CD34");
+  await expect(page.getByRole("heading", { name: "Invite your friends" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy room code AB12CD34" })).toBeVisible();
+  room = { ...base, status: "open", armed: true, index: 1, version: 2,
+    question: { id: "q1", subject: "Sports", text: "Which sport uses a shuttlecock?", choices: ["Badminton", "Football", "Tennis", "Golf"] } };
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await expect(page.locator(".tc-friends-round .tc-round-question")).toContainText("Sports");
+    await expect(page.getByRole("heading", { name: "Which sport uses a shuttlecock?" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
 });
 
 test("desktop rail starts with Home, reveals labels on hover or focus, and keeps the game in place", async ({ page }) => {
@@ -224,7 +267,7 @@ test("Everyday keeps one primary action and comfortable type from phone to wides
   }
   await expect(page.getByRole("link", { name: "Play a quick round" })).toHaveAttribute("href", "/practice?mode=quick&from=home");
   await expect(page.getByRole("link", { name: "History", exact: true })).toHaveAttribute("href", "/practice?mode=category&from=home&subject=History");
-  await expect(page.getByRole("link", { name: "Challenge a friend" })).toHaveAttribute("href", "/rooms?host=1");
+  await expect(page.getByRole("link", { name: "Challenge a friend" })).toHaveAttribute("href", "/rooms?host=1&from=home");
   await expect(page.getByRole("link", { name: "All topics" })).toHaveAttribute("href", "/play#topics");
 });
 
@@ -406,7 +449,12 @@ test("Badges unlock from real XP and answers, not from opening the collection", 
   })), now);
   await page.goto("/badges");
   await expect(page.getByText("0 / 6 unlocked")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Play", exact: true }).last()).toHaveAttribute("href", "/play");
+  await expect(page.getByRole("heading", { name: "Next badge: First Move" })).toBeVisible();
+  await page.getByRole("link", { name: "Play a round" }).click();
+  await expect(page).toHaveURL(/from=badges$/);
+  await expect(page.getByText("Question 1 of 5")).toBeVisible();
+  await page.getByRole("link", { name: "Exit game" }).click();
+  await expect(page).toHaveURL(/\/badges$/);
   await page.route("**/api/mastery*", route => route.fulfill({ json: profile }));
   await page.reload();
   await expect(page.getByText("2 / 6 unlocked")).toBeVisible();
@@ -533,7 +581,8 @@ test("Everyday reaches opt-in league, completes a ranked round and can hide the 
   });
   await page.goto("/home");
   await page.getByRole("link", { name: /Weekly leagues/ }).click();
-  await expect(page).toHaveURL(/\/leagues$/);
+  await expect(page).toHaveURL(/\/leagues\?from=home$/);
+  await expect(page.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/home");
   await expect(page.getByRole("heading", { name: "Join the weekly league" })).toBeVisible();
   await expect(page.getByText(/Other signed-in players see/)).toHaveCount(0);
   await expect(page.getByText("How leagues work", { exact: true })).toHaveCount(0);
@@ -547,6 +596,7 @@ test("Everyday reaches opt-in league, completes a ranked round and can hide the 
   }
   await expect(page.getByRole("heading", { name: "Round complete" })).toBeVisible();
   await expect(page.getByText("4/5 correct · +400 points")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Play casually" })).toHaveAttribute("href", "/practice?mode=quick&from=league-home");
   await expect(page.getByRole("list", { name: "Bronze standings" })).toContainText("Player TEST2");
   await expect(page.getByRole("button", { name: "Start round" })).toHaveCount(0);
   await page.getByRole("button", { name: "Hide me from standings" }).click();

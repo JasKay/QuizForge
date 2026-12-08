@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Flame, RotateCcw, Star, Trophy, X, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, Check, Flame, RotateCcw, Star, Trophy, X, Zap } from "lucide-react";
 import type { Question } from "@/lib/questions";
 import type { Result } from "@/lib/types";
 import { useEffect, useRef, type RefObject } from "react";
@@ -31,7 +31,7 @@ type Props = {
   players: string[];
   playerScores: number[];
   onReplay: () => void;
-  returnTo: "/home" | "/play" | "/mastery";
+  returnTo: { href: string; label: string };
 };
 export function GameRound(p: Props) {
   const nextButton = useRef<HTMLButtonElement>(null);
@@ -44,7 +44,6 @@ export function GameRound(p: Props) {
     nextButton.current.focus({ preventScroll: true });
     nextButton.current.scrollIntoView({ block: "nearest" });
   }, [p.result, p.busy]);
-  const backLabel = p.returnTo === "/home" ? "Back to home" : p.returnTo === "/mastery" ? "Back to progress" : "Back to play";
   if (p.summary) {
     const stars = p.correct === p.length ? 3 : p.correct * 2 >= p.length ? 2 : p.correct > 0 ? 1 : 0;
     return (
@@ -66,7 +65,10 @@ export function GameRound(p: Props) {
           <RotateCcw size={17} aria-hidden="true" />
           Play again
         </button>
-        <Link href={p.returnTo} className="trivia-secondary">{backLabel}</Link>
+        <Link href={p.returnTo.href} className="trivia-secondary">{p.returnTo.label}</Link>
+        {["/home", "/play"].includes(p.returnTo.href) && <Link href="/badges" className="tc-result-collection">
+          <Award size={16} aria-hidden="true" />View badges
+        </Link>}
       </section>
     );
   }
@@ -77,7 +79,7 @@ export function GameRound(p: Props) {
   return (
     <section className="solo-game tc-game-round" data-focus="true">
       <header className="play-top">
-        <Link href={p.returnTo} aria-label="Exit game">
+        <Link href={p.returnTo.href} aria-label="Exit game">
           <ArrowLeft size={20} />
         </Link>
         <span>

@@ -5,6 +5,7 @@ import type { RoomState } from "@/lib/room-types";
 import Link from "next/link";
 import { RoomUltimate } from "./room-ultimate";
 import { QuestionReader } from "./question-reader";
+import { RoundQuestion } from "./round-art";
 import { AnswerChoices } from "./answer-choices";
 import { RoomVoice, SharedVoice } from "./room-voice";
 import { playSound } from "@/lib/game";
@@ -31,6 +32,7 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
   useEffect(() => {
     setPresentationMode(new URLSearchParams(window.location.search).get("display") === "1");
   }, []);
+  const friendsRound = r.mode !== "hcasc" && r.title === "Friends match" && !presentationMode;
   const [readingLeft, setReadingLeft] = useState(1),
     [readDone, setReadDone] = useState(false);
   const [remaining, setRemaining] = useState(30),
@@ -288,7 +290,7 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
   );
   return (
     <section
-      className={"room-arena compact-arena" + (presentationMode ? " room-presentation" : "")}
+      className={"room-arena compact-arena" + (presentationMode ? " room-presentation" : "") + (friendsRound ? " tc-friends-round" : "")}
       data-focus={active}
       data-phase={r.status}
       data-voice={voiceReady}
@@ -316,7 +318,7 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
               : r.index + " / " + r.total
             : r.mode === "hcasc"
               ? "HCASC-style game"
-              : "Team Room"}
+              : friendsRound ? "Friends match" : "Team Room"}
         </span>
         <span>
           {active
@@ -342,7 +344,7 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
       {r.status === "waiting" && (
         <div className="compact-waiting">
           <div className="page-title">
-            <h1>Room ready</h1>
+            <h1>{friendsRound ? "Invite your friends" : "Room ready"}</h1>
           </div>
           <div className="compact-invite">
             <button
@@ -412,7 +414,7 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
           {teamSummary}
           {roster}
           <Link className="trivia-secondary" href="/mastery">
-            See how your category power changed →
+            {friendsRound ? "View your progress →" : "See how your category power changed →"}
           </Link>
           {host ? (
             <button
@@ -549,7 +551,7 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
                   </span>
                 </div>
               )}
-              {r.question && (
+              {r.question && (friendsRound ? <RoundQuestion room subject={r.question.subject} prompt={r.question.text} /> : (
                 <div className="compact-question">
                   <div className="compact-question-content">
                     <span className="question-category">
@@ -560,7 +562,7 @@ export function RoomArena({ room: r, send, busy, connected }: Props) {
                     <h2>{r.question.text}</h2>
                   </div>
                 </div>
-              )}
+              ))}
               {r.mode === "hcasc" &&
                 r.status !== "resolved" &&
                 !bonus && myBuzz && (

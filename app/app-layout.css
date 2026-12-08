@@ -1060,3 +1060,92 @@
   .tc-focused-game .tc-game-round .tc-round-question h1, .tc-app-shell .tc-ranked-q .tc-round-question h1 { font-size: 1.4375rem; }
   .tc-app-shell .tc-ranked-q .answer-choices:not(.long-choices) { grid-template-columns: 1fr 1fr; }
 }
+
+/* Everyday's paths share the round palette, without growing the layout. */
+.bz-segment-everyday .bh-everyday-hero,
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] {
+  background: #39304f; color: #fff; border-color: #332947; border-radius: 13px;
+}
+.bz-segment-everyday .bh-everyday-hero :is(h2, .bh-eyebrow),
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] h2 { color: #fff; }
+.bz-segment-everyday .bh-everyday-hero .bh-hero-copy > p:not(.bh-eyebrow),
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] p { color: #eee6f6; }
+.bz-segment-everyday .bh-everyday-hero .bh-button-lime,
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] .tc-page-action {
+  background: #f4e798; color: #312746; border-color: #e8d988;
+}
+.bz-segment-everyday .bh-everyday-hero .bh-button-lime:hover,
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] .tc-page-action:hover { background: #fbefad; }
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] :is(a, button):focus-visible,
+.bz-segment-everyday .bh-everyday-hero a:focus-visible { outline-color: #fff; }
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] {
+  --game-emblem-bg: #514365; --game-emblem-fg: #f4e798;
+}
+.tc-app-shell .tc-page-feature[data-tone="spotlight"] .tc-league-text { color: #fff; }
+.tc-app-shell .tc-friends-grid { display: grid; gap: 9px; }
+.tc-app-shell .tc-app-trail, .tc-app-shell .tc-progress-badges, .tc-result-collection {
+  display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 44px;
+  color: #59466f; font-size: .8125rem; font-weight: 700; text-decoration: none;
+}
+.tc-app-shell :is(.tc-app-trail, .tc-progress-badges):hover, .tc-result-collection:hover { text-decoration: underline; }
+.tc-result-collection { align-self: center; }
+.tc-app-shell .tc-friends-entry .tc-room-form {
+  background: #f5eff8; border-color: #e2d5ed; border-radius: 12px;
+}
+.tc-app-shell .tc-friends-entry .tc-room-form .tc-page-action { background: #f4e798; color: #312746; }
+.tc-app-shell .tc-friends-entry .tc-room-form .tc-page-action:disabled { background: #e8e1ec; color: #5c5365; }
+.tc-app-shell .tc-friends-entry .tc-room-hint { color: #574768; }
+.tc-app-shell .tc-badges .tc-badge-grid { margin-top: 12px; }
+.tc-app-shell .tc-level-card {
+  padding: 9px 11px 11px; border-radius: 10px; background: #eee7f6; color: #493761;
+}
+.tc-app-shell .tc-level-card > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; }
+.tc-app-shell .tc-level-card span { font-size: .75rem; align-self: center; }
+.tc-app-shell .tc-level-card progress {
+  display: block; margin-top: 6px; width: 100%; height: 6px; accent-color: #72558d;
+}
+.tc-app-shell .tc-progress-badges { margin-top: 4px; }
+.tc-app-shell .tc-league-standing {
+  --league-bg: #f5e6d5; --league-ink: #674427;
+  padding: 9px 11px; border-radius: 10px; background: var(--league-bg); color: var(--league-ink);
+}
+.tc-app-shell .tc-league-standing[data-tier="Silver"] { --league-bg: #e7eaf1; --league-ink: #48546b; }
+.tc-app-shell .tc-league-standing[data-tier="Gold"] { --league-bg: #f8edc0; --league-ink: #6b5024; }
+.tc-app-shell .tc-league-standing[data-tier="Elite"] { --league-bg: #eee3f6; --league-ink: #593c76; }
+.tc-app-shell .tc-league-standing :is(.tc-league-mark, p, strong > small) { color: var(--league-ink); }
+.tc-app-shell .tc-league-standing .tc-league-mark { background: #fffc; }
+
+/* Friends matches reuse the same question boards. HCASC and projected rooms keep their own presentation. */
+.tc-friends-round .compact-room-top { color: #5a496d; }
+.tc-friends-round .compact-room-top > button { color: #59466f; }
+.tc-friends-round .compact-waiting .compact-invite {
+  background: #eee6f5; padding: 8px; border-radius: 12px;
+}
+.tc-friends-round .compact-waiting .invite-code { color: #513f65; }
+.tc-friends-round.compact-arena[data-focus="true"] { background: #fbf9f5; color: #30263d; }
+.tc-friends-round .compact-room-game .tc-round-question {
+  --round-surface: #54436f; --round-tint: #eee5fb;
+  isolation: isolate; position: relative; flex: 0 0 auto; overflow: hidden;
+  padding: 12px 14px; border-radius: 13px; background: var(--round-surface); color: #fff;
+}
+.tc-friends-round .compact-room-game .tc-round-question[data-tone="peach"] { --round-surface: #733d34; --round-tint: #f9e1ce; }
+.tc-friends-round .compact-room-game .tc-round-question[data-tone="lime"] { --round-surface: #425426; --round-tint: #ebf0c6; }
+.tc-friends-round .compact-room-game .tc-round-question[data-tone="blue"] { --round-surface: #345579; --round-tint: #e3f1ff; }
+.tc-friends-round .compact-room-game .tc-round-question[data-tone="mint"] { --round-surface: #315947; --round-tint: #e2f3e8; }
+.tc-friends-round .compact-room-game .tc-round-question[data-tone="pink"] { --round-surface: #783c59; --round-tint: #f8e0eb; }
+.tc-friends-round .tc-round-question h2 { margin: 0; color: #fff; font-size: clamp(1.15rem, 3.2vw, 1.4rem); line-height: 1.24; }
+.tc-friends-round .compact-buzzer, .tc-friends-round :is(.room-start, .compact-finished .trivia-primary) {
+  background: #f4e798; color: #312746; border: 1px solid #e1d384;
+}
+.tc-friends-round .compact-buzzer { box-shadow: 0 3px 0 #bdab65; }
+.tc-friends-round.compact-arena[data-focus="true"] .answer-choices button {
+  background: #fff; color: #30263d; border-color: #ddd5e8; border-bottom-width: 3px;
+  border-radius: 10px; min-height: 44px;
+}
+@media (max-width: 600px) {
+  .tc-friends-round.compact-arena[data-focus="true"] .answer-choices { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+}
+.tc-app-shell .tc-level-card progress { appearance: none; overflow: hidden; border: 0; border-radius: 5px; background: #d9cde7; }
+.tc-app-shell .tc-level-card progress::-webkit-progress-bar { background: #d9cde7; border-radius: 5px; }
+.tc-app-shell .tc-level-card progress::-webkit-progress-value { background: #72558d; border-radius: 5px; }
+.tc-app-shell .tc-level-card progress::-moz-progress-bar { background: #72558d; border-radius: 5px; }

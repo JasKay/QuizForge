@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Trophy } from "lucide-react";
 import { leagueTiers, rankedPointsPerAnswer, rankedQuestionCount, type LeagueSnapshot, type RankedRound } from "@/lib/leagues";
 import { RoundPips, RoundQuestion } from "./round-art";
 import { AnswerChoices } from "./answer-choices";
-import { AppPageTitle } from "./compact-app-page";
+import { AppPageTitle, AppTrail } from "./compact-app-page";
 
 async function leagueRequest<T>(data?: object): Promise<T> {
   const response = await fetch("/api/leagues", data ? {
@@ -18,6 +19,7 @@ async function leagueRequest<T>(data?: object): Promise<T> {
 }
 
 export function LeagueHome() {
+  const fromHome = useSearchParams().get("from") === "home";
   const [state, setState] = useState<LeagueSnapshot | null>(null);
   const [round, setRound] = useState<RankedRound | null>(null);
   const [picks, setPicks] = useState<number[]>([]);
@@ -76,12 +78,13 @@ export function LeagueHome() {
   const reset = state && new Date(state.resetAt).toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
   return (
     <section className="tc-compact-page tc-league-page" aria-label="Everyday leagues">
-      <AppPageTitle title="Leagues" description="Play one ranked round a day and climb the weekly standings." />
+      <AppTrail href={fromHome ? "/home" : "/play"}>{fromHome ? "Back to home" : "Back to play"}</AppTrail>
+      <AppPageTitle title="Leagues" />
       {error && <p role="alert" className="tc-league-error">{error}</p>}
       {!state ? (busy ? <p role="status">Loading leagues…</p> : error ? (
         <button type="button" className="tc-page-action" onClick={() => void run(load)}>Try again</button>
       ) : null) : !state.member ? (
-        <div className="tc-page-feature tc-league-invite">
+        <div className="tc-page-feature tc-league-invite" data-tone="spotlight">
           <div><h2>Join the weekly league</h2><p>Five questions a day. Earn {rankedPointsPerAnswer} points per correct answer.</p></div>
           <button type="button" className="tc-page-action" disabled={busy}
             onClick={() => void run(async () => setState(await leagueRequest<LeagueSnapshot>({ action: "join" })))}>
@@ -90,7 +93,7 @@ export function LeagueHome() {
         </div>
       ) : (
         <>
-          <div className="tc-league-standing">
+          <div className="tc-league-standing" data-tier={state.tier}>
             <span className="tc-league-mark"><Trophy size={18} aria-hidden="true" /></span>
             <div><h2>{state.tier} League</h2><p>{state.alias} · {state.rank ? "Rank #" + state.rank + " of " + state.count : "Play a round to rank"}</p></div>
             <strong>{state.points.toLocaleString()} <small>pts</small></strong>
@@ -98,12 +101,12 @@ export function LeagueHome() {
           <p className="tc-league-note">
             {upNext ? (upNext.points - state.points).toLocaleString() + " points to " + upNext.name + "." : "You’re in the top league."} Resets {reset} at 00:00 UTC.
           </p>
-          <div className="tc-page-feature">
+          <div className="tc-page-feature" data-tone="spotlight">
             <div>
               <h2>{state.today ? (resultSeen ? "Round complete" : "Today’s round is done") : "Today’s ranked round"}</h2>
               <p>{state.today ? state.today.correct + "/" + rankedQuestionCount + " correct · +" + state.today.points + " points" : "Same five questions for everyone. One scored attempt."}</p>
             </div>
-            {state.today ? <Link className="tc-league-text" href="/practice?mode=quick&from=home">Play casually <ArrowRight size={15} aria-hidden="true" /></Link>
+            {state.today ? <Link className="tc-league-text" href={`/practice?mode=quick&from=${fromHome ? "league-home" : "leagues"}`}>Play casually <ArrowRight size={15} aria-hidden="true" /></Link>
               : <button type="button" className="tc-page-action" disabled={busy} onClick={() => void run(async () => {
                 const data = await leagueRequest<{ round?: RankedRound; state?: LeagueSnapshot }>({ action: "start" });
                 if (data.state) setState(data.state);

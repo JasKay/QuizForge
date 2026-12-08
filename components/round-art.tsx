@@ -15,14 +15,14 @@ export function RoundPips({ total, completed, current = completed }: { total: nu
   );
 }
 
-export function RoundQuestion({ subject, prompt, headingRef }: { subject: string; prompt: string; headingRef?: Ref<HTMLHeadingElement> }) {
+export function RoundQuestion({ subject, prompt, headingRef, room = false }: { subject: string; prompt: string; headingRef?: Ref<HTMLHeadingElement>; room?: boolean }) {
   const topic = everydayTopics.find(item => item.subject === subject);
   const Mark = topic ? topicMarks[topic.icon] : Sparkles;
   return (
     <div className="solo-question tc-round-question" data-tone={topic?.tone ?? "lilac"}>
       <div className="solo-question-content">
         <span className="question-category"><Mark size={14} aria-hidden="true" />{topic?.label ?? subject}</span>
-        <h1 ref={headingRef} tabIndex={-1}>{prompt}</h1>
+        {room ? <h2>{prompt}</h2> : <h1 ref={headingRef} tabIndex={-1}>{prompt}</h1>}
       </div>
       <Mark className="tc-round-watermark" size={112} strokeWidth={1.05} aria-hidden="true" />
     </div>

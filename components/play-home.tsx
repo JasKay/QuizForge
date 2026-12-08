@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Gamepad2, Sparkles, Swords, Target, Timer, Trophy, UsersRound, Zap } from "lucide-react";
 import { AppFeature, AppOption, AppPageTitle } from "./compact-app-page";
@@ -9,7 +9,11 @@ import { everydayRound, everydayTopics } from "@/lib/everyday-topics";
 import { topicMarks } from "./round-art";
 
 export function PlayHome() {
-  const [format, setFormat] = useState<"solo" | "team">("solo");
+  const router = useRouter();
+  const format = useSearchParams().get("with") === "friends" ? "team" : "solo";
+  const setFormat = (next: "solo" | "team") => {
+    if (next !== format) router.replace(next === "team" ? "/play?with=friends" : "/play", { scroll: false });
+  };
   const experience = useExperience();
   const everyday = experience === "curiosity";
   return (
@@ -20,7 +24,12 @@ export function PlayHome() {
         <button type="button" aria-pressed={format === "team"} onClick={() => setFormat("team")}><Swords size={15} aria-hidden="true" />With others</button>
       </div>
       {format === "team" ? (
-        <ul className="tc-page-options">
+        everyday ? <div className="tc-friends-grid">
+          <AppFeature title="Challenge a friend" description="5 questions. Buzz first to answer."
+            href="/rooms?host=1" icon={Swords} tone="spotlight" action="Create room" />
+          <AppFeature title="Have an invite?" description="Use a room link or a code."
+            href="/rooms" icon={UsersRound} tone="quest" action="Join room" />
+        </div> : <ul className="tc-page-options">
           <AppOption title="Start a match" description="Create a room and invite friends." href="/rooms?host=1" icon={Gamepad2} />
           <AppOption title="Join a match" description="Enter a code or paste an invite." href="/rooms" icon={UsersRound} />
         </ul>

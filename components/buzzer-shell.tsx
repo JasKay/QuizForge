@@ -6,8 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   ChartNoAxesCombined,
-  PanelLeft,
-  PanelLeftClose,
+  Award,
   CirclePlay,
   Flag,
   Gamepad2,
@@ -37,7 +36,7 @@ const navigation: Record<Goal, NavItem[]> = {
   curiosity: [
     { href: "/home", label: "Home", Icon: Home },
     { href: "/play", label: "Play", Icon: Gamepad2 },
-    { href: "/rooms", label: "Challenge", Icon: UsersRound },
+    { href: "/badges", label: "Badges", Icon: Award },
     { href: "/mastery", label: "Progress", Icon: ChartNoAxesCombined },
   ],
   competition: [
@@ -56,7 +55,7 @@ const navigation: Record<Goal, NavItem[]> = {
   host: [
     { href: "/home", label: "Home", Icon: Home },
     { href: "/play", label: "Play", Icon: Gamepad2 },
-    { href: "/rooms", label: "Challenge", Icon: UsersRound },
+    { href: "/badges", label: "Badges", Icon: Award },
     { href: "/mastery", label: "Progress", Icon: ChartNoAxesCombined },
   ],
 };
@@ -74,19 +73,10 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
   const path = usePathname();
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [path]);
-  const [pinned, setPinned] = useState(false);
   const [peek, setPeek] = useState(false);
-  const [suppressPeek, setSuppressPeek] = useState(false);
-  const expanded = pinned || (peek && !suppressPeek);
-  useEffect(() => {
-    try { setPinned(localStorage.getItem("tc:desktop-sidebar") === "open"); } catch {}
-  }, []);
-  function pinSidebar() {
-    const next = !pinned;
-    setPinned(next);
-    setSuppressPeek(!next);
-    try { localStorage.setItem("tc:desktop-sidebar", next ? "open" : "closed"); } catch {}
-  }
+  const [keyboardPeek, setKeyboardPeek] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const expanded = (peek || keyboardPeek) && !dismissed;
   const [goal, setGoal] = useState<Goal>("curiosity");
   useEffect(() => {
     const local = savedGoal();
@@ -116,7 +106,10 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
   const sectionName = goal === "competition" ? "Competition prep" : goal === "team" ? "Team space" : "";
   function isCurrent(href: string) {
     const target = href.split("?")[0];
-    if (path === target || (path === "/leagues" && target === "/home")) return true;
+    if (path === target) return true;
+    const everyday = goal === "curiosity" || goal === "host";
+    if (path === "/leagues" && target === (everyday ? "/play" : "/home")) return true;
+    if (everyday && path === "/rooms" && target === "/play") return true;
     const isPractice = ["/practice", "/review", "/ultimate"].includes(path);
     if (target === "/practice" && isPractice) return true;
     if (target === "/play" && isPractice && goal !== "competition") return true;
@@ -124,7 +117,7 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
     return false;
   }
   return (
-    <div className="buzzer-app tc-app-shell" data-section={path} data-experience={goal} data-sidebar-pinned={pinned}>
+    <div className="buzzer-app tc-app-shell" data-section={path} data-experience={goal}>
       <div className="bz-layout">
         <header className="bz-header">
           <Link href="/home" className="tc-header-brand" aria-label="Trivia Clan home">
@@ -154,19 +147,22 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
           onPointerEnter={(event) => {
             if (event.pointerType === "mouse" && matchMedia("(hover: hover)").matches) setPeek(true);
           }}
-          onPointerLeave={() => { setPeek(false); setSuppressPeek(false); }}
-          onKeyDown={(event) => {
-            if (event.key !== "Escape" || !expanded) return;
-            if (pinned) pinSidebar();
-            else setSuppressPeek(true);
+          onPointerLeave={() => { setPeek(false); setDismissed(false); }}
+          onFocus={(event) => {
+            if (event.target.matches(":focus-visible")) {
+              setKeyboardPeek(true);
+              setDismissed(false);
+            }
           }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setKeyboardPeek(false);
+              setDismissed(false);
+            }
+          }}
+          onKeyDown={(event) => { if (event.key === "Escape") setDismissed(true); }}
         >
           <div className="tc-nav-inner">
-            <button className="tc-nav-toggle" type="button"
-              aria-label={pinned ? "Collapse sidebar" : "Pin sidebar open"}
-              aria-controls="tc-main-nav" aria-expanded={expanded} onClick={pinSidebar}>
-              {pinned ? <PanelLeftClose size={19} /> : <PanelLeft size={19} />}
-            </button>
             <nav id="tc-main-nav" className="bz-nav" aria-label={sectionName ? sectionName + " navigation" : "Main navigation"}>
               {links.map(({ href, label, Icon }) => (
                 <Link key={label} href={href} aria-label={label} aria-current={isCurrent(href) ? "page" : undefined}>

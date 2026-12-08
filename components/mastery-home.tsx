@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Target, ChevronDown, Zap, Gamepad2, Trophy } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Target, ChevronDown, Award, Zap, Gamepad2, Trophy } from "lucide-react";
+import { useExperience } from "./buzzer-shell";
 import { AppFeature, AppPageTitle } from "./compact-app-page";
 import type { DomainMastery, MasteryProfile } from "@/lib/mastery";
 const subjectUrl = (path: string, subject: string) =>
@@ -69,6 +70,8 @@ function TopicDetail({ domain }: { domain: DomainMastery }) {
 
 export function MasteryHome({ profile }: { profile: MasteryProfile | null }) {
   const [sort, setSort] = useState("power");
+  const experience = useExperience();
+  const everyday = experience === "curiosity" || experience === "host";
   if (!profile) return (
     <section className="tc-compact-page" aria-label="Progress">
       <AppPageTitle title="Progress" />
@@ -78,11 +81,18 @@ export function MasteryHome({ profile }: { profile: MasteryProfile | null }) {
   const domains = [...profile.domains].sort((a, b) => (
     sort === "focus" ? b.due - a.due || a.power - b.power : b.power - a.power || b.xp - a.xp
   ) || b.attempts - a.attempts);
+  const level = Math.floor(Math.sqrt(profile.xp / 50)) + 1;
+  const startXP = 50 * (level - 1) ** 2;
+  const nextXP = 50 * level ** 2;
   const nextTopic = profile.domains.find((domain) => domain.subject === profile.focus);
 
   return (
     <section className="tc-compact-page" aria-label="Progress">
       <AppPageTitle title="Progress" />
+      {everyday && <div className="tc-level-card">
+        <div><strong>Level {level}</strong><span>{nextXP - profile.xp} XP to level {level + 1}</span></div>
+        <progress aria-label="XP towards next level" max={nextXP - startXP} value={profile.xp - startXP} />
+      </div>}
       <dl className="tc-progress-summary">
         <div><dt><Zap size={15} aria-hidden="true" />XP earned</dt><dd>{profile.xp.toLocaleString()}</dd></div>
         <div><dt><Gamepad2 size={15} aria-hidden="true" />Answers</dt><dd>{profile.attempts.toLocaleString()}</dd></div>
@@ -90,7 +100,7 @@ export function MasteryHome({ profile }: { profile: MasteryProfile | null }) {
       </dl>
       {nextTopic ? (
         <AppFeature title={`Practise ${nextTopic.subject}`}
-          tone="quest" icon={Target}
+          tone={everyday ? "spotlight" : "quest"} icon={Target}
           description={nextTopic.due
             ? `${nextTopic.due} ${nextTopic.due === 1 ? "answer is" : "answers are"} ready to revisit in this topic.`
             : "Put your recall to the test."}
@@ -99,6 +109,9 @@ export function MasteryHome({ profile }: { profile: MasteryProfile | null }) {
         <AppFeature title="Start with one round" description="5 questions to find your strengths." icon={Zap} tone="quest"
           href="/practice?mode=quick&from=progress" action="Quick Play" />
       )}
+      {everyday && <Link className="tc-progress-badges" href="/badges">
+        <Award size={17} aria-hidden="true" />View badges<ArrowRight size={15} aria-hidden="true" />
+      </Link>}
       <section className="tc-page-section" aria-labelledby="tc-topics-title">
         <div className="tc-page-section-heading">
           <h2 id="tc-topics-title">By topic</h2>

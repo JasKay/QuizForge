@@ -225,7 +225,7 @@ export function BuzzerHome({ name }: { name?: string }) {
       </section>
 
       <section className="bh-progress-row bh-league-row" aria-label="Weekly leagues">
-        <Link href="/leagues">
+        <Link href="/leagues?from=home">
           <span className="bh-league-icon"><Trophy size={17} aria-hidden="true" /></span>
           <span><strong>Weekly leagues</strong><small>Play ranked and climb the standings.</small></span>
           <ArrowRight size={15} aria-hidden="true" />
@@ -250,7 +250,7 @@ export function BuzzerHome({ name }: { name?: string }) {
           <h2>Play with a friend</h2>
           <p>Make a room and share the invite.</p>
         </div>
-        <Link href="/rooms?host=1">Challenge a friend <ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link href="/rooms?host=1&from=home">Challenge a friend <ArrowRight size={15} aria-hidden="true" /></Link>
       </section>
     </div>
   );

@@ -15,6 +15,8 @@ export function BadgesHome({ profile, loading }: { profile: MasteryProfile | nul
   const values = profile ? {
     answers: profile.attempts, topics: profile.domains.filter(domain => domain.attempts > 0).length, xp: profile.xp,
   } : null;
+  const next = values && badges.filter(badge => values[badge.metric] < badge.target)
+    .sort((a, b) => values[b.metric] / b.target - values[a.metric] / a.target)[0];
   return (
     <section className="tc-compact-page tc-badges" aria-label="Badges">
       <AppPageTitle title="Badges" />
@@ -25,6 +27,8 @@ export function BadgesHome({ profile, loading }: { profile: MasteryProfile | nul
           <Trophy size={19} aria-hidden="true" />
           <strong>{badges.filter(badge => values[badge.metric] >= badge.target).length} / {badges.length} unlocked</strong>
         </div>
+        {next && <AppFeature title={`Next badge: ${next.title}`} description={`${next.goal} · ${values[next.metric]} / ${next.target}`}
+          href="/practice?mode=quick&from=badges" action="Play a round" icon={next.Icon} tone="spotlight" />}
         <ul className="tc-badge-grid" aria-label="Badge collection">
           {badges.map(({ id, title, goal, target, metric, color, Icon }) => {
             const value = Math.min(target, values[metric]);
@@ -42,10 +46,6 @@ export function BadgesHome({ profile, loading }: { profile: MasteryProfile | nul
             );
           })}
         </ul>
-        {values.answers === 0 && (
-          <AppFeature title="Win your first badge" description="One answer unlocks First Move."
-            href="/play" action="Play" icon={Zap} tone="quest" />
-        )}
       </>}
     </section>
   );

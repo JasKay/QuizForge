@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { roundReturn } from "@/lib/app-routes";
 import { authClient } from "@/lib/auth-client";
 import { BuzzerShell } from "./buzzer-shell";
 import Link from "next/link";
@@ -419,9 +420,7 @@ export default function Workspace() {
       players={players}
       playerScores={playerScores}
       onReplay={() => void begin(path === "/review" ? "review" : "normal")}
-      returnTo={path === "/review" ? "/mastery" :
-        new URLSearchParams(window.location.search).get("from") === "home" ? "/home" :
-        new URLSearchParams(window.location.search).get("from") === "progress" ? "/mastery" : "/play"}
+      returnTo={roundReturn(path === "/review" ? "progress" : new URLSearchParams(window.location.search).get("from"))}
     />
   ) : null;
   const shell = (children: React.ReactNode, focused = false) => focused ? (

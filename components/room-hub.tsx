@@ -175,7 +175,7 @@ export function RoomHub() {
       if (data.left) {
         setRoom(null);
         setCode("");
-        router.replace(casual ? (fromHome ? "/home" : "/play?with=friends") : "/rooms", { scroll: false });
+        router.replace(casual ? (fromHome ? "/home" : "/play") : "/rooms", { scroll: false });
         return;
       }
       accept(data.room);
@@ -220,7 +220,7 @@ export function RoomHub() {
         <RoomArena room={room} send={send} busy={busy} connected={connected} />
       ) : (
         <section aria-label="Challenge">
-          {casual && <AppTrail href={fromHome ? "/home" : "/play?with=friends"}>{fromHome ? "Back to home" : "Back to With others"}</AppTrail>}
+          {casual && <AppTrail href={fromHome ? "/home" : "/play"}>{fromHome ? "Back to home" : "Back to play"}</AppTrail>}
           <AppPageTitle title="Challenge" description={casual ? undefined : "Join friends with an invite, or host a live match."} />
           <div className="tc-page-switch" role="tablist" aria-label="Join or create"
             onKeyDown={(event) => {

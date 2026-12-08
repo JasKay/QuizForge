@@ -880,21 +880,6 @@
 }
 
 /* Everyday: small, tactile topic tiles rather than a format menu. */
-.tc-app-shell .tc-mix-card {
-  isolation: isolate; position: relative; overflow: hidden; display: grid;
-  grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px 12px;
-  padding: 15px; border-radius: 14px; background: #33304f; color: #fff;
-  border: 1px solid #2d284a;
-}
-.tc-app-shell .tc-mix-card h2 { color: #fff; }
-.tc-app-shell .tc-mix-card p { color: #f0eaf8; margin-top: 3px; }
-.tc-app-shell .tc-mix-card .tc-page-action { background: #f4e798; color: #2d284a; }
-.tc-app-shell .tc-mix-card .tc-page-action:hover { background: #fbefae; }
-.tc-app-shell .tc-mix-card a:focus-visible { outline-color: #fff; }
-.tc-app-shell .tc-mix-decoration {
-  position: absolute; right: 24%; top: 50%; translate: 0 -49%; rotate: -16deg;
-  display: flex; align-items: start; gap: 2px; color: #e4cdfc; opacity: .22; z-index: -1;
-}
 .tc-app-shell .tc-pick-topic { margin-top: 17px; scroll-margin-top: 12px; }
 .tc-app-shell .tc-topic-deck {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -919,8 +904,6 @@
 .tc-app-shell .tc-topic-deck a:active { transform: translateY(1px); }
 .tc-app-shell .tc-casual-league { margin-top: 10px; }
 @media (max-width: 459px) {
-  .tc-app-shell .tc-mix-card { grid-template-columns: 1fr; padding: 11px 12px; }
-  .tc-app-shell .tc-mix-decoration { right: 9%; scale: 1.15; }
   .tc-app-shell .tc-topic-deck { gap: 6px; }
   .tc-app-shell .tc-topic-deck a { min-height: 67px; font-size: .75rem; }
 }
@@ -1082,7 +1065,6 @@
   --game-emblem-bg: #514365; --game-emblem-fg: #f4e798;
 }
 .tc-app-shell .tc-page-feature[data-tone="spotlight"] .tc-league-text { color: #fff; }
-.tc-app-shell .tc-friends-grid { display: grid; gap: 9px; }
 .tc-app-shell .tc-app-trail, .tc-app-shell .tc-progress-badges, .tc-result-collection {
   display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 44px;
   color: #59466f; font-size: .8125rem; font-weight: 700; text-decoration: none;
@@ -1188,4 +1170,39 @@
 @media (prefers-reduced-motion: no-preference) {
   .tc-duel-spin { animation: tc-duel-spin 1.2s linear infinite; }
   @keyframes tc-duel-spin { to { transform: rotate(360deg); } }
+}
+
+/* Everyday has one game shelf; no mode is hidden behind a toggle. */
+.tc-app-shell .tc-play-launches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tc-app-shell .tc-play-tile {
+  position: relative; display: grid; align-content: center; gap: 3px;
+  min-height: 87px; border-radius: 13px; padding: 10px 28px 10px 11px;
+  background: #39304f; color: #fff; border: 1px solid #332947; border-bottom-width: 3px;
+  text-decoration: none;
+}
+.tc-app-shell .tc-play-tile[data-tone="versus"] { background: #f8e1da; color: #663931; border-color: #eabeb0; }
+.tc-app-shell .tc-play-tile :is(h2,p) { color: inherit; }
+.tc-app-shell .tc-play-tile p { font-size: .75rem; line-height: 1.15; }
+.tc-app-shell .tc-play-tile:not([data-tone="versus"]) p { color: #eee6f6; }
+.tc-app-shell .tc-play-tile-mark { color: #f4e798; height: 23px; }
+.tc-app-shell .tc-play-tile[data-tone="versus"] .tc-play-tile-mark { color: #734039; }
+.tc-app-shell .tc-play-tile-arrow { position: absolute; top: 12px; right: 9px; }
+.tc-app-shell .tc-play-tile:hover { background: #493d64; }
+.tc-app-shell .tc-play-tile[data-tone="versus"]:hover { background: #f6d7ce; border-color: #a16960; }
+.tc-app-shell .tc-play-tile:active { transform: translateY(1px); }
+.tc-app-shell .tc-play-friends {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1px 7px;
+  margin-top: 8px; padding: 4px 8px; border-radius: 10px;
+  background: #f0eaf7; color: #59466f;
+}
+.tc-app-shell .tc-play-friends > div { display: flex; align-items: center; gap: 6px; }
+.tc-app-shell .tc-play-friends h2 { font-size: .875rem; }
+.tc-app-shell .tc-play-friends a {
+  display: inline-grid; place-items: center; min-height: 44px; min-width: 44px;
+  border-radius: 7px; padding-inline: 5px; color: #4f3b68; font-size: .75rem; font-weight: 720;
+}
+.tc-app-shell .tc-play-friends a:hover { background: #e4daf3; }
+@media (max-width: 365px) {
+  .tc-app-shell .tc-play-launches { gap: 6px; }
+  .tc-app-shell .tc-play-tile h2 { font-size: .9375rem; }
 }

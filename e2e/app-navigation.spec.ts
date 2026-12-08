@@ -718,7 +718,7 @@ test("Competition Prep fits small phones and uses two columns on desktop", async
     expect(await page.evaluate(() => document.querySelector("#app-content")!.scrollWidth)).toBeCloseTo(
       await page.locator("#app-content").evaluate(el => el.clientWidth), 0);
   }
-  await page.getByRole("link", { name: "Choose a topic" }).click();
+  await page.getByRole("link", { name: "Choose a topic", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Category drills" })).toBeVisible();
   await page.getByRole("combobox", { name: "Subject" }).selectOption("Geography");
   await page.getByRole("combobox", { name: "Difficulty" }).selectOption("Easy");
@@ -746,4 +746,25 @@ test("Competition review opens the actual due queue and starts a session", async
   await expect(page.getByRole("navigation").getByRole("link", { name: "Learn" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: "Start review" }).click();
   await expect(page.getByText("Which planet is closest to the Sun?")).toBeVisible();
+});
+
+test("an existing Everyday player switches to Competition without losing interests", async ({ page }) => {
+  await session(page, "curiosity");
+  let goal = "curiosity";
+  await page.route("**/api/preferences*", route => {
+    if (route.request().method() === "POST") {
+      const next = route.request().postDataJSON();
+      expect(next).toEqual({ goal: "competition", focus: ["History"] });
+      goal = next.goal;
+      return route.fulfill({ json: { ok: true } });
+    }
+    return route.fulfill({ json: { goal, focus: ["History"] } });
+  });
+  await page.goto("/home");
+  await page.getByRole("link", { name: "Your account" }).click();
+  await page.getByRole("combobox", { name: "Play mode" }).selectOption("competition");
+  await page.getByRole("button", { name: "Switch mode" }).click();
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.getByRole("heading", { name: "Competition Prep" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Competition prep navigation" })).toBeVisible();
 });

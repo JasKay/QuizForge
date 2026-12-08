@@ -28,6 +28,7 @@ import {
   guestProgress,
   legacyGuestRecalls,
 } from "@/lib/mastery-client";
+import { ExperienceSwitcher } from "./experience-switcher";
 import { PlayHome } from "./play-home";
 import { BadgesHome } from "./badges-home";
 import { DuelHome } from "./duel-home";
@@ -704,6 +705,7 @@ export default function BuzzerApp() {
                   <span>answer accuracy</span>
                 </div>
               </div>
+              <ExperienceSwitcher />
               <Row
                 title="Edit your name"
                 description="Make this space yours."

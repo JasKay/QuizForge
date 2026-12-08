@@ -104,3 +104,19 @@
   .cp-format-grid .cp-format { padding-block: 10px; }
   .cp-practice .category-picker { padding: 20px; }
 }
+
+.cp-switcher {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border: 1px solid #dedfec;
+  border-radius: 10px;
+}
+.cp-switcher select { width: 100%; min-width: 0; min-height: 44px; }
+.cp-switcher .bz-primary { min-height: 44px; padding: 8px 11px; font-size: .8125rem; }
+.cp-switcher p { grid-column: 1 / -1; margin: 0; font-size: .8125rem; }
+@media (max-width: 359px) {
+  .cp-switcher { grid-template-columns: minmax(0,1fr); }
+}

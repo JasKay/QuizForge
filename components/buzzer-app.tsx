@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  Bell,
   Check,
   Eye,
   EyeOff,
@@ -598,7 +599,7 @@ export default function BuzzerApp() {
     team = teams?.team,
     owner = team?.owner_id === user?.id;
   return (
-    <BuzzerShell name={user?.name}>
+    <BuzzerShell name={user?.name} accountId={user?.id}>
       {notice && (
         <div
           className="bz-error bz-global-notice"
@@ -697,6 +698,12 @@ export default function BuzzerApp() {
                 description="Your quick-play and Ultimate results."
                 Icon={Timer}
                 href="/profile"
+              />
+              <Row
+                title="Install and reminders"
+                description="Manage app installation and notifications."
+                Icon={Bell}
+                onClick={() => window.dispatchEvent(new Event("buzzer:open-install"))}
               />
               <Row
                 title="Sign out"

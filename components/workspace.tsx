@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { soloRoundSize } from "@/lib/solo-round";
 import { roundReturn } from "@/lib/app-routes";
 import { authClient } from "@/lib/auth-client";
 import { BuzzerShell } from "./buzzer-shell";
@@ -201,7 +202,7 @@ export default function Workspace() {
         try {
           choicesForQuestion(question, demoQuestions);
           playable.push(question);
-          if (playable.length === 5) break;
+          if (playable.length === soloRoundSize) break;
         } catch {
           // A malformed community question must not break a playable round.
         }
@@ -429,7 +430,7 @@ export default function Workspace() {
       <main className="trivia-main">{notice && <p role="alert">{notice}</p>}{children}</main>
     </div>
   ) : (
-    <BuzzerShell name={account?.user.name}>
+    <BuzzerShell name={account?.user.name} accountId={account?.user.id}>
       <div className="arcade tc-game-page">{notice && <p role="alert">{notice}</p>}{children}</div>
     </BuzzerShell>
   );

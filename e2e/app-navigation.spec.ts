@@ -15,6 +15,7 @@ async function session(page: Page, goal?: Goal) {
     await page.route("**/api/preferences*", route => route.fulfill({ json: { goal, focus: [] } }));
     await page.route("**/api/rooms?config=1", route => route.fulfill({ json: { available: true } }));
     await page.route("**/api/mastery*", route => route.fulfill({ json: masteryProfile([]) }));
+    await page.route("**/api/leagues", route => route.fulfill({ json: { member:false, alias:null, tier:"Bronze", points:0, rank:null, count:0, standings:[], today:null, resetAt:"2026-12-14T00:00:00.000Z" } }));
     await page.route("**/api/teams*", route => route.fulfill({ json: { team: null, matches: [] } }));
     await page.route("**/api/learn*", route => route.fulfill({ json: { catalog: [{ id: "trail-geography", title: "Explore the world", subject: "Geography", learned: 0, total: 5 }], xp: 0, due: 0 } }));
   }
@@ -60,7 +61,7 @@ for (const goal of ["curiosity", "competition", "team"] as const) {
       ? [["Learn", "/learn"], ["Practice", "/practice"], ["Mastery", "/mastery"], ["Challenge", "/rooms"]]
       : goal === "team"
         ? [["My team", "/teams"], ["Game formats", "/play"], ["Live rooms", "/rooms"]]
-        : [["Home", "/home"], ["Play", "/play"], ["Badges", "/badges"], ["Progress", "/mastery"]];
+        : [["Home", "/home"], ["Play", "/play"], ["League", "/leagues"], ["Badges", "/badges"], ["Progress", "/mastery"]];
     for (const [name, href] of routes) {
       await nav.getByRole("link", { name, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(href + "$"));
@@ -214,7 +215,7 @@ test("desktop rail starts with Home, reveals labels on hover or focus, and keeps
   await expect(home).toBeFocused();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(home.getByText("Home")).toBeVisible();
-  await expect(nav.getByRole("link")).toHaveCount(4);
+  await expect(nav.getByRole("link")).toHaveCount(5);
 });
 
 test("HCASC formats stay available to Competition Prep and Teams", async ({ page }) => {
@@ -258,7 +259,7 @@ test("Everyday keeps one primary action and comfortable type from phone to wides
     const layout = await page.evaluate(() => {
       const home = document.querySelector<HTMLElement>(".bz-segment-everyday")!;
       const hero = home.querySelector<HTMLElement>(".bh-everyday-hero")!;
-      const progress = home.querySelector<HTMLElement>(".bh-progress-row")!;
+      const progress = home.querySelector<HTMLElement>(".bh-your-game")!;
       const title = home.querySelector<HTMLElement>(".bh-heading h1")!;
       const link = hero.querySelector("a")!;
       return {
@@ -282,12 +283,13 @@ test("Everyday keeps one primary action and comfortable type from phone to wides
     previousSize = layout.titleSize;
   }
   await expect(page.getByRole("link", { name: "Play a quick round" })).toHaveAttribute("href", "/practice?mode=quick&from=home");
-  await expect(page.getByRole("link", { name: "History", exact: true })).toHaveAttribute("href", "/practice?mode=category&from=home&subject=History");
-  await expect(page.getByRole("link", { name: "Challenge", exact: true })).toHaveAttribute("href", "/duel?find=1");
-  await expect(page.getByRole("link", { name: "All topics" })).toHaveAttribute("href", "/play#topics");
+  await expect(page.getByRole("link", { name: /Next badge: First Move/ })).toHaveAttribute("href", "/badges");
+  await expect(page.getByRole("link", { name: "Weekly leagues" })).toHaveAttribute("href", "/leagues?from=home");
+  await expect(page.getByRole("link", { name: "Explore Play" })).toHaveAttribute("href", "/play");
+  await expect(page.getByRole("heading", { name: "Pick a topic" })).toHaveCount(0);
 });
 
-test("phone layout puts the topics and friend action on screen without shrinking tap targets", async ({ browser, baseURL }) => {
+test("phone layout shows personal Home links and five nav tabs in one row", async ({ browser, baseURL }) => {
   const phone = await browser.newContext({ baseURL, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   try {
     const page = await phone.newPage();
@@ -298,19 +300,42 @@ test("phone layout puts the topics and friend action on screen without shrinking
       await expect(page.getByRole("heading", { name: "Five questions", exact: true })).toBeVisible();
       const hero = (await page.getByRole("region", { name: "Quick play" }).boundingBox())!;
       const play = (await page.getByRole("link", { name: "Play a quick round" }).boundingBox())!;
-      const firstTopic = (await page.getByRole("link", { name: "History", exact: true }).boundingBox())!;
-      const friend = (await page.getByRole("link", { name: "Challenge", exact: true }).boundingBox())!;
-      const nav = (await page.getByRole("navigation").boundingBox())!;
+      const badge = (await page.getByRole("link", { name: /Next badge: First Move/ }).boundingBox())!;
+      const allPlay = (await page.getByRole("link", { name: "Explore Play" }).boundingBox())!;
+      const nav = page.getByRole("navigation");
+      const navBox = (await nav.boundingBox())!;
       expect(hero.height).toBeLessThan(155);
       expect(play.height).toBeGreaterThanOrEqual(44);
-      expect(firstTopic.height).toBeGreaterThanOrEqual(44);
-      expect(firstTopic.y + firstTopic.height).toBeLessThan(nav.y);
-      if (height >= 667) expect(friend.y + friend.height).toBeLessThanOrEqual(nav.y);
+      expect(badge.height).toBeGreaterThanOrEqual(44);
+      expect(badge.y + badge.height).toBeLessThan(navBox.y);
+      if (height >= 667) expect(allPlay.y + allPlay.height).toBeLessThanOrEqual(navBox.y);
+      const links = await nav.getByRole("link").evaluateAll(nodes => nodes.map(node => {
+        const box = node.getBoundingClientRect(); return [box.top, box.width];
+      }));
+      expect(links).toHaveLength(5);
+      expect(links.every(([top,width]) => top === links[0][0] && width >= 44)).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }
   } finally {
     await phone.close();
   }
+});
+
+test("Home shows the player’s badge, league position and suggested topic without copying Play", async ({ page }) => {
+  await session(page, "curiosity");
+  const history = questions.filter(q => q.subject === "History").slice(0, 4);
+  const now = Date.now();
+  await page.route("**/api/mastery*", route => route.fulfill({ json: masteryProfile(history.map((q,i) =>
+    ({ id:String(i), questionId:q.id, at:now, correct:false, source:"play" as const }))) }));
+  await page.route("**/api/leagues", route => route.fulfill({ json: { member:true, alias:"Player STARS", tier:"Silver", points:1200, rank:2, count:7, standings:[], today:null, resetAt:"2026-12-14T00:00:00.000Z" } }));
+  await page.goto("/home");
+  await expect(page.getByText("Silver League", { exact: true })).toBeVisible();
+  await expect(page.getByText("#2 in your league · 1,200 pts", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Next badge: History · Bronze/ })).toHaveAttribute("href", "/badges");
+  await expect(page.getByRole("link", { name: /History A topic to revisit/ })).toHaveAttribute("href", "/practice?mode=category&from=home&subject=History");
+  await expect(page.locator(".tc-topic-deck")).toHaveCount(0);
+  await page.getByRole("link", { name: "Explore Play" }).click();
+  await expect(page.getByRole("heading", { name: "Pick a topic" })).toBeVisible();
 });
 
 test("desktop gives Play a compact footprint rather than scaling with the viewport", async ({ page }) => {
@@ -323,7 +348,7 @@ test("desktop gives Play a compact footprint rather than scaling with the viewpo
   const laptop = (await measure())!;
   expect(laptop.width).toBeLessThanOrEqual(552);
   expect(laptop.height).toBeLessThan(110);
-  await expect(page.getByRole("link", { name: "Challenge", exact: true })).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Explore Play" })).toBeInViewport();
   await page.setViewportSize({ width: 1920, height: 900 });
   const wide = (await measure())!;
   expect(wide.width).toBe(laptop.width);
@@ -391,7 +416,9 @@ test("a missed answer clearly marks both choices and teaches the correct answer"
   await page.addInitScript(() => { Math.random = () => 0.999999; });
   await page.route("**/api/answer-explanation", route => route.fulfill({ json: { explanation: "The Sumerians wrote using cuneiform." } }));
   await page.goto("/practice?mode=quick&from=play");
+  await expect(page.locator(".tc-round-lives")).toContainText("5 lives remaining");
   await page.getByRole("button", { name: "Egyptians", exact: true }).click();
+  await expect(page.locator(".tc-round-lives")).toContainText("4 lives remaining");
   await expect(page.getByRole("button", { name: "Egyptians, incorrect answer", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sumerians, correct answer", exact: true })).toBeVisible();
   await expect(page.getByText("The Sumerians wrote using cuneiform.")).toBeVisible();
@@ -540,7 +567,10 @@ test("app chrome stays compact without reducing tap targets or losing its action
   await page.goto("/home");
   const header = page.locator(".bz-header");
   const logo = header.getByRole("link", { name: "Trivia Clan home" });
-  const bell = header.getByRole("button", { name: "Install Trivia Clan and notification settings" });
+  const xp = header.getByRole("link", { name: "0 XP, open Progress" });
+  const hearts = header.locator(".tc-header-hearts");
+  await expect(header.getByRole("button", { name: /notification settings/i })).toHaveCount(0);
+  await expect(hearts).toContainText("5 lives in your next solo round");
   const profile = header.getByRole("link", { name: "Your account" });
   await expect(logo.getByText("Trivia Clan", { exact: true })).toBeVisible();
   for (const [width, height] of [[320, 568], [390, 844], [768, 480], [1024, 768], [1440, 900], [1920, 1080]]) {
@@ -548,28 +578,31 @@ test("app chrome stays compact without reducing tap targets or losing its action
     const head = (await header.boundingBox())!;
     const brand = (await logo.boundingBox())!;
     const label = (await logo.locator(".tc-logo-text").boundingBox())!;
-    const bellBox = (await bell.boundingBox())!;
+    const xpBox = (await xp.boundingBox())!;
+    const heartsBox = (await hearts.boundingBox())!;
     const profileBox = (await profile.boundingBox())!;
-    for (const box of [brand, bellBox, profileBox]) {
+    for (const box of [brand, xpBox, profileBox]) {
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
     }
-    expect(brand.x + brand.width).toBeLessThan(bellBox.x);
-    expect(bellBox.x + bellBox.width).toBeLessThanOrEqual(profileBox.x);
+    expect(brand.x + brand.width).toBeLessThan(heartsBox.x);
+    expect(heartsBox.x + heartsBox.width).toBeLessThanOrEqual(xpBox.x);
+    expect(xpBox.x + xpBox.width).toBeLessThanOrEqual(profileBox.x);
     expect(head.height).toBeLessThanOrEqual(width < 820 ? 50 : 54);
     expect(label.width).toBeLessThan(95);
     expect(await logo.locator(".tc-logo-text").evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     expect(await logo.locator("img").evaluate(el => el.getBoundingClientRect().width)).toBeLessThanOrEqual(26);
-    expect((await bell.locator(".tc-header-icon").boundingBox())!.width).toBe(30);
     expect((await profile.locator(".tc-header-icon").boundingBox())!.width).toBe(30);
-    expect(await bell.evaluate(el => getComputedStyle(el, "::after").content)).toBe("none");
+    await expect(profile.locator(".tc-header-name"))[width < 820 ? "toBeHidden" : "toBeVisible"]();
   }
   await page.setViewportSize({ width: 320, height: 568 });
-  await bell.focus();
-  await expect(bell).toBeFocused();
-  await bell.press("Enter");
+  await xp.click();
+  await expect(page).toHaveURL(/\/mastery$/);
+  await profile.click();
+  await expect(page).toHaveURL(/\/account$/);
+  await page.getByRole("button", { name: /Install and reminders/ }).click();
   const panel = page.getByRole("complementary", { name: "Trivia Clan app options" });
   await expect(panel).toBeVisible();
   const panelBox = (await panel.boundingBox())!;
@@ -577,11 +610,21 @@ test("app chrome stays compact without reducing tap targets or losing its action
   expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(320);
   await panel.getByRole("button", { name: "Dismiss app options" }).click();
   await expect(panel).toBeHidden();
-  await profile.click();
-  await expect(page).toHaveURL(/\/account$/);
   await expect(profile).toHaveAttribute("aria-current", "page");
   await logo.click();
   await expect(page).toHaveURL(/\/home$/);
+});
+
+test("the player bar refreshes saved XP without changing pages", async ({ page }) => {
+  await session(page, "curiosity");
+  let xp = 120;
+  await page.route("**/api/mastery*", route => route.fulfill({ json: { ...masteryProfile([]), xp } }));
+  await page.goto("/play");
+  await expect(page.getByRole("link", { name: "120 XP, open Progress" })).toBeVisible();
+  xp = 150;
+  await page.evaluate(() => window.dispatchEvent(new Event("buzzer-mastery-saved")));
+  await expect(page.getByRole("link", { name: "150 XP, open Progress" })).toBeVisible();
+  await expect(page).toHaveURL(/\/play$/);
 });
 
 test("Everyday reaches opt-in league, completes a ranked round and can hide the result", async ({ page }) => {
@@ -627,6 +670,11 @@ test("Everyday reaches opt-in league, completes a ranked round and can hide the 
   await expect(page.getByText("How leagues work", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Join league" }).click();
   await expect(page.getByRole("heading", { name: "Bronze League" })).toBeVisible();
+  const ladder = page.getByRole("list", { name: "League tiers" });
+  await expect(ladder.getByRole("listitem")).toHaveCount(4);
+  await expect(ladder.getByRole("listitem").filter({ hasText: "Bronze" })).toHaveAttribute("aria-current", "step");
+  await expect(ladder.getByRole("listitem").filter({ hasText: "Silver" })).toContainText("800 pts");
+  await expect(page.getByRole("navigation").getByRole("link", { name: "League", exact: true })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: "Start round" }).click();
   for (let i = 1; i <= 5; i++) {
     await expect(page.getByRole("heading", { name: "Daily question " + i })).toBeFocused();

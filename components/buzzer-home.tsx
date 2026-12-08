@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  Award,
   BookOpen,
   CirclePlay,
   Flag,
@@ -15,6 +16,8 @@ import {
   UsersRound,
 } from "lucide-react";
 import { everydayRound, everydayTopics } from "@/lib/everyday-topics";
+import { badgeCollection } from "@/lib/everyday-badges";
+import type { LeagueSnapshot } from "@/lib/leagues";
 import type { MasteryProfile } from "@/lib/mastery";
 
 type Goal = "curiosity" | "competition" | "team" | "host";
@@ -63,6 +66,7 @@ export function BuzzerHome({ name }: { name?: string }) {
   const [preferences, setPreferences] = useState<Preferences>({ goal: "curiosity", focus: [] });
   const [mastery, setMastery] = useState<MasteryProfile | null>(null);
   const [teams, setTeams] = useState<TeamSnapshot | null>(null);
+  const [league, setLeague] = useState<LeagueSnapshot | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -92,6 +96,16 @@ export function BuzzerHome({ name }: { name?: string }) {
 
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (preferences.goal !== "curiosity" && preferences.goal !== "host") return;
+    const controller = new AbortController();
+    fetch("/api/leagues", { cache: "no-store", signal: controller.signal })
+      .then(async response => response.ok ? response.json() : null)
+      .then(data => { if (!controller.signal.aborted && data) setLeague(data); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [preferences.goal]);
 
   const firstName = name?.trim().split(/\s+/)[0];
   const greeting = firstName ? "Good to have you here, " + firstName + "." : "Welcome to Trivia Clan.";
@@ -198,10 +212,9 @@ export function BuzzerHome({ name }: { name?: string }) {
     );
   }
 
-  const fallbackTopics = ["History", "Film & Television", "Music", "Sports"];
-  const dailyTopics = [...new Set([...preferences.focus, ...fallbackTopics])]
-    .map(subject => everydayTopics.find(topic => topic.subject === subject))
-    .filter((topic): topic is (typeof everydayTopics)[number] => !!topic).slice(0, 4);
+  const badgeProgress = mastery ? badgeCollection(mastery) : null;
+  const nextBadge = badgeProgress?.next;
+  const suggested = everydayTopics.find(topic => topic.subject === (mastery?.focus || preferences.focus[0]));
 
   return (
     <div className="bz-segment-home bz-segment-everyday">
@@ -224,33 +237,28 @@ export function BuzzerHome({ name }: { name?: string }) {
         <div className="bh-hero-mark" aria-hidden="true"><Gamepad2 size={42} strokeWidth={1.4} /></div>
       </section>
 
-      <section className="bh-progress-row bh-league-row" aria-label="Weekly leagues">
-        <Link href="/leagues?from=home">
-          <span className="bh-league-icon"><Trophy size={17} aria-hidden="true" /></span>
-          <span><strong>Weekly leagues</strong><small>Play ranked and climb the standings.</small></span>
-          <ArrowRight size={15} aria-hidden="true" />
+      <section className="bh-your-game" aria-labelledby="bh-your-game-title">
+        <h2 id="bh-your-game-title">Your game</h2>
+        <Link href="/badges" className="bh-game-row">
+          <span className="bh-game-mark" data-tone="badge"><Award size={18} aria-hidden="true" /></span>
+          <span><strong>{nextBadge ? `Next badge: ${nextBadge.title}` : "Badge collection"}</strong>
+            <small>{nextBadge ? `${nextBadge.value.toLocaleString()} / ${nextBadge.target.toLocaleString()} · ${nextBadge.goal}`
+              : badgeProgress ? `${badgeProgress.unlocked} / ${badgeProgress.total} unlocked` : "See what you can unlock"}</small>
+          </span><ArrowRight size={15} aria-hidden="true" />
         </Link>
-      </section>
-
-      <section className="bh-topics-section" aria-label="Pick a topic">
-        <SectionTitle title="Pick a topic" action={{ label: "All topics", href: "/play#topics" }} />
-        <ul className="bh-topic-list">
-          {dailyTopics.map((topic) => (
-            <li key={topic.subject} data-tone={topic.tone}>
-              <Link href={everydayRound(topic.subject, "home")}>
-                <span>{topic.label}</span><ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="bh-friend-row">
-        <div>
-          <h2>One-on-one</h2>
-          <p>Find a player for a 10-question duel.</p>
-        </div>
-        <Link href="/duel?find=1">Challenge <ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link href="/leagues?from=home" className="bh-game-row" aria-label="Weekly leagues">
+          <span className="bh-game-mark" data-tone="league"><Trophy size={18} aria-hidden="true" /></span>
+          <span><strong>{league?.member ? `${league.tier} League` : "Weekly leagues"}</strong>
+            <small>{league?.member ? league.rank ? `#${league.rank} in your league · ${league.points.toLocaleString()} pts` : "Play today’s round to rank"
+              : "A new ranked round every day"}</small>
+          </span><ArrowRight size={15} aria-hidden="true" />
+        </Link>
+        {suggested && <Link className="bh-game-row" href={everydayRound(suggested.subject, "home")}>
+          <span className="bh-game-mark" data-tone="topic"><Target size={18} aria-hidden="true" /></span>
+          <span><strong>{suggested.label}</strong><small>{mastery?.focus ? "A topic to revisit" : "From your interests"}</small></span>
+          <ArrowRight size={15} aria-hidden="true" />
+        </Link>}
+        <Link href="/play" className="bh-all-games">Explore Play <ArrowRight size={15} aria-hidden="true" /></Link>
       </section>
     </div>
   );

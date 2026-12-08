@@ -40,7 +40,7 @@ export function PlayHome() {
           </ul>
         </section>
         <ul className="tc-page-options tc-casual-league">
-          <AppOption title="Weekly Leagues" description="Play the daily round. Climb the ranks." href="/leagues" icon={Trophy} />
+          <AppOption title="Weekly Leagues" description="Play the daily round. Climb the ranks." href="/leagues?from=play" icon={Trophy} />
         </ul>
         <section className="tc-play-friends" aria-labelledby="tc-play-friends-title">
           <div><UsersRound size={19} aria-hidden="true" /><h2 id="tc-play-friends-title">Play with friends</h2></div>

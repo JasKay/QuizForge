@@ -77,6 +77,7 @@ export async function recordMastery(
           ),
         );
       } catch {}
+      window.dispatchEvent(new Event("buzzer-mastery-saved"));
     }
   } catch {}
 }
@@ -96,6 +97,7 @@ export async function syncMastery(userId: string) {
     const ids = new Set(records.map((r) => r.id));
     write(stored().map((r) => (ids.has(r.id) ? { ...r, synced: userId } : r)));
   }
+  if (pending.length) window.dispatchEvent(new Event("buzzer-mastery-saved"));
 }
 
 export function rememberMastery(

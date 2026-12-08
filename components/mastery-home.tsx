@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Target, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Target, ChevronDown, Zap, Gamepad2, Trophy } from "lucide-react";
 import { AppFeature, AppPageTitle } from "./compact-app-page";
 import type { DomainMastery, MasteryProfile } from "@/lib/mastery";
 const subjectUrl = (path: string, subject: string) =>
@@ -71,7 +71,7 @@ export function MasteryHome({ profile }: { profile: MasteryProfile | null }) {
   const [sort, setSort] = useState("power");
   if (!profile) return (
     <section className="tc-compact-page" aria-label="Progress">
-      <AppPageTitle title="Progress" description="See what’s sticking and what to practise next." />
+      <AppPageTitle title="Progress" />
       <p role="status">Loading your progress…</p>
     </section>
   );
@@ -82,20 +82,21 @@ export function MasteryHome({ profile }: { profile: MasteryProfile | null }) {
 
   return (
     <section className="tc-compact-page" aria-label="Progress">
-      <AppPageTitle title="Progress" description="See what’s sticking and what to practise next." />
+      <AppPageTitle title="Progress" />
       <dl className="tc-progress-summary">
-        <div><dt>XP earned</dt><dd>{profile.xp.toLocaleString()}</dd></div>
-        <div><dt>Answers logged</dt><dd>{profile.attempts.toLocaleString()}</dd></div>
-        <div><dt>Strongest topic</dt><dd>{profile.strongest || "Not yet"}</dd></div>
+        <div><dt><Zap size={15} aria-hidden="true" />XP earned</dt><dd>{profile.xp.toLocaleString()}</dd></div>
+        <div><dt><Gamepad2 size={15} aria-hidden="true" />Answers</dt><dd>{profile.attempts.toLocaleString()}</dd></div>
+        <div><dt><Trophy size={15} aria-hidden="true" />Top topic</dt><dd>{profile.strongest || "Not yet"}</dd></div>
       </dl>
       {nextTopic ? (
         <AppFeature title={`Practise ${nextTopic.subject}`}
+          tone="quest" icon={Target}
           description={nextTopic.due
             ? `${nextTopic.due} ${nextTopic.due === 1 ? "answer is" : "answers are"} ready to revisit in this topic.`
-            : "This topic has the most room to improve among the ones you’ve tried."}
+            : "Put your recall to the test."}
           href={subjectUrl("/practice?mode=category&from=progress", nextTopic.subject)} action="Practise" />
       ) : (
-        <AppFeature title="Start with one round" description="Play five questions to start seeing your strengths."
+        <AppFeature title="Start with one round" description="5 questions to find your strengths." icon={Zap} tone="quest"
           href="/practice?mode=quick&from=progress" action="Quick Play" />
       )}
       <section className="tc-page-section" aria-labelledby="tc-topics-title">

@@ -2,14 +2,14 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight, ChevronRight } from "lucide-react";
 
-export function AppPageTitle({ title, description }: { title: string; description: string }) {
-  return <header className="tc-page-heading"><h1>{title}</h1><p>{description}</p></header>;
+export function AppPageTitle({ title, description }: { title: string; description?: string }) {
+  return <header className="tc-page-heading"><h1>{title}</h1>{description && <p>{description}</p>}</header>;
 }
 
-export function AppFeature({ title, description, href, action }: { title: string; description: string; href: string; action: string }) {
+export function AppFeature({ title, description, href, action, icon: Icon, tone }: { title: string; description: string; href: string; action: string; icon?: LucideIcon; tone?: "arcade" | "quest" }) {
   return (
-    <div className="tc-page-feature">
-      <div><h2>{title}</h2><p>{description}</p></div>
+    <div className="tc-page-feature" data-tone={tone}>
+      <div className="tc-game-feature-copy">{Icon && <span className="tc-game-emblem"><Icon size={22} aria-hidden="true" /></span>}<div><h2>{title}</h2><p>{description}</p></div></div>
       <Link href={href} className="tc-page-action">{action}<ArrowRight size={16} aria-hidden="true" /></Link>
     </div>
   );

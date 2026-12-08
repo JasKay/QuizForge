@@ -60,7 +60,7 @@ for (const goal of ["curiosity", "competition", "team"] as const) {
       ? [["Learn", "/learn"], ["Practice", "/practice"], ["Mastery", "/mastery"], ["Challenge", "/rooms"]]
       : goal === "team"
         ? [["My team", "/teams"], ["Game formats", "/play"], ["Live rooms", "/rooms"]]
-        : [["Play", "/play"], ["Progress", "/mastery"], ["Challenge", "/rooms"]];
+        : [["Home", "/home"], ["Play", "/play"], ["Badges", "/badges"], ["Progress", "/mastery"]];
     for (const [name, href] of routes) {
       await nav.getByRole("link", { name, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(href + "$"));
@@ -103,6 +103,7 @@ test("game actions open the appropriate host, join and solo screens", async ({ p
   await page.getByRole("link", { name: /Start a match/ }).click();
   await expect(page.getByRole("tab", { name: "Create room" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByLabel("Game format")).toBeVisible();
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Play" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
   await page.getByRole("button", { name: "With others" }).click();
   await page.getByRole("link", { name: /Join a match/ }).click();
@@ -115,31 +116,34 @@ test("game actions open the appropriate host, join and solo screens", async ({ p
   await expect(page.getByRole("heading", { name: "Categories" })).toBeVisible();
 });
 
-test("desktop rail peeks without moving content, pins on click, and stays out of the phone interface", async ({ page }) => {
+test("desktop rail starts with Home, reveals labels on hover or focus, and keeps the game in place", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await session(page, "curiosity");
   await page.goto("/home");
   const rail = page.locator(".tc-navigation");
-  const toggle = page.getByRole("button", { name: "Pin sidebar open" });
   const main = page.locator("#app-content");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  const original = (await main.boundingBox())!.x;
-  await toggle.hover();
-  await expect(rail).toHaveAttribute("data-expanded", "true");
-  await expect(rail.getByRole("navigation").getByRole("link").first()).toHaveAccessibleName("Home");
-  await expect(rail.getByText("Your space", { exact: true })).toHaveCount(0);
-  expect((await main.boundingBox())!.x).toBe(original);
-  await toggle.click();
-  await page.mouse.move(1000, 100);
-  await expect(rail).toHaveAttribute("data-expanded", "true");
-  expect((await main.boundingBox())!.x).toBeGreaterThan(original);
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
-  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  const nav = rail.getByRole("navigation");
+  const home = nav.getByRole("link", { name: "Home", exact: true });
   await expect(rail).toHaveAttribute("data-expanded", "false");
-  await expect(page.getByRole("link", { name: /All topics/ })).toHaveAttribute("href", "/practice");
+  await expect(rail.getByRole("button")).toHaveCount(0);
+  await expect(nav.getByRole("link").first()).toHaveAccessibleName("Home");
+  const original = (await main.boundingBox())!.x;
+  await home.hover();
+  await expect(rail).toHaveAttribute("data-expanded", "true");
+  await expect(home.getByText("Home")).toBeVisible();
+  expect((await main.boundingBox())!.x).toBe(original);
+  await page.mouse.move(1000, 100);
+  await expect(rail).toHaveAttribute("data-expanded", "false");
+  await page.getByRole("link", { name: "Your account" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(home).toBeFocused();
+  await expect(home.getByText("Home")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(rail).toHaveAttribute("data-expanded", "false");
+  await expect(home).toBeFocused();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(toggle).not.toBeVisible();
+  await expect(home.getByText("Home")).toBeVisible();
+  await expect(nav.getByRole("link")).toHaveCount(4);
 });
 
 test("an existing account skips onboarding; a session outage does not send it to signup", async ({ page }) => {
@@ -342,6 +346,32 @@ test("Challenge focuses the correct tab, accepts a room invite and shows errors 
   await enter.click();
   await expect(page.locator(".tc-room-entry").getByRole("alert")).toContainText("That room has closed.");
   await expect(page.getByLabel("Room link or code")).toHaveValue(/a1b2c3d4/);
+});
+
+test("Badges unlock from real XP and answers, not from opening the collection", async ({ page }) => {
+  await session(page, "curiosity");
+  const now = Date.now();
+  const science = questions.find(q => q.subject === "Science")!;
+  const history = questions.find(q => q.subject === "History")!;
+  const geography = questions.find(q => q.subject === "Geography")!;
+  const profile = masteryProfile([science, history, geography].map((q, i) => ({
+    id: String(i), questionId: q.id, correct: i === 0, at: now, source: "play" as const,
+  })), now);
+  await page.goto("/badges");
+  await expect(page.getByText("0 / 6 unlocked")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Play", exact: true }).last()).toHaveAttribute("href", "/play");
+  await page.route("**/api/mastery*", route => route.fulfill({ json: profile }));
+  await page.reload();
+  await expect(page.getByText("2 / 6 unlocked")).toBeVisible();
+  const grid = page.getByRole("list", { name: "Badge collection" });
+  await expect(grid.getByRole("listitem").filter({ hasText: "Explorer" })).toContainText("Unlocked");
+  await expect(grid.getByRole("listitem").filter({ hasText: "On a Roll" })).toContainText("3 / 10");
+  await expect(grid.getByRole("listitem").filter({ hasText: "Quiz Ace" })).not.toContainText("Unlocked");
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await expect(grid).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
 });
 
 test("Progress shows real profile totals, next practice and selectable topic details", async ({ page }) => {

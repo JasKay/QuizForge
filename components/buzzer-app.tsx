@@ -28,6 +28,7 @@ import {
   legacyGuestRecalls,
 } from "@/lib/mastery-client";
 import { PlayHome } from "./play-home";
+import { BadgesHome } from "./badges-home";
 import { LeagueHome } from "./league-home";
 import { TeamsHome } from "./teams-home";
 import { WelcomeHome } from "./welcome-home";
@@ -627,6 +628,7 @@ export default function BuzzerApp() {
         />
       )}
       {path === "/play" && <PlayHome />}
+      {path === "/badges" && <BadgesHome profile={mastery} loading={loading} />}
       {path === "/leagues" && <LeagueHome />}
       {path === "/mastery" && (
         <MasteryHome profile={mastery} />

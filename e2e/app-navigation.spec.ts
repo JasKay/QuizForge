@@ -291,6 +291,9 @@ for (const [width, height] of [[320, 568], [1440, 900]]) {
     }
 
     await expect(page.getByText(/^Round complete$/i)).toBeVisible();
+    await expect(page.getByRole("img", { name: /out of 3 round stars/ })).toBeVisible();
+    await expect(page.getByText("Best streak")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play again" })).toBeInViewport();
     await page.getByRole("link", { name: "Back to home" }).click();
     await expect(page).toHaveURL(/\/home$/);
     await page.getByRole("link", { name: "Play a quick round" }).click();
@@ -313,11 +316,29 @@ test("phone question stays put as feedback appears", async ({ page }) => {
   const second = (await answers.nth(1).boundingBox())!;
   expect(first.y - (before.y + before.height)).toBeLessThan(38);
   expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+  await expect(page.getByRole("progressbar", { name: "Questions answered" })).toHaveAttribute("aria-valuenow", "0");
   await page.getByRole("button", { name: "Sumerians", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Sumerians, correct answer", exact: true })).toBeVisible();
+  await expect(page.getByText(/^\+\d+ pts$/)).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Questions answered" })).toHaveAttribute("aria-valuenow", "1");
   await expect(page.getByRole("button", { name: "Next", exact: true })).toBeInViewport();
   expect((await heading.boundingBox())!.y).toBe(before.y);
 });
 
+
+test("a missed answer clearly marks both choices and teaches the correct answer", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await session(page, "curiosity");
+  await page.addInitScript(() => { Math.random = () => 0.999999; });
+  await page.route("**/api/answer-explanation", route => route.fulfill({ json: { explanation: "The Sumerians wrote using cuneiform." } }));
+  await page.goto("/practice?mode=quick&from=play");
+  await page.getByRole("button", { name: "Egyptians", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Egyptians, incorrect answer", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sumerians, correct answer", exact: true })).toBeVisible();
+  await expect(page.getByText("The Sumerians wrote using cuneiform.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
 
 test("Play, Challenge and Progress keep Home’s scale and margins across screen sizes", async ({ page }) => {
   await session(page, "curiosity");

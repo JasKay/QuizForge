@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Trophy } from "lucide-react";
 import { leagueTiers, rankedPointsPerAnswer, rankedQuestionCount, type LeagueSnapshot, type RankedRound } from "@/lib/leagues";
+import { RoundPips, RoundQuestion } from "./round-art";
+import { AnswerChoices } from "./answer-choices";
 import { AppPageTitle } from "./compact-app-page";
 
 async function leagueRequest<T>(data?: object): Promise<T> {
@@ -52,14 +54,10 @@ export function LeagueHome() {
           <button type="button" className="tc-league-text" disabled={busy} onClick={() => setRound(null)}>Leave round</button>
           <span>Question {picks.length + 1} of {round.questions.length}</span>
         </div>
-        <progress max={round.questions.length} value={picks.length} aria-label="Questions answered" />
-        <p className="tc-ranked-subject">{current.subject}</p>
-        <h1 tabIndex={-1} ref={questionTitle}>{current.prompt}</h1>
-        <div className="tc-ranked-answers" role="group" aria-label="Answer choices">
-          {current.choices.map((choice, index) => (
-            <button key={choice} type="button" disabled={busy} aria-pressed={index === selection} onClick={() => choose(index)}>{choice}</button>
-          ))}
-        </div>
+        <RoundPips total={round.questions.length} completed={picks.length} />
+        <RoundQuestion subject={current.subject} prompt={current.prompt} headingRef={questionTitle} />
+        <AnswerChoices options={current.choices} selected={selection === null ? undefined : current.choices[selection]}
+          disabled={busy} onChoose={choice => choose(current.choices.indexOf(choice))} />
         {error && <p role="alert" className="tc-league-error">{error}</p>}
         <button className="tc-page-action" type="button" disabled={busy || selection === null} onClick={() => {
           if (selection === null || pending.current) return;

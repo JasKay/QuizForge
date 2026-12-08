@@ -937,3 +937,126 @@
   content: ""; width: 8px; height: 8px; border-radius: 3px;
   background: var(--home-topic-accent); flex: none;
 }
+
+/* The round is a compact game board: one prompt, tactile answers, real feedback. */
+.tc-focused-game:has(.tc-game-round), .tc-focused-game:has(.tc-game-results) { background: #f6f3ee; }
+.tc-focused-game .tc-game-round, .tc-focused-game .tc-game-results {
+  width: min(100%, 600px); gap: 10px;
+  background: #fbf9f5; color: #29233b;
+  padding: calc(env(safe-area-inset-top) + 12px) 15px calc(env(safe-area-inset-bottom) + 16px);
+  overflow: auto;
+}
+.tc-focused-game .tc-game-round .play-top {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px;
+  color: #514962; text-align: center; font-weight: 700; gap: 5px;
+}
+.tc-focused-game .tc-game-round .play-top > a {
+  border-radius: 11px; border: 1px solid #e4ddeb; color: #39304f; background: #fff;
+}
+.tc-focused-game .tc-game-round .play-top .tc-round-score {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  width: fit-content; justify-self: end; min-height: 30px; padding: 4px 6px;
+  background: #f3e8b6; color: #543e23; border-radius: 8px;
+  font-size: .75rem; font-variant-numeric: tabular-nums;
+}
+.tc-round-pips { display: flex; gap: 5px; flex-shrink: 0; }
+.tc-round-pips i { flex: 1 1 0; height: 5px; background: #e7e0ef; border-radius: 6px; }
+.tc-round-pips [data-state="current"] { background: #b4a0d0; }
+.tc-round-pips [data-state="done"] { background: #645184; }
+.tc-focused-game .tc-game-round .tc-round-question,
+.tc-app-shell .tc-ranked-q .tc-round-question {
+  --round-surface: #54436f; --round-tint: #eee5fb;
+  isolation: isolate; position: relative; overflow: hidden; flex: 0 0 auto;
+  padding: 12px 14px 14px; border-radius: 14px;
+  color: #fff; background: var(--round-surface); border: 1px solid #241e3626;
+}
+.tc-focused-game .tc-game-round .tc-round-question[data-tone="peach"],
+.tc-app-shell .tc-ranked-q .tc-round-question[data-tone="peach"] { --round-surface: #733d34; --round-tint: #f9e1ce; }
+.tc-focused-game .tc-game-round .tc-round-question[data-tone="lime"],
+.tc-app-shell .tc-ranked-q .tc-round-question[data-tone="lime"] { --round-surface: #425426; --round-tint: #ebf0c6; }
+.tc-focused-game .tc-game-round .tc-round-question[data-tone="blue"],
+.tc-app-shell .tc-ranked-q .tc-round-question[data-tone="blue"] { --round-surface: #345579; --round-tint: #e3f1ff; }
+.tc-focused-game .tc-game-round .tc-round-question[data-tone="mint"],
+.tc-app-shell .tc-ranked-q .tc-round-question[data-tone="mint"] { --round-surface: #315947; --round-tint: #e2f3e8; }
+.tc-focused-game .tc-game-round .tc-round-question[data-tone="pink"],
+.tc-app-shell .tc-ranked-q .tc-round-question[data-tone="pink"] { --round-surface: #783c59; --round-tint: #f8e0eb; }
+.tc-round-question .solo-question-content { min-width: 0; gap: 8px; }
+.tc-round-question .question-category {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 5px;
+  background: var(--round-tint); color: var(--round-surface); padding: 4px 7px;
+  font-size: .75rem; font-weight: 740;
+}
+.tc-round-watermark {
+  position: absolute; z-index: -1; right: -14px; bottom: -36px; rotate: -16deg;
+  color: #fff; opacity: .1; pointer-events: none;
+}
+.tc-focused-game .tc-game-round .tc-round-question h1,
+.tc-app-shell .tc-ranked-q .tc-round-question h1 {
+  color: #fff; font-size: 1.25rem; font-weight: 700; line-height: 1.23;
+  letter-spacing: -.027em; text-wrap: pretty; margin: 0;
+}
+.tc-focused-game .tc-game-round .answer-choices button,
+.tc-app-shell .tc-ranked-q .answer-choices button {
+  min-height: 48px; padding: 7px 10px; border: 1px solid #ddd5e8; border-bottom-width: 3px;
+  border-radius: 10px; background: #fff; color: #30283c;
+  font-size: .875rem; font-weight: 650; line-height: 1.25;
+}
+.tc-focused-game .tc-game-round .answer-choices button:focus-visible,
+.tc-app-shell .tc-ranked-q .answer-choices button:focus-visible { outline: 2px solid #695583; outline-offset: 1px; }
+.tc-focused-game .tc-game-round .answer-choices button:not(:disabled):hover,
+.tc-app-shell .tc-ranked-q .answer-choices button:not(:disabled):hover,
+.tc-app-shell .tc-ranked-q .answer-choices button[aria-pressed="true"] { background: #f0eaf9; border-color: #8e77ae; }
+.tc-focused-game .tc-game-round .answer-choices button[data-answer-state="correct"] {
+  background: #e0f1dc; color: #234930; border-color: #82a789;
+}
+.tc-focused-game .tc-game-round .answer-choices button[data-answer-state="incorrect"] {
+  background: #fae4df; color: #66362d; border-color: #c59187;
+}
+.tc-focused-game .tc-game-round .choice-letter, .tc-app-shell .tc-ranked-q .choice-letter { background: #efe8f7; color: #5a4972; }
+.tc-focused-game .tc-game-round [data-answer-state="correct"] .choice-letter { background: #c1dfc0; color: #234930; }
+.tc-focused-game .tc-game-round [data-answer-state="incorrect"] .choice-letter { background: #edcbc4; color: #66362d; }
+.tc-focused-game .tc-game-round .solo-feedback {
+  --feedback-bg: #eef4e8; --feedback-ink: #284330;
+  display: flex; padding: 8px 10px; align-items: start; background: var(--feedback-bg);
+  color: var(--feedback-ink); border-radius: 10px; line-height: 1.4; gap: 8px;
+}
+.tc-focused-game .tc-game-round .solo-feedback.incorrect { --feedback-bg: #fbede8; --feedback-ink: #633728; }
+.tc-focused-game .tc-game-round .solo-feedback :is(strong,p) { color: var(--feedback-ink); }
+.tc-focused-game .tc-game-round .solo-feedback strong { display: flex; align-items: center; gap: 5px; }
+.tc-focused-game .tc-game-round .solo-feedback p { margin: 3px 0 0; font-size: .8125rem; }
+.tc-focused-game .tc-game-round .solo-feedback .tc-answer-explanation { display: block; max-width: 64ch; }
+.tc-answer-earned { border-radius: 6px; padding: 1px 5px; background: #cde7c6; font-size: .75rem; }
+.tc-focused-game :is(.tc-game-round, .tc-game-results) .trivia-primary {
+  min-height: 44px; background: #f4e798; color: #312746;
+  border: 1px solid #e1d384; border-radius: 9px; font-weight: 740;
+}
+.tc-focused-game .tc-game-results { align-items: stretch; justify-content: flex-start; padding-top: calc(env(safe-area-inset-top) + 26px); }
+.tc-result-hero { text-align: center; border-radius: 17px; padding: 19px 10px 15px; background: #39304f; color: #fff; }
+.tc-result-hero .tc-result-emblem {
+  display: inline-grid; place-items: center; width: 52px; height: 52px; margin-bottom: 7px;
+  border-radius: 14px; background: #f4e798; color: #59451b; box-shadow: inset 0 -3px 0 #9178333b;
+}
+.tc-result-hero .overline { margin: 0; color: #efe6f5; }
+.tc-result-hero h1 { margin: 2px 0 0; font-size: 2.75rem; line-height: 1.12; letter-spacing: -.055em; color: #fff; }
+.tc-result-hero h1 span { font-size: 1.6rem; color: #eee0f7; }
+.tc-result-hero p:not(.overline) { margin: 0; color: #f0e9f6; font-size: .875rem; }
+.tc-result-stars { display: flex; justify-content: center; gap: 7px; margin-top: 9px; color: #c5aedc; }
+.tc-result-stars [data-earned="true"] { fill: #f4e798; color: #f4e798; }
+.tc-result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 1px 0 3px; }
+.tc-result-stats > div {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1px 7px;
+  padding: 9px 11px; background: #f0eaf7; border-radius: 9px; color: #493962;
+}
+.tc-result-stats dt { font-size: .75rem; font-weight: 650; }
+.tc-result-stats dd { grid-column: 2; margin: 0; font-size: 1.2rem; font-weight: 740; }
+.tc-focused-game .tc-game-results .trivia-secondary { min-height: 44px; }
+.tc-app-shell .tc-ranked-q { display: grid; gap: 10px; }
+.tc-app-shell .tc-ranked-q .answer-choices { grid-template-columns: 1fr; gap: 7px; }
+.tc-app-shell .tc-ranked-q .tc-page-action { background: #f4e798; color: #312746; }
+.tc-app-shell .tc-ranked-q .tc-page-action:disabled { background: #ece9f0; color: #665d6f; }
+@media (min-width: 601px) {
+  .tc-focused-game .tc-game-round, .tc-focused-game .tc-game-results { padding-inline: 23px; border-inline: 1px solid #e9e1d8; }
+  .tc-focused-game .tc-game-round .tc-round-question, .tc-app-shell .tc-ranked-q .tc-round-question { padding: 15px 18px 17px; }
+  .tc-focused-game .tc-game-round .tc-round-question h1, .tc-app-shell .tc-ranked-q .tc-round-question h1 { font-size: 1.4375rem; }
+  .tc-app-shell .tc-ranked-q .answer-choices:not(.long-choices) { grid-template-columns: 1fr 1fr; }
+}

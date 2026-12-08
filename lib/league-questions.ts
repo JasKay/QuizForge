@@ -6,7 +6,7 @@ import { rankedQuestionCount, type RankedQuestion } from "./leagues";
 export type PrivateRankedQuestion = RankedQuestion & { answerIndex: number };
 const candidates = questions.filter(q => q.review_status === "approved" && q.text.includes(" Choices: "));
 
-export function rankedQuestions(day: string): PrivateRankedQuestion[] {
+export function rankedQuestions(day: string, count = rankedQuestionCount): PrivateRankedQuestion[] {
   const shuffled = candidates.map(q => ({ q, key: createHash("sha256").update(day + q.id).digest("hex") }))
     .sort((a, b) => a.key.localeCompare(b.key));
   const picked: PrivateRankedQuestion[] = [];
@@ -24,7 +24,7 @@ export function rankedQuestions(day: string): PrivateRankedQuestion[] {
         picked.push({ prompt, subject: q.subject, choices, answerIndex });
         seen.add(stem);
         subjects.add(q.subject);
-        if (picked.length === rankedQuestionCount) return picked;
+        if (picked.length === count) return picked;
       } catch {
         continue; // Skip source material without four usable choices.
       }

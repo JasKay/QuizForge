@@ -1149,3 +1149,43 @@
 .tc-app-shell .tc-level-card progress::-webkit-progress-bar { background: #d9cde7; border-radius: 5px; }
 .tc-app-shell .tc-level-card progress::-webkit-progress-value { background: #72558d; border-radius: 5px; }
 .tc-app-shell .tc-level-card progress::-moz-progress-bar { background: #72558d; border-radius: 5px; }
+
+/* One-on-one: the score stays visible on the two sides of the same question. */
+.tc-app-shell[data-section="/duel"] .bz-main { padding-block-start: clamp(12px, 3vw, 32px); }
+.tc-app-shell .tc-duel { display: grid; gap: 9px; }
+.tc-app-shell .tc-duel .tc-page-heading { margin-bottom: 0; }
+.tc-duel-hero {
+  display: grid; justify-items: center; text-align: center; gap: 8px;
+  padding: 16px 13px; background: #39304f; border: 1px solid #332947; border-radius: 14px; color: #fff;
+}
+.tc-duel-hero > svg { color: #f4e798; }
+.tc-duel-hero > p { color: #eee6f6; }
+.tc-duel-hero h2 { display: flex; align-items: center; gap: 6px; }
+.tc-duel-hero h1 { font-size: 1.4375rem; }
+.tc-app-shell .tc-duel .tc-page-action { background: #f4e798; color: #312746; }
+.tc-app-shell .tc-duel .tc-page-action:disabled { background: #e8e1ec; color: #5c5365; }
+.tc-duel-countdown > strong { font-size: 2.5rem; line-height: 1.1; color: #f4e798; font-variant-numeric: tabular-nums; }
+.tc-duel-versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.tc-duel-versus > span { color: #675579; font-size: .6875rem; font-weight: 800; }
+.tc-duel-player {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 6px;
+  padding: 8px; border: 1px solid #d6c6e6; border-radius: 11px; background: #eee7f6; color: #503a6a;
+}
+.tc-duel-player[data-side="opponent"] { background: #fae6df; border-color: #ebc8b8; color: #743f33; }
+.tc-duel-player > span { min-width: 0; }
+.tc-duel-player small { display: block; color: inherit; font-size: .6875rem; font-weight: 550; }
+.tc-duel-player > b { grid-column: 2; font-variant-numeric: tabular-nums; font-size: 1.1rem; line-height: 1.1; }
+.tc-duel-player > b small { display: inline; }
+.tc-duel-question-top, .tc-duel-recap { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
+.tc-duel-question-top > span { padding: 2px 6px; border-radius: 6px; background: #f4edcc; font-variant-numeric: tabular-nums; }
+.tc-duel-recap { padding: 7px; border-radius: 8px; background: #eee7f6; font-weight: 700; }
+.tc-duel-recap > span { font-size: .75rem; font-weight: 500; }
+.tc-duel-error { color: #77392c; }
+.tc-duel-leave { justify-self: start; min-height: 44px; padding-inline: 3px; background: none; color: #59466f; font: inherit; font-weight: 700; }
+.tc-duel-confirm { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: #fae6df; border-radius: 9px; padding: 7px 10px; }
+.tc-app-shell .tc-duel .answer-choices button[data-answer-state="correct"] { background: #e0f1dc; color: #234930; border-color: #82a789; }
+.tc-app-shell .tc-duel .answer-choices button[data-answer-state="incorrect"] { background: #fae4df; color: #66362d; border-color: #c59187; }
+@media (prefers-reduced-motion: no-preference) {
+  .tc-duel-spin { animation: tc-duel-spin 1.2s linear infinite; }
+  @keyframes tc-duel-spin { to { transform: rotate(360deg); } }
+}

@@ -133,10 +133,6 @@ test("Everyday friends setup and invites return players to the right screen", as
   await session(page, "curiosity");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/home");
-  await page.getByRole("link", { name: "Challenge a friend" }).click();
-  await expect(page.getByRole("tab", { name: "Create room" })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("link", { name: "Back to home" }).click();
-  await expect(page).toHaveURL(/\/home$/);
   await page.getByRole("navigation").getByRole("link", { name: "Play" }).click();
   await page.getByRole("button", { name: "With others" }).click();
   await page.getByRole("link", { name: "Join room" }).click();
@@ -267,7 +263,7 @@ test("Everyday keeps one primary action and comfortable type from phone to wides
   }
   await expect(page.getByRole("link", { name: "Play a quick round" })).toHaveAttribute("href", "/practice?mode=quick&from=home");
   await expect(page.getByRole("link", { name: "History", exact: true })).toHaveAttribute("href", "/practice?mode=category&from=home&subject=History");
-  await expect(page.getByRole("link", { name: "Challenge a friend" })).toHaveAttribute("href", "/rooms?host=1&from=home");
+  await expect(page.getByRole("link", { name: "Challenge", exact: true })).toHaveAttribute("href", "/duel?find=1");
   await expect(page.getByRole("link", { name: "All topics" })).toHaveAttribute("href", "/play#topics");
 });
 
@@ -283,7 +279,7 @@ test("phone layout puts the topics and friend action on screen without shrinking
       const hero = (await page.getByRole("region", { name: "Quick play" }).boundingBox())!;
       const play = (await page.getByRole("link", { name: "Play a quick round" }).boundingBox())!;
       const firstTopic = (await page.getByRole("link", { name: "History", exact: true }).boundingBox())!;
-      const friend = (await page.getByRole("link", { name: "Challenge a friend" }).boundingBox())!;
+      const friend = (await page.getByRole("link", { name: "Challenge", exact: true }).boundingBox())!;
       const nav = (await page.getByRole("navigation").boundingBox())!;
       expect(hero.height).toBeLessThan(155);
       expect(play.height).toBeGreaterThanOrEqual(44);
@@ -307,7 +303,7 @@ test("desktop gives Play a compact footprint rather than scaling with the viewpo
   const laptop = (await measure())!;
   expect(laptop.width).toBeLessThanOrEqual(552);
   expect(laptop.height).toBeLessThan(110);
-  await expect(page.getByRole("link", { name: "Challenge a friend" })).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Challenge", exact: true })).toBeInViewport();
   await page.setViewportSize({ width: 1920, height: 900 });
   const wide = (await measure())!;
   expect(wide.width).toBe(laptop.width);

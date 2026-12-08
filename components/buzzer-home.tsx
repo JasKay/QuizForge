@@ -247,10 +247,10 @@ export function BuzzerHome({ name }: { name?: string }) {
 
       <section className="bh-friend-row">
         <div>
-          <h2>Play with a friend</h2>
-          <p>Make a room and share the invite.</p>
+          <h2>One-on-one</h2>
+          <p>Find a player for a 10-question duel.</p>
         </div>
-        <Link href="/rooms?host=1&from=home">Challenge a friend <ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link href="/duel?find=1">Challenge <ArrowRight size={15} aria-hidden="true" /></Link>
       </section>
     </div>
   );

@@ -29,6 +29,7 @@ import {
 } from "@/lib/mastery-client";
 import { PlayHome } from "./play-home";
 import { BadgesHome } from "./badges-home";
+import { DuelHome } from "./duel-home";
 import { LeagueHome } from "./league-home";
 import { TeamsHome } from "./teams-home";
 import { WelcomeHome } from "./welcome-home";
@@ -304,7 +305,7 @@ export default function BuzzerApp() {
     return data;
   }, []);
   useEffect(() => {
-    if (path === "/home") {
+    if (path === "/home" || path === "/duel") {
       setLoading(false);
       setNotice("");
       return;
@@ -630,6 +631,7 @@ export default function BuzzerApp() {
       {path === "/play" && <PlayHome />}
       {path === "/badges" && <BadgesHome profile={mastery} loading={loading} />}
       {path === "/leagues" && <LeagueHome />}
+      {path === "/duel" && <DuelHome />}
       {path === "/mastery" && (
         <MasteryHome profile={mastery} />
       )}

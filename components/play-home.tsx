@@ -25,8 +25,10 @@ export function PlayHome() {
       </div>
       {format === "team" ? (
         everyday ? <div className="tc-friends-grid">
+          <AppFeature title="Challenge" description="Find a player for a 10-question duel."
+            href="/duel?find=1" icon={Swords} tone="spotlight" action="Challenge" />
           <AppFeature title="Challenge a friend" description="5 questions. Buzz first to answer."
-            href="/rooms?host=1" icon={Swords} tone="spotlight" action="Create room" />
+            href="/rooms?host=1" icon={UsersRound} tone="quest" action="Create room" />
           <AppFeature title="Have an invite?" description="Use a room link or a code."
             href="/rooms" icon={UsersRound} tone="quest" action="Join room" />
         </div> : <ul className="tc-page-options">

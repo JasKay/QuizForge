@@ -1,6 +1,6 @@
 const pages = new Set([
   "/", "/welcome", "/home", "/learn", "/play", "/teams", "/mastery",
-  "/login", "/signup", "/account", "/onboarding", "/leagues", "/badges",
+  "/login", "/signup", "/account", "/onboarding", "/leagues", "/badges", "/duel",
 ]);
 const games = new Set(["/practice", "/review", "/profile", "/ultimate", "/rooms"]);
 const publicPages = new Set(["/", "/welcome", "/login", "/signup", "/onboarding"]);

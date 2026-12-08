@@ -111,7 +111,7 @@ export function BuzzerShell({ children, name }: { children: React.ReactNode; nam
     if (path === target) return true;
     const everyday = goal === "curiosity" || goal === "host";
     if (path === "/leagues" && target === (everyday ? "/play" : "/home")) return true;
-    if (everyday && path === "/rooms" && target === "/play") return true;
+    if (everyday && ["/rooms", "/duel"].includes(path) && target === "/play") return true;
     const isPractice = ["/practice", "/review", "/ultimate"].includes(path);
     if (target === "/practice" && isPractice) return true;
     if (target === "/play" && isPractice && goal !== "competition") return true;

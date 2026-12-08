@@ -297,7 +297,7 @@ test("phone layout shows personal Home links and five nav tabs in one row", asyn
     for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932]]) {
       await page.setViewportSize({ width, height });
       await page.goto("/home");
-      await expect(page.getByRole("heading", { name: "Five questions", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Ten questions", exact: true })).toBeVisible();
       const hero = (await page.getByRole("region", { name: "Quick play" }).boundingBox())!;
       const play = (await page.getByRole("link", { name: "Play a quick round" }).boundingBox())!;
       const badge = (await page.getByRole("link", { name: /Next badge: First Move/ }).boundingBox())!;
@@ -343,7 +343,7 @@ test("desktop gives Play a compact footprint rather than scaling with the viewpo
   await session(page, "curiosity");
   await page.goto("/home");
   await expect(page.getByRole("heading", { name: "Quick Play", exact: true })).toBeVisible();
-  await expect(page.getByText("Five questions per round.")).toBeVisible();
+  await expect(page.getByText("Ten questions per round.")).toBeVisible();
   const measure = () => page.getByRole("region", { name: "Quick play" }).boundingBox();
   const laptop = (await measure())!;
   expect(laptop.width).toBeLessThanOrEqual(552);
@@ -363,12 +363,12 @@ for (const [width, height] of [[320, 568], [1440, 900]]) {
     await page.goto("/home");
     await page.getByRole("link", { name: "Play a quick round" }).click();
 
-    for (let index = 1; index <= 5; index++) {
-      await expect(page.getByText(`Question ${index} of 5`, { exact: true })).toBeVisible();
+    for (let index = 1; index <= 10; index++) {
+      await expect(page.getByText(`Question ${index} of 10`, { exact: true })).toBeVisible();
       const answers = page.getByRole("group", { name: "Answer choices" }).getByRole("button");
       await expect(answers).toHaveCount(4);
       await answers.first().click();
-      const next = page.getByRole("button", { name: index === 5 ? "Results" : "Next", exact: true });
+      const next = page.getByRole("button", { name: index === 10 ? "Results" : "Next", exact: true });
       await expect(next).toBeFocused();
       await expect(next).toBeInViewport();
       await next.click();
@@ -416,9 +416,9 @@ test("a missed answer clearly marks both choices and teaches the correct answer"
   await page.addInitScript(() => { Math.random = () => 0.999999; });
   await page.route("**/api/answer-explanation", route => route.fulfill({ json: { explanation: "The Sumerians wrote using cuneiform." } }));
   await page.goto("/practice?mode=quick&from=play");
-  await expect(page.locator(".tc-round-lives")).toContainText("5 lives remaining");
+  await expect(page.locator(".tc-round-lives")).toContainText("10 lives remaining");
   await page.getByRole("button", { name: "Egyptians", exact: true }).click();
-  await expect(page.locator(".tc-round-lives")).toContainText("4 lives remaining");
+  await expect(page.locator(".tc-round-lives")).toContainText("9 lives remaining");
   await expect(page.getByRole("button", { name: "Egyptians, incorrect answer", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sumerians, correct answer", exact: true })).toBeVisible();
   await expect(page.getByText("The Sumerians wrote using cuneiform.")).toBeVisible();
@@ -495,7 +495,7 @@ test("Badges unlock from real XP and answers, not from opening the collection", 
   await expect(page.getByRole("heading", { name: "Next badge: First Move" })).toBeVisible();
   await page.getByRole("link", { name: "Play a round" }).click();
   await expect(page).toHaveURL(/from=badges$/);
-  await expect(page.getByText("Question 1 of 5")).toBeVisible();
+  await expect(page.getByText("Question 1 of 10")).toBeVisible();
   await page.getByRole("link", { name: "Exit game" }).click();
   await expect(page).toHaveURL(/\/badges$/);
   await page.route("**/api/mastery*", route => route.fulfill({ json: profile }));
@@ -570,7 +570,7 @@ test("app chrome stays compact without reducing tap targets or losing its action
   const xp = header.getByRole("link", { name: "0 XP, open Progress" });
   const hearts = header.locator(".tc-header-hearts");
   await expect(header.getByRole("button", { name: /notification settings/i })).toHaveCount(0);
-  await expect(hearts).toContainText("5 lives in your next solo round");
+  await expect(hearts).toContainText("10 lives in your next Quick Play round");
   const profile = header.getByRole("link", { name: "Your account" });
   await expect(logo.getByText("Trivia Clan", { exact: true })).toBeVisible();
   for (const [width, height] of [[320, 568], [390, 844], [768, 480], [1024, 768], [1440, 900], [1920, 1080]]) {
@@ -670,6 +670,7 @@ test("Everyday reaches opt-in league, completes a ranked round and can hide the 
   await expect(page.getByText("How leagues work", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Join league" }).click();
   await expect(page.getByRole("heading", { name: "Bronze League" })).toBeVisible();
+  await expect(page.getByText("Same five questions for everyone. One scored attempt.")).toHaveCount(0);
   const ladder = page.getByRole("list", { name: "League tiers" });
   await expect(ladder.getByRole("listitem")).toHaveCount(4);
   await expect(ladder.getByRole("listitem").filter({ hasText: "Bronze" })).toHaveAttribute("aria-current", "step");
@@ -686,7 +687,7 @@ test("Everyday reaches opt-in league, completes a ranked round and can hide the 
   await expect(page.getByRole("link", { name: "Play casually" })).toHaveAttribute("href", "/practice?mode=quick&from=league-home");
   await expect(page.getByRole("list", { name: "Bronze standings" })).toContainText("Player TEST2");
   await expect(page.getByRole("button", { name: "Start round" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Hide me from standings" }).click();
+  await page.getByRole("button", { name: "Hide my score" }).click();
   await expect(page.getByRole("button", { name: "Join league" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Bronze standings" })).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 900 });

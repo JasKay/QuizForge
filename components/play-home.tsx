@@ -25,7 +25,7 @@ export function PlayHome() {
       <AppPageTitle title="Play" />
       {everyday ? <>
         <div className="tc-play-launches">
-          <PlayTile title="Quick Play" detail="5 mixed questions" href="/practice?mode=quick&from=play" icon={Zap} action="Quick Play: Start round" tone="quick" />
+          <PlayTile title="Quick Play" detail="10 mixed questions" href="/practice?mode=quick&from=play" icon={Zap} action="Quick Play: Start round" tone="quick" />
           <PlayTile title="Challenge" detail="1-on-1 · 10 questions" href="/duel?find=1" icon={Swords} action="Challenge" tone="versus" />
         </div>
         <section className="tc-pick-topic" id="topics" aria-labelledby="tc-topic-heading">
@@ -47,7 +47,7 @@ export function PlayHome() {
           <div><Link href="/rooms?host=1">Create room</Link><Link href="/rooms">Join room</Link></div>
         </section>
       </> : <>
-        <AppFeature title="Quick Play" description="5 mixed questions" icon={Gamepad2} tone="arcade" href="/practice?mode=quick&from=play" action="Start round" />
+        <AppFeature title="Quick Play" description="10 mixed questions" icon={Gamepad2} tone="arcade" href="/practice?mode=quick&from=play" action="Start round" />
         <section className="tc-page-section" aria-labelledby="tc-more-play">
           <h2 id="tc-more-play">Competition formats</h2>
           <ul className="tc-page-options">

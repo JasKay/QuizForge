@@ -18,7 +18,7 @@ import {
   Zap,
   Target,
 } from "lucide-react";
-import { soloRoundSize } from "@/lib/solo-round";
+import { quickRoundSize } from "@/lib/solo-round";
 import { isValidElement } from "react";
 import { flattenScreens } from "./viewport-pages";
 
@@ -155,8 +155,8 @@ export function BuzzerShell({ children, name, accountId }: { children: React.Rea
           </Link>
           {goal !== "curiosity" && goal !== "host" && <span className="bz-experience-label">{sectionName}</span>}
           <div className="bz-header-actions">
-            {accountId && everydayPlayer && <span className="tc-header-hearts" title={soloRoundSize + " lives in each new solo round"}>
-              <Heart size={15} fill="currentColor" aria-hidden="true" /><b>{soloRoundSize}</b><span className="sr-only"> lives in your next solo round</span>
+            {accountId && everydayPlayer && <span className="tc-header-hearts" title={quickRoundSize + " lives in each Quick Play round"}>
+              <Heart size={15} fill="currentColor" aria-hidden="true" /><b>{quickRoundSize}</b><span className="sr-only"> lives in your next Quick Play round</span>
             </span>}
             {accountId && <Link href="/mastery" className="tc-header-xp" aria-label={xp === null ? "XP, open Progress" : `${xp.toLocaleString()} XP, open Progress`} title={xp === null ? "XP" : `${xp.toLocaleString()} XP`}>
               <span><Zap size={15} fill="currentColor" aria-hidden="true" />

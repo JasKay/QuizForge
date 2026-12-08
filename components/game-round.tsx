@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Flame, RotateCcw, Star, Trophy, X, Zap } from "lucide-react";
 import type { Question } from "@/lib/questions";
 import type { Result } from "@/lib/types";
 import { useEffect, useRef, type RefObject } from "react";
+import { RoundPips, RoundQuestion } from "./round-art";
 import { AnswerChoices } from "./answer-choices";
 import { choicesForQuestion, questionStem } from "@/lib/choices";
 import { questions } from "@/lib/questions";
@@ -34,42 +35,47 @@ type Props = {
 };
 export function GameRound(p: Props) {
   const nextButton = useRef<HTMLButtonElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    title.current?.focus({ preventScroll: true });
+  }, [p.index, p.summary]);
   useEffect(() => {
     if (!p.result || p.busy || !nextButton.current) return;
     nextButton.current.focus({ preventScroll: true });
     nextButton.current.scrollIntoView({ block: "nearest" });
   }, [p.result, p.busy]);
   const backLabel = p.returnTo === "/home" ? "Back to home" : p.returnTo === "/mastery" ? "Back to progress" : "Back to play";
-  if (p.summary)
+  if (p.summary) {
+    const stars = p.correct === p.length ? 3 : p.correct * 2 >= p.length ? 2 : p.correct > 0 ? 1 : 0;
     return (
-      <section className="solo-results" data-focus="true">
-        <p className="overline">ROUND COMPLETE</p>
-        <h1>
-          {p.correct}
-          <span> / {p.length}</span>
-        </h1>
-        <p>correct answers</p>
-        <div className="solo-result-metrics">
-          <div>
-            <strong>{p.points}</strong>
-            <span>Points</span>
-          </div>
-          <div>
-            <strong>{Math.round((p.correct / p.length) * 100)}%</strong>
-            <span>Accuracy</span>
+      <section className="solo-results tc-game-results" data-focus="true">
+        <div className="tc-result-hero">
+          <span className="tc-result-emblem"><Trophy size={29} strokeWidth={1.75} aria-hidden="true" /></span>
+          <p className="overline">Round complete</p>
+          <h1 ref={title} tabIndex={-1}>{p.correct}<span> / {p.length}</span></h1>
+          <p>Correct answers</p>
+          <div className="tc-result-stars" role="img" aria-label={`${stars} out of 3 round stars`}>
+            {[0, 1, 2].map(mark => <Star size={22} key={mark} aria-hidden="true" data-earned={mark < stars} />)}
           </div>
         </div>
+        <dl className="tc-result-stats">
+          <div><Zap size={18} aria-hidden="true" /><dt>Points</dt><dd>{p.points.toLocaleString()}</dd></div>
+          <div><Flame size={18} aria-hidden="true" /><dt>Best streak</dt><dd>{p.bestCombo}</dd></div>
+        </dl>
         <button className="trivia-primary" onClick={p.onReplay}>
-          <RotateCcw size={18} />
+          <RotateCcw size={17} aria-hidden="true" />
           Play again
         </button>
-        <Link href={p.returnTo} className="trivia-secondary">
-          {backLabel}
-        </Link>
+        <Link href={p.returnTo} className="trivia-secondary">{backLabel}</Link>
       </section>
     );
+  }
+  const options = choicesForQuestion(p.question, questions);
+  const correctChoice = p.result ? options.find(option => option === p.result?.answer) ?? p.question.answer : undefined;
+  const explanation = p.result?.explanation;
+  const hasExplanation = explanation && !/^Open Trivia DB(?:'s)? community answer is\b/i.test(explanation);
   return (
-    <section className="solo-game" data-focus="true">
+    <section className="solo-game tc-game-round" data-focus="true">
       <header className="play-top">
         <Link href={p.returnTo} aria-label="Exit game">
           <ArrowLeft size={20} />
@@ -78,22 +84,16 @@ export function GameRound(p: Props) {
           Question {p.index + 1} of {p.length}
         </span>
         {p.timed ? (
-          <span role="timer">{p.seconds}s</span>
+          <span role="timer" className="tc-round-score">{p.seconds}s</span>
         ) : (
-          <span className="play-top-spacer" />
+          <span className="tc-round-score" aria-label={p.points + " round points"}><Zap size={15} aria-hidden="true" />{p.points.toLocaleString()}</span>
         )}
       </header>
-      <div className="slim-progress" aria-hidden="true">
-        <span style={{ width: ((p.index + 1) / p.length) * 100 + "%" }} />
-      </div>
-      <div className="solo-question">
-        <div className="solo-question-content">
-          <span className="question-category">{p.question.subject}</span>
-          <h1>{questionStem(p.question.text)}</h1>
-        </div>
-      </div>
+      <RoundPips total={p.length} completed={p.index + (p.result ? 1 : 0)} current={p.index} />
+      <RoundQuestion subject={p.question.subject} prompt={questionStem(p.question.text)} headingRef={title} />
       <AnswerChoices
-        options={choicesForQuestion(p.question, questions)}
+        options={options}
+        correctChoice={correctChoice}
         disabled={!!p.result || p.busy}
         selected={p.answer}
         onChoose={p.submit}
@@ -112,24 +112,12 @@ export function GameRound(p: Props) {
         >
           <div>
             <strong>
-              {p.result.correct ? (
-                <>
-                  <Check size={18} />
-                  Correct
-                </>
-              ) : (
-                "Incorrect"
-              )}
+              {p.result.correct ? <Check size={17} aria-hidden="true" /> : <X size={17} aria-hidden="true" />}
+              {p.result.correct ? "Correct" : "Not quite"}
+              {p.result.correct && p.lastPoints > 0 && <span className="tc-answer-earned">+{p.lastPoints} pts</span>}
             </strong>
-            {!p.result.correct && (
-              <p className="solo-feedback-choice">You chose: {p.answer || "No answer"}</p>
-            )}
-            <div className="solo-feedback-explanation">
-              <strong>{p.result.correct ? "Why it fits" : `Correct answer: ${p.result.answer}`}</strong>
-              <p>{p.result.explanation && !/^Open Trivia DB(?:'s)? community answer is\b/i.test(p.result.explanation)
-                ? p.result.explanation
-                : "No verified explanation is available for this question yet."}</p>
-            </div>
+            {!p.result.correct && <p>Correct answer: <b>{p.result.answer}</b></p>}
+            {hasExplanation && <p className="tc-answer-explanation">{explanation}</p>}
           </div>
           <button ref={nextButton} className="trivia-primary" onClick={p.next} disabled={p.busy}>
             {p.index + 1 === p.length ? "Results" : "Next"}

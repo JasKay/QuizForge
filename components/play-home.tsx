@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clapperboard, Gamepad2, Globe2, Landmark, Music2, PawPrint, Sparkles, Swords, Target, Timer, Trophy, UsersRound, Volleyball, Zap } from "lucide-react";
+import { ArrowRight, Gamepad2, Sparkles, Swords, Target, Timer, Trophy, UsersRound, Zap } from "lucide-react";
 import { AppFeature, AppOption, AppPageTitle } from "./compact-app-page";
 import { useExperience } from "./buzzer-shell";
 import { everydayRound, everydayTopics } from "@/lib/everyday-topics";
 
-const topicMarks = { film: Clapperboard, music: Music2, sports: Volleyball, gaming: Gamepad2, animals: PawPrint, world: Globe2, science: Sparkles, history: Landmark, general: BookOpen };
+import { topicMarks } from "./round-art";
 
 export function PlayHome() {
   const [format, setFormat] = useState<"solo" | "team">("solo");

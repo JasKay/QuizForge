@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Trivia Clan Friend Duel · private QA</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: #f7f5ee; background: #171a19; }
+    main { display: grid; gap: 10px; padding: 16px; margin: auto; width: min(100%, 780px); }
+    h1 { margin: 0; font-size: 1.55rem; }
+    button, a { min-height: 44px; font: inherit; color: inherit; }
+    button { border-radius: 10px; border: 1px solid #d7fa52; background: #d7fa52; color: #171a19; padding: 8px 18px; }
+    :disabled { opacity: .5; }
+    [hidden] { display: none; }
+    iframe { display: block; width: 100%; min-height: 420px; height: min(74dvh, 660px); border: 1px solid #858e7f; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <!-- Empty by design. Only set a project-owned, isolated HTTPS test deployment; never the current public game. -->
+  <main data-preview-url="">
+    <p>Trivia Clan · Private QA</p>
+    <h1>Friend Duel</h1>
+    <button type="button" disabled>Start the multiplayer test</button>
+    <p role="status">A verified preview is not configured. This is not a public multiplayer build.</p>
+    <div id="match"></div>
+    <a hidden target="_blank" rel="noopener noreferrer">Open the same test outside the frame</a>
+  </main>
+  <script>
+    "use strict";
+    const main = document.querySelector("main");
+    const button = main.querySelector("button");
+    const status = main.querySelector('[role="status"]');
+    const fallback = main.querySelector("a");
+    let destination;
+    try {
+      const candidate = new URL(main.dataset.previewUrl);
+      if (candidate.protocol !== "https:" || candidate.port || candidate.username || candidate.password ||
+          !/^quizforge-[a-z0-9-]+-kay-jasanyas-projects\.vercel\.app$/i.test(candidate.hostname) ||
+          candidate.pathname !== "/arcade/guest-duel" || candidate.search || candidate.hash) {
+        throw new Error("Unrecognised private QA preview");
+      }
+      destination = candidate;
+    } catch {}
+    if (destination) {
+      button.disabled = false;
+      status.textContent = "Start the preview to check whether two players can join and finish from the itch frame.";
+      fallback.href = destination.href;
+      button.addEventListener("click", () => {
+        const frame = document.createElement("iframe");
+        frame.title = "Trivia Clan Friend Duel";
+        frame.setAttribute("referrerpolicy", "no-referrer");
+        frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+        frame.src = destination.href;
+        document.getElementById("match").replaceChildren(frame);
+        button.hidden = true;
+        fallback.hidden = false;
+        status.textContent = "The frame is open. A connection or sign-in message is not evidence of a working match.";
+      }, { once: true });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+name: Quick Play browser verification
+on:
+  push:
+    branches: [codex/quick-play-music-progression]
+permissions:
+  contents: read
+jobs:
+  round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/verify-quick-play-polish.cjs

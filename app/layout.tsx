@@ -42,8 +42,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <body className={font.variable}>
         {children}
-        <PwaEnhancements />
-        <AppAnalytics />
+        {process.env.DISCORD_DUEL_ENABLED !== "1" && <><PwaEnhancements /><AppAnalytics /></>}
       </body>
     </html>
   );

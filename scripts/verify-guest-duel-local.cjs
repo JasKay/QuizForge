@@ -6,6 +6,15 @@ const { resolve } = require("node:path");
 const root = resolve(__dirname, "..");
 process.chdir(root);
 const read = (path) => readFileSync(resolve(root, path), "utf8");
+const discordMode = process.argv.includes("--discord");
+const discordId = "123456789012345678";
+const discordOrigin = "https://" + discordId + ".discordsays.com";
+const pilotKey = "private-local-test-fixture-not-a-secret";
+const discordUI = read("app/arcade/discord-duel/discord-duel.tsx")
+  .replace('"use client";','')
+  .replace('import { useEffect, useState } from "react";','')
+  .replace('import GuestDuel from "../guest-duel/guest-duel";','')
+  .replace('export default function DiscordDuel','function DiscordDuel');
 const ui = read("app/arcade/guest-duel/guest-duel.tsx");
 const api = read("app/api/guest-duel/route.ts");
 const sql = read("lib/guest-duel-storage.ts").replace("export const", "const").replace("] as const;", "];");
@@ -46,21 +55,32 @@ const { chromium } = require("playwright");
       "@/lib/guest-duel-storage":{guestDuelSchema},
       "@/lib/league-questions":{rankedQuestions:()=>fixture}
     };
-    process.env.GUEST_DUEL_ENABLED="1";
+    process.env.GUEST_DUEL_ENABLED=discordMode ? "0" : "1";
+    process.env.DISCORD_DUEL_ENABLED=discordMode ? "1" : "0";
+    process.env.DISCORD_ACTIVITY_CLIENT_ID=discordId;
+    process.env.DISCORD_DUEL_PILOT_KEY=pilotKey;
     new Function("require","module","exports",apiCode)(x=>deps[x]??require(x),apiModule,apiModule.exports);
     const component=ui.replace('import Link from "next/link";','const Link = ({children,...props}:any) => <a {...props}>{children}</a>;');
     const bundle=await esbuild.build({
-      stdin:{contents:component+'\nimport { createRoot } from "react-dom/client"; createRoot(document.getElementById("root")!).render(<GuestDuel />);',
+      stdin:{contents:component+(discordMode ? discordUI : "")+'\nimport { createRoot } from "react-dom/client"; createRoot(document.getElementById("root")!).render('+(discordMode ? '<DiscordDuel clientId="'+discordId+'" />' : '<GuestDuel />')+');',
         resolveDir:process.cwd(),loader:"tsx"}, bundle:true,write:false,jsx:"automatic",define:{"process.env.NODE_ENV":'"production"'}
     });
     const cssCompiler=await compile('@import "tailwindcss" source(none); body{margin:0;font-family:system-ui} input{min-height:50px;width:100%;background:white;border-radius:12px;padding:10px} a{color:inherit}',{base:process.cwd(),onDependency(){}});
-    const candidates=[...new Set([...ui.matchAll(/"([^"\n]+)"/g)].flatMap(m=>m[1].trim().split(/\s+/)))];
+    const candidates=[...new Set([...(ui+(discordMode ? discordUI : "")).matchAll(/"([^"\n]+)"/g)].flatMap(m=>m[1].trim().split(/\s+/)))];
     const css=cssCompiler.build(candidates);
-    const pagePath="/arcade/guest-duel";
+    const pagePath=discordMode ? "/arcade/discord-duel" : "/arcade/guest-duel";
     let base;
     server=createServer(async(req,res)=>{
       try {
         const url=new URL(req.url,base);
+        if (url.pathname==="/mock-discord") {
+          res.setHeader("Content-Type","text/html");
+          res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><iframe title="Discord Activity" src="'+discordOrigin+pagePath+'" style="position:fixed;inset:0;border:0;width:100%;height:100%"></iframe>'); return;
+        }
+        if (url.pathname==="/discord-activity-sdk.js") {
+          res.setHeader("Content-Type","application/javascript");
+          res.end("window.TriviaDiscordSDK=class { constructor(id){ if (id!=='"+discordId+"') throw Error('Unexpected app'); } ready(){ return Promise.resolve(); } close(){} };"); return;
+        }
         if(url.pathname===pagePath){
           res.setHeader("Content-Type","text/html");
           res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Local Friend Duel</title><link rel="stylesheet" href="/test.css"><div id="root"></div><script src="/bundle.js"></script>');return;
@@ -85,24 +105,59 @@ const { chromium } = require("playwright");
     console.log("Chromium launched:",browser.version());
     const ctxA=await browser.newContext({viewport:{width:1440,height:900}});
     const ctxB=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
-    const a=await ctxA.newPage(), b=await ctxB.newPage();
+    if (discordMode) {
+      const checks = [
+        [discordOrigin, undefined, 404], ["https://example.com", pilotKey, 403],
+        ["https://987654321098765432.discordsays.com", pilotKey, 403],
+        [discordOrigin, "wrong-key", 403], [discordOrigin,pilotKey,200],
+      ];
+      for (const [origin,key,status] of checks) {
+        const r = await fetch(base+"/api/guest-duel",{method:"POST",headers:{Origin:origin,"Content-Type":"application/json",...(key?{"X-Trivia-Discord-Pilot":key}:{})},body:'{"action":"pilot-check"}'});
+        assert.equal(r.status,status);
+      }
+      for(const ctx of [ctxA,ctxB]) await ctx.route(discordOrigin+"/**",async (route) => {
+        const req = route.request();
+        const url = new URL(req.url());
+        const response = await route.fetch({url:base+url.pathname+url.search,headers:{...(await req.allHeaders()),host:new URL(base).host,...(req.method()==="POST"?{origin:discordOrigin}:{})}});
+        await route.fulfill({response});
+      });
+    }
+    const pageA=await ctxA.newPage(), pageB=await ctxB.newPage();
+    let a=pageA,b=pageB;
     a.setDefaultTimeout(8000); b.setDefaultTimeout(8000);
     const pageErrors=[];
     for(const page of [a,b]) page.on("pageerror",error=>pageErrors.push(error.message));
-    await a.goto(base+pagePath);
+    if (discordMode) {
+      await pageA.goto(base+pagePath);
+      await pageA.getByText("Open Trivia Clan from Discord’s Activity Launcher.").waitFor();
+      await Promise.all([pageA.goto(base+"/mock-discord"),pageB.goto(base+"/mock-discord")]);
+      a=pageA.frame({url:discordOrigin+pagePath});
+      b=pageB.frame({url:discordOrigin+pagePath});
+      assert.ok(a&&b);
+      for(const frame of [a,b]) {
+        await frame.getByLabel("Private pilot key").fill(pilotKey);
+        await frame.getByRole("button",{name:"Enter pilot"}).click();
+        await frame.getByRole("heading",{name:"Challenge a friend"}).waitFor();
+      }
+    } else await a.goto(base+pagePath);
     await a.getByRole("button",{name:"Create private room"}).click();
-    const invite=await a.getByRole("textbox",{name:"Private invite link"}).inputValue();
-    const room=new URL(invite).hash.slice(6);
+    const invite=await a.getByRole("textbox",{name:discordMode?"Private room code":"Private invite link"}).inputValue();
+    const room=discordMode ? invite : new URL(invite).hash.slice(6);
     assert.match(room,/^[a-f0-9-]{36}$/);
-    assert.equal(new URL(invite).search,"");
-    await b.goto(invite);
-    await b.waitForURL(base+pagePath);
-    assert.equal(await b.getByRole("textbox",{name:"Have an invite code?"}).inputValue(),room);
+    if(discordMode) {
+      await b.getByRole("textbox",{name:"Have an invite code?"}).fill(room);
+      assert.equal(await a.getByRole("link",{name:"Back to Trivia Clan"}).count(),0);
+    } else {
+      assert.equal(new URL(invite).search,"");
+      await b.goto(invite);
+      await b.waitForURL(base+pagePath);
+      assert.equal(await b.getByRole("textbox",{name:"Have an invite code?"}).inputValue(),room);
+    }
     await b.getByRole("button",{name:"Join room"}).tap();
     await Promise.all([a.getByRole("heading",{name:"Get ready"}).waitFor(),b.getByRole("heading",{name:"Get ready"}).waitFor()]);
     assert.deepEqual(await ctxA.cookies(),[]);
     assert.deepEqual(await ctxB.cookies(),[]);
-    console.log("PASS: independent desktop and touch-mobile Chrome sessions created/joined with a fragment-only invite and no cookies.");
+    console.log(discordMode ? "PASS: authenticated private pilot, two simulated Discord frames joined by room code, no cookies." : "PASS: independent desktop and touch-mobile Chrome sessions created/joined with a fragment-only invite and no cookies.");
     const clock=async(seconds)=>db.query("update buzzer.guest_duel_rooms set opens=clock_timestamp()-$1::int*interval '1 second' where id=$2",[seconds,room]);
     const findAnswers=p=>p.getByRole("button",{name:/^(Alpha|Bravo|Charlie|Delta)$/});
     for(let i=0;i<10;i++){
@@ -116,7 +171,7 @@ const { chromium } = require("playwright");
       assert.ok(box&&box.x>=0&&box.x+box.width<=320&&box.height>=44,"mobile answer box "+JSON.stringify(box));
       await Promise.all([findAnswers(a).nth(i%4).click(),findAnswers(b).nth((i+1)%4).tap()]);
       await Promise.all([a.locator('button[aria-pressed="true"]:disabled').waitFor(),b.locator('button[aria-pressed="true"]:disabled').waitFor()]);
-      if(i===4){
+      if(i===4&&!discordMode){
         await ctxB.setOffline(true);
         await new Promise(r=>setTimeout(r,1100));
         await ctxB.setOffline(false);
@@ -124,7 +179,7 @@ const { chromium } = require("playwright");
       await clock(i*15+13);
       const answerLabel="Answer: "+fixture[i].choices[i%4];
       await Promise.all([a.getByText(answerLabel,{exact:true}).waitFor({timeout:5000}),b.getByText(answerLabel,{exact:true}).waitFor({timeout:5000})]);
-      console.log("PASS round",i+1,i===4?"(mobile offline → online, room resumed)":"");
+      console.log("PASS round",i+1,i===4&&!discordMode?"(mobile offline → online, room resumed)":"");
     }
     await clock(151);
     await Promise.all([a.getByRole("heading",{name:"You win."}).waitFor(),b.getByRole("heading",{name:"Your opponent wins."}).waitFor()]);
@@ -133,6 +188,11 @@ const { chromium } = require("playwright");
     assert.deepEqual(resultA,[resultB[1],resultB[0]]);
     assert.ok(resultA[0]>=1000&&resultA[0]<=1500);
     assert.equal(resultA[1],0);
+    if(discordMode) {
+      await a.getByRole("button",{name:"Start another duel"}).click();
+      await a.getByRole("button",{name:"Create private room"}).click();
+      assert.notEqual(await a.getByRole("textbox",{name:"Private room code"}).inputValue(),room);
+    }
     assert.deepEqual(pageErrors,[]);
     console.log("PASS: ten real browser rounds, mirrored final score",resultA,resultB,", no page errors.");
   } finally {

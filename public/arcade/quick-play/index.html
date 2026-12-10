@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#171a19" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="A quick, feel-good trivia round from Trivia Clan." />
+    <title>Trivia Clan — Quick Play</title>
+    <link rel="stylesheet" href="/arcade/quick-play/styles.css" />
+  </head>
+  <body>
+    <main class="app" id="app">
+      <header class="topbar">
+        <img class="brand-mark" src="/arcade/quick-play/bird.png" alt="" width="38" height="38" />
+        <div class="brand-copy"><strong>Trivia Clan</strong><span>KNOW A LITTLE MORE</span></div>
+        <span class="mode-pill">QUICK PLAY</span>
+      </header>
+
+      <section class="screen screen-home" id="home-screen">
+        <p class="eyebrow">THE QUICK QUIZ</p>
+        <h1>Ready for a<br /><em>quick round?</em></h1>
+        <p class="intro">Ten questions. Pick a topic or try a bit of everything.</p>
+        <div class="play-card">
+          <label for="category">Pick your mix</label>
+          <select id="category">
+            <option value="all">Quick Mix · all topics</option>
+                        <option>Science & Nature</option>
+            <option>Around the World</option>
+            <option>Arts & Culture</option>
+            <option>Mixed Knowledge</option>
+          </select>
+          <div class="round-note"><span class="spark">✳</span><span id="round-note-copy" role="status">10 questions · no sign-up needed</span></div>
+          <button class="button button-primary" id="start-button" disabled>Let’s play <span aria-hidden="true">↗</span></button>
+        </div>
+        
+      </section>
+
+      <section class="screen screen-game hidden" id="game-screen">
+        <div class="game-topline"><button class="back-button" id="quit-button" aria-label="Leave round">←</button><span id="round-label">QUESTION 1 OF 10</span><span class="score-chip" id="score-chip">0 pts</span></div>
+        <div class="progress-track"><div id="progress-fill"></div></div>
+        <div class="question-card">
+          <p class="eyebrow" id="question-category">TRIVIA</p>
+          <h1 id="question-text" tabindex="-1"></h1>
+          <div class="choices" id="choices"></div>
+          <div class="feedback hidden" id="feedback" role="status">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p id="feedback-copy"></p>
+          </div>
+        </div>
+        <button class="button button-primary hidden" id="next-button">Next question <span aria-hidden="true">→</span></button>
+      </section>
+
+      <section class="screen screen-result hidden" id="result-screen">
+        <p class="eyebrow">ROUND COMPLETE</p>
+        <div class="result-spark" aria-hidden="true">✳</div>
+        <h1 id="result-heading" tabindex="-1">Nice work.</h1>
+        <p class="result-score"><strong id="final-score">0</strong><span>points</span></p>
+        <p class="intro" id="result-copy"></p><p class="personal-best" id="personal-best"></p>
+        <div class="result-actions">
+          <button class="button button-primary" id="replay-button">Play again <span aria-hidden="true">↗</span></button>
+          <button class="button button-secondary" id="home-button">Choose another mix</button>
+        </div>
+        
+      </section>
+    </main>
+    <script src="/arcade/quick-play/questions.js"></script>
+    <script src="/arcade/quick-play/game.js"></script>
+  </body>
+</html>

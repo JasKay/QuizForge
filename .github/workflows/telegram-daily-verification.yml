@@ -1,0 +1,24 @@
+name: Telegram Daily draft verification
+on:
+  push:
+    branches: [codex/telegram-daily-preview]
+    paths:
+      - '.github/workflows/telegram-daily-verification.yml'
+      - 'portal-prototypes/telegram-daily/**'
+      - 'scripts/*telegram-daily.cjs'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: TELEGRAM_TEST_BROWSER=1 node --test scripts/verify-telegram-daily.cjs

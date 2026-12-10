@@ -44,8 +44,11 @@ export default function GuestDuel() {
   const phase = match?.state;
 
   useEffect(() => {
-    const room = new URLSearchParams(location.search).get("room");
-    if (room) setCode(room);
+    const room = new URLSearchParams(location.hash.slice(1)).get("room");
+    if (room) {
+      setCode(room);
+      history.replaceState(history.state, "", location.pathname);
+    }
   }, []);
 
   useEffect(() => {
@@ -85,7 +88,7 @@ export default function GuestDuel() {
       const result = await send({ action, room: code.trim() });
       if (!result.room || !result.token) throw new Error("This room is unavailable.");
       setSeat({ room: result.room, token: result.token });
-      setInvite(location.origin + location.pathname + "?room=" + encodeURIComponent(result.room));
+      setInvite(location.origin + location.pathname + "#room=" + encodeURIComponent(result.room));
       setMatch(result.snapshot);
     } catch (e) {
       setError(e instanceof RequestError ? e.message : "Couldn’t reach the room. Please try again.");

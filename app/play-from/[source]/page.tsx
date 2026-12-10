@@ -17,6 +17,9 @@ const platforms: Readonly<Record<string, string>> = {
   funtazio: "Funtazio",
   gamejolt: "Game Jolt",
   arkadium: "Arkadium",
+  discord: "Discord",
+  slack: "Slack",
+  reddit: "Reddit",
 };
 
 export const metadata: Metadata = {

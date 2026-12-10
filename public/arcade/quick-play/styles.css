@@ -14,3 +14,5 @@
   .screen-home,.screen-result{padding-top:10px;padding-bottom:10px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+.music-button{margin-inline-start:auto;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;color:var(--cream);background:var(--panel);font-size:.76rem;white-space:nowrap;cursor:pointer}.music-button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}.music-button[aria-pressed=false]{color:var(--muted)}.round-profile{font-size:.85rem;font-weight:800;color:var(--lime);margin:0 0 12px}.round-stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:27px;margin:5px 0;color:var(--lime);font-size:.78rem;font-weight:800}.heart-chip{color:#ffa4b2;letter-spacing:2px}.heart-chip .spent{color:var(--muted)}.round-stats #streak{margin-inline-start:auto;color:var(--cream)}

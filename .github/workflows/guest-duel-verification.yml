@@ -1,0 +1,30 @@
+name: Friend Duel browser verification
+on:
+  push:
+    branches: [codex/guest-duel-preview]
+    paths:
+      - '.github/workflows/guest-duel-verification.yml'
+      - 'scripts/verify-guest-duel-local.cjs'
+      - 'app/**/guest-duel/**'
+      - 'components/**'
+      - 'lib/guest-duel-storage.ts'
+      - 'package-lock.json'
+permissions:
+  contents: read
+jobs:
+  isolated-duel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Ten rounds on two browser clients, using local in-memory data
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node scripts/verify-guest-duel-local.cjs

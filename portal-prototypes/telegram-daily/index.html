@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="color-scheme" content="dark">
+<title>Trivia Clan Daily</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head><body>
+<main>
+  <header><img src="./bird.png" width="35" height="35" alt=""><strong>Trivia Clan</strong><span class="badge">Daily</span></header>
+  <p id="date" class="caption"></p>
+  <section id="lobby">
+    <h1 id="round-heading">Today’s trivia</h1>
+    <p id="lobby-note">Ten mixed questions. Everyone gets the same round.</p>
+    <button id="start" class="primary" disabled>Play daily quiz</button>
+  </section>
+  <section id="quiz" hidden>
+    <div class="stats"><span id="progress" class="caption"></span><span id="hearts" role="img"></span></div>
+    <p id="category" class="caption"></p><h1 id="question" tabindex="-1"></h1>
+    <div id="choices"></div><p id="feedback" role="status" hidden></p>
+    <button id="next" class="primary" hidden>Next question</button>
+  </section>
+  <section id="result" hidden>
+    <p class="caption">Daily result</p><h1 id="score" tabindex="-1"></h1>
+    <p id="share-caption"></p>
+    <a id="share" class="primary" target="_blank" rel="noopener noreferrer" hidden>Share to Telegram</a>
+    <p class="caption">A new round arrives at midnight UTC.</p>
+  </section>
+</main>
+<script src="./questions.js"></script><script src="./daily.js"></script><script src="./config.js"></script><script src="./app.js"></script>
+</body></html>

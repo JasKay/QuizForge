@@ -1,0 +1,22 @@
+name: Discord Friend Duel pilot verification
+on:
+  push:
+    branches: [codex/discord-friend-duel-pilot]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @discord/embedded-app-sdk@2.5.0
+      - run: node scripts/bundle-discord-duel.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/verify-guest-duel-local.cjs --discord

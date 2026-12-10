@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { AppError, apiError, privateHeaders, readAction } from "@/lib/server/account";
 import { database } from "@/lib/server/db";
 import { guestDuelSchema } from "@/lib/guest-duel-storage";
@@ -26,10 +26,50 @@ function ensureTables() {
   });
 }
 
-export async function POST(request: Request) {
-  if (process.env.GUEST_DUEL_ENABLED !== "1") return json({ error: "Guest duels are not available here yet." }, 404);
+function canUseDiscordPilot(request: Request, pilot: string) {
+  const id = process.env.DISCORD_ACTIVITY_CLIENT_ID;
+  const key = process.env.DISCORD_DUEL_PILOT_KEY;
+  if (!id || !/^\d{17,20}$/.test(id) || !key || !/^[a-zA-Z0-9_-]{32,128}$/.test(key)) return false;
+  if (process.env.DISCORD_DUEL_ENABLED !== "1" || request.headers.get("origin") !== "https://" + id + ".discordsays.com")
+    return false;
+  return /^[a-zA-Z0-9_-]{32,128}$/.test(pilot) &&
+    timingSafeEqual(createHash("sha256").update(pilot).digest(), createHash("sha256").update(key).digest());
+}
+
+async function readDiscordAction(request: Request) {
+  if ((request.headers.get("content-type") ?? "").split(";")[0].trim() !== "application/json")
+    throw new AppError("Send a JSON room action.", 415);
+  const reader = request.body?.getReader();
+  if (!reader) throw new AppError("Send a JSON room action.");
+  const decoder = new TextDecoder();
+  let size = 0;
+  let body = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 8192) {
+      void reader.cancel().catch(() => undefined);
+      throw new AppError("Room action is too large.", 413);
+    }
+    body += decoder.decode(value, { stream: true });
+  }
   try {
-    const { action, room, token, turn, choice } = await readAction(request);
+    const value = JSON.parse(body + decoder.decode());
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw Error();
+    return value as Record<string, unknown>;
+  } catch { throw new AppError("Send a JSON room action."); }
+}
+
+export async function POST(request: Request) {
+  const pilot = request.headers.get("x-trivia-discord-pilot");
+  if (pilot === null && process.env.GUEST_DUEL_ENABLED !== "1")
+    return json({ error: "Guest duels are not available here yet." }, 404);
+  if (pilot !== null && !canUseDiscordPilot(request, pilot))
+    return json({ error: "Check the private pilot key and open the Discord Activity again." }, 403);
+  try {
+    const { action, room, token, turn, choice } = pilot === null ? await readAction(request) : await readDiscordAction(request);
+    if (action === "pilot-check" && pilot !== null) return json({ ready: true });
     if (action !== "create" && action !== "join" && action !== "pulse" && action !== "answer")
       throw new AppError("Choose a valid room action.");
     if (action !== "create" && !isRoom(room)) throw new AppError("Enter the full invite code.");

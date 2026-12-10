@@ -10,7 +10,7 @@ import "./app-layout.css";
 import "./competition.css";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Analytics } from "@vercel/analytics/next";
+import { AppAnalytics } from "@/components/app-analytics";
 import { PwaEnhancements } from "@/components/pwa-enhancements";
 
 const font = localFont({
@@ -43,7 +43,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body className={font.variable}>
         {children}
         <PwaEnhancements />
-        <Analytics />
+        <AppAnalytics />
       </body>
     </html>
   );

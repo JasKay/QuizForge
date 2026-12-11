@@ -7,7 +7,7 @@ export function autoPilotConfig(): DiscordPilot | null {
   const { DISCORD_DUEL_AUTO_ENABLED, DISCORD_ACTIVITY_CLIENT_ID: app, DISCORD_DUEL_GUILD_ID: guild,
     DISCORD_DUEL_CHANNEL_ID: channel, DISCORD_DUEL_TESTER_IDS, DISCORD_DUEL_SESSION_KEY: key,
     DISCORD_DUEL_CLIENT_SECRET: secret, DISCORD_DUEL_BOT_TOKEN: bot } = process.env;
-  if (DISCORD_DUEL_AUTO_ENABLED !== "1" || !app || !guild || !channel || !key || !secret || !bot
+  if (process.env.GUEST_DUEL_ENABLED === "1" || DISCORD_DUEL_AUTO_ENABLED !== "1" || !app || !guild || !channel || !key || !secret || !bot
     || ![app, guild, channel].every(v => snowflake.test(v)) || !/^[A-Za-z0-9_-]{43,128}$/.test(key)) return null;
   const users = new Set((DISCORD_DUEL_TESTER_IDS || "").split(",").map(i => i.trim()).filter(Boolean));
   if (users.size !== 2 || [...users].some(u => !snowflake.test(u))) return null;

@@ -17,3 +17,5 @@ jobs:
           node-version: 22
       - run: npm ci --no-audit --no-fund
       - run: node scripts/test-discord-auto.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/verify-guest-duel-local.cjs --discord-auto

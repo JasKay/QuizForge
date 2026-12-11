@@ -13,7 +13,7 @@ const pilotKey = "private-local-test-fixture-not-a-secret";
 const discordUI = read("app/arcade/discord-duel/discord-duel.tsx")
   .replace('"use client";','')
   .replace('import { useEffect, useState } from "react";','')
-  .replace('import GuestDuel from "../guest-duel/guest-duel";','')
+  .replace(/^import GuestDuel[^;]*;/m,'')
   .replace('export default function DiscordDuel','function DiscordDuel');
 const ui = read("app/arcade/guest-duel/guest-duel.tsx");
 const api = read("app/api/guest-duel/route.ts");

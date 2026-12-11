@@ -5,7 +5,7 @@ const config: NextConfig = {
   turbopack: { root: path.resolve(".") },
   outputFileTracingRoot: path.resolve("."),
   async rewrites() {
-    return process.env.DISCORD_DUEL_ENABLED === "1" && process.env.DISCORD_DUEL_ROOT === "1"
+    return (process.env.DISCORD_DUEL_ENABLED === "1" || process.env.DISCORD_DUEL_AUTO_ENABLED === "1") && process.env.DISCORD_DUEL_ROOT === "1"
       ? { beforeFiles: [{ source: "/", destination: "/arcade/discord-duel" }], afterFiles: [], fallback: [] }
       : [];
   },

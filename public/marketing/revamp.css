@@ -432,3 +432,9 @@ body{background:#fff;color:var(--tc-ink);font-feature-settings:"ss01" on}
  .hero-demo-panel .demo-letter{width:19px;height:19px;flex-basis:19px}
  .demo-scoreline b{font-size:7px;padding:4px 5px}
 }
+
+/* Keep answer labels readable against the brighter game tiles. */
+.hero-demo-panel .demo-choice{color:#27252f}
+.hero-demo-panel .demo-choice.correct{color:#26331c}
+.hero-demo-panel .demo-choice.incorrect{color:#552c25}
+.hero-demo-panel .demo-choice:hover:not(:disabled){color:#23212a}

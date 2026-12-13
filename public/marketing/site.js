@@ -67,6 +67,11 @@
     {subject:'Art & history', prompt:'Who painted The Night Watch?', choices:['Johannes Vermeer','Rembrandt van Rijn','Vincent van Gogh','Frans Hals'], answer:1, explanation:'The Night Watch is by Rembrandt van Rijn. Painted in 1642, it is known for its dramatic use of light and the sense of movement in what was a group portrait.'},
     {subject:'Geography', prompt:'What is the capital of Ghana?', choices:['Kumasi','Accra','Tamale','Cape Coast'], answer:1, explanation:'Accra is Ghana’s capital and largest city. Cape Coast was an important colonial-era administrative centre, which is why it can sound like a plausible alternative.'}
   ];
+  // Rotate the warm-up order so returning visitors do not always see the same first question.
+  for (let i = questions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questions[i], questions[j]] = [questions[j], questions[i]];
+  }
   let index = 0;
   let answered = false;
   const total = String(questions.length).padStart(2, '0');

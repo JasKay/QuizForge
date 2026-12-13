@@ -279,3 +279,56 @@ body{background:#fff;color:var(--tc-ink);font-feature-settings:"ss01" on}
 .portal-wordmarks{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:760px){.portal-wordmarks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.play-places{padding:60px 0}.play-places-layout{grid-template-columns:1fr;gap:29px}.play-places-copy h2{font-size:39px}.play-places-copy>p{font-size:14px}.play-places-board{padding:18px 16px 15px}.play-web-row{grid-template-columns:42px 1fr 31px;gap:11px;padding-bottom:16px}.play-web-icon{width:40px;height:40px;font-size:11px}.play-web-row b{font-size:14px}.play-web-row i{font-size:11px}.portal-wordmarks{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 9px}.portal-wordmarks>span{min-height:45px;font-size:14px}.page-intro.split h1,.page-hero-simple .page-intro h1{font-size:clamp(43px,10.5vw,57px)}}
+
+
+/* Homepage: make the first interaction the hero. */
+.hero-play-first{padding:clamp(40px,5vw,66px) 0 42px;background:linear-gradient(115deg,#f7f8f5 0%,#fff 68%);overflow:hidden}
+.hero-play-first:before{inset:0 0 0 auto;width:48%;background:radial-gradient(ellipse at 70% 45%,rgba(221,231,207,.34),transparent 70%);opacity:1}
+.hero-play-first .hero-inner{grid-template-columns:minmax(0,.86fr) minmax(500px,1.14fr);gap:clamp(34px,5vw,70px)}
+.hero-play-first .hero-lead{max-width:590px}
+.hero-play-first h1{font-size:clamp(54px,6.1vw,80px);line-height:.99;max-width:600px}
+.hero-play-first .hero-summary{max-width:510px;font-size:17px;line-height:1.58}
+.hero-play-first .hero-signoff{margin-top:23px}
+.hero-demo-wrap{position:relative;z-index:1;min-width:0}
+.hero-demo-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding:0 2px;color:#667168;font-size:10px;font-weight:800;letter-spacing:1.1px}
+.hero-demo-heading>span:last-child{display:flex;align-items:center;gap:8px}
+.hero-demo-heading i{width:4px;height:4px;border-radius:50%;background:#93a27c}
+.hero-demo-panel{grid-template-columns:minmax(150px,.54fr) minmax(0,1.46fr);box-shadow:0 22px 58px rgba(21,36,26,.12)}
+.hero-demo-panel .demo-context{padding:24px 21px}
+.hero-demo-panel .demo-question{padding:24px 25px}
+.hero-demo-panel .demo-question h3{margin:20px 0 16px;font-size:24px}
+.hero-demo-panel .demo-choice{min-height:44px;font-size:13px}
+.hero-demo-panel .demo-bottom{gap:12px}
+@media(max-width:1020px){
+ .hero-play-first .hero-inner{grid-template-columns:1fr;gap:30px}
+ .hero-play-first .hero-lead{max-width:760px}
+ .hero-play-first h1{max-width:760px}
+ .hero-demo-wrap{max-width:860px;width:100%;margin:0 auto}
+ .hero-play-first .hero-signoff{margin-top:20px}
+}
+@media(max-width:640px){
+ .hero-play-first{padding:34px 0 29px}
+ .hero-play-first:before{width:100%;opacity:.7}
+ .hero-play-first .hero-inner{gap:24px}
+ .hero-play-first .hero-kicker{font-size:10px}
+ .hero-play-first h1{margin:22px 0 15px;font-size:clamp(43px,11.8vw,60px);line-height:1.01;letter-spacing:-.065em}
+ .hero-play-first .hero-summary{font-size:15px;line-height:1.55}
+ .hero-play-first .hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:21px}
+ .hero-play-first .hero-actions .button{min-height:46px;padding:0 14px;font-size:13px}
+ .hero-play-first .hero-signoff{margin-top:17px;font-size:11px}
+ .hero-demo-heading{font-size:8px;letter-spacing:.75px}
+ .hero-demo-panel{grid-template-columns:1fr}
+ .hero-demo-panel .demo-context{min-height:100px;flex-direction:row;align-items:center;gap:15px;padding:14px 16px}
+ .hero-demo-panel .demo-context h3{margin:5px 0 3px;font-size:20px}
+ .hero-demo-panel .demo-context p{font-size:11px;line-height:1.4}
+ .hero-demo-panel .demo-progress{flex:0 0 92px;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;font-size:10px}
+ .hero-demo-panel .demo-question{padding:17px 16px}
+ .hero-demo-panel .demo-meta{font-size:9px;letter-spacing:.35px}
+ .hero-demo-panel .demo-question h3{margin:14px 0 13px;font-size:20px;line-height:1.23}
+ .hero-demo-panel .demo-choices{grid-template-columns:1fr;gap:7px}
+ .hero-demo-panel .demo-choice{min-height:41px;padding:7px 10px;font-size:12px}
+ .hero-demo-panel .demo-letter{width:23px;height:23px}
+ .hero-demo-panel .demo-bottom{align-items:center;gap:9px;margin-top:12px}
+ .hero-demo-panel .demo-bottom>span{font-size:10px}
+ .hero-demo-panel .demo-next{min-height:38px;padding:0 12px;font-size:11px}
+}

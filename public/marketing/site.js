@@ -73,6 +73,8 @@
     [questions[i], questions[j]] = [questions[j], questions[i]];
   }
   let index = 0;
+  let score = 0;
+  let streak = 0;
   let answered = false;
   const total = String(questions.length).padStart(2, '0');
   const byId = id => document.getElementById(id);
@@ -84,6 +86,8 @@
     const question = questions[index];
     answered = false;
     byId('demo-subject').textContent = question.subject;
+    byId('demo-score').textContent = `${score} PTS`;
+    byId('demo-streak').textContent = `${streak} STREAK`;
     byId('demo-step').textContent = `${String(index + 1).padStart(2, '0')} / ${total}`;
     byId('demo-count').textContent = `QUESTION ${String(index + 1).padStart(2, '0')} OF ${total}`;
     byId('demo-prompt').textContent = question.prompt;
@@ -117,6 +121,14 @@
     if (answered) return;
     answered = true;
     const question = questions[index];
+    if (selected === question.answer) {
+      score += 100;
+      streak += 1;
+    } else {
+      streak = 0;
+    }
+    byId('demo-score').textContent = `${score} PTS`;
+    byId('demo-streak').textContent = `${streak} STREAK`;
     [...choices.children].forEach((button, choiceIndex) => {
       button.disabled = true;
       if (choiceIndex === question.answer) button.classList.add('correct');
@@ -132,6 +144,10 @@
 
   next?.addEventListener('click', () => {
     if (!answered) return;
+    if (index === questions.length - 1) {
+      score = 0;
+      streak = 0;
+    }
     index = (index + 1) % questions.length;
     render();
   });

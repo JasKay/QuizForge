@@ -30,7 +30,7 @@ function canUseDiscordPilot(request: Request, pilot: string) {
   const id = process.env.DISCORD_ACTIVITY_CLIENT_ID;
   const key = process.env.DISCORD_DUEL_PILOT_KEY;
   if (!id || !/^\d{17,20}$/.test(id) || !key || !/^[a-zA-Z0-9_-]{32,128}$/.test(key)) return false;
-  if (process.env.DISCORD_DUEL_ENABLED !== "1" || request.headers.get("origin") !== "https://" + id + ".discordsays.com")
+  if (process.env.DISCORD_DUEL_AUTO_ENABLED === "1" || process.env.DISCORD_DUEL_ENABLED !== "1" || request.headers.get("origin") !== "https://" + id + ".discordsays.com")
     return false;
   return /^[a-zA-Z0-9_-]{32,128}$/.test(pilot) &&
     timingSafeEqual(createHash("sha256").update(pilot).digest(), createHash("sha256").update(key).digest());

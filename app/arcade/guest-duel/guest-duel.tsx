@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 
-type Snapshot = {
+export type Snapshot = {
   state: "waiting" | "countdown" | "question" | "reveal" | "finished";
   index?: number;
   remaining?: number;
@@ -14,28 +14,28 @@ type Snapshot = {
   other?: number;
 };
 type Seat = { room: string; token: string };
-type Result = { room?: string; token?: string; snapshot: Snapshot };
+export type DuelResult = { room?: string; token?: string; snapshot: Snapshot };
 
 class RequestError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
-async function send(body: Record<string, unknown>, signal?: AbortSignal, pilotKey?: string) {
-  const response = await fetch("/api/guest-duel", {
+async function send(body: Record<string, unknown>, signal?: AbortSignal, pilotKey?: string, autoTicket?: string) {
+  const response = await fetch(autoTicket ? "/api/discord-duel" : "/api/guest-duel", {
     method: "POST", headers: { "Content-Type": "application/json", ...(pilotKey ? { "X-Trivia-Discord-Pilot": pilotKey } : {}) },
-    body: JSON.stringify(body), signal, cache: "no-store", credentials: "omit",
+    body: JSON.stringify(autoTicket ? {action:body.action,ticket:autoTicket,turn:body.turn,choice:body.choice} : body), signal, cache: "no-store", credentials: "omit",
   });
   const json = await response.json();
   if (!response.ok) throw new RequestError(json.error || "The room is temporarily unavailable.", response.status);
-  return json as Result;
+  return json as DuelResult;
 }
 
 const primary = "min-h-11 rounded-xl bg-[#d7fa52] px-5 py-2.5 text-sm font-bold text-[#171a19] hover:bg-[#e0ff78]";
 const outline = "min-h-11 rounded-xl border border-[#858e7f] px-4 py-2.5 text-sm font-bold hover:bg-white/10";
 
-export default function GuestDuel({ discordPilotKey }: { discordPilotKey?: string } = {}) {
+export default function GuestDuel({ discordPilotKey, discordAuto }: { discordPilotKey?: string; discordAuto?: {ticket:string;snapshot:Snapshot} } = {}) {
   const [code, setCode] = useState("");
-  const [seat, setSeat] = useState<Seat | null>(null);
-  const [match, setMatch] = useState<Snapshot | null>(null);
+  const [seat, setSeat] = useState<Seat | null>(discordAuto ? {room:"",token:""} : null);
+  const [match, setMatch] = useState<Snapshot | null>(discordAuto?.snapshot ?? null);
   const [invite, setInvite] = useState("");
   const [locked, setLocked] = useState(false);
   const [error, setError] = useState("");
@@ -44,13 +44,13 @@ export default function GuestDuel({ discordPilotKey }: { discordPilotKey?: strin
   const phase = match?.state;
 
   useEffect(() => {
-    if (discordPilotKey) return;
+    if (discordPilotKey || discordAuto) return;
     const room = new URLSearchParams(location.hash.slice(1)).get("room");
     if (room) {
       setCode(room);
       history.replaceState(history.state, "", location.pathname);
     }
-  }, [discordPilotKey]);
+  }, [discordPilotKey, discordAuto]);
 
   useEffect(() => {
     if (!seat || phase === "finished") return;
@@ -62,7 +62,7 @@ export default function GuestDuel({ discordPilotKey }: { discordPilotKey?: strin
       if (document.visibilityState === "visible") {
         const started = ++version.current;
         try {
-          const result = await send({ action: "pulse", ...seat }, controller.signal, discordPilotKey);
+          const result = await send({ action: "pulse", ...seat }, controller.signal, discordPilotKey, discordAuto?.ticket);
           if (active && started === version.current) setMatch(result.snapshot);
         } catch (e) {
           if (!active) return;
@@ -80,7 +80,7 @@ export default function GuestDuel({ discordPilotKey }: { discordPilotKey?: strin
     }
     timer = setTimeout(poll, 350);
     return () => { active = false; controller.abort(); clearTimeout(timer); };
-  }, [seat, phase, discordPilotKey]);
+  }, [seat, phase, discordPilotKey, discordAuto]);
 
   async function enter(action: "create" | "join") {
     setError("");
@@ -102,7 +102,7 @@ export default function GuestDuel({ discordPilotKey }: { discordPilotKey?: strin
     setLocked(true);
     setError("");
     try {
-      const result = await send({ action: "answer", ...seat, turn: match?.index, choice }, undefined, discordPilotKey);
+      const result = await send({ action: "answer", ...seat, turn: match?.index, choice }, undefined, discordPilotKey, discordAuto?.ticket);
       if (version.current === started) setMatch(result.snapshot);
     } catch (e) {
       setError(e instanceof RequestError ? e.message : "Couldn’t submit that answer.");
@@ -133,7 +133,7 @@ export default function GuestDuel({ discordPilotKey }: { discordPilotKey?: strin
           <p className="text-sm text-[#d9ddcf]">Question {(match?.index ?? 0) + 1} of 10 · {Math.ceil((match?.remaining ?? 0) / 1000)}s</p>}
         <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{title}</h1>
 
-        {!seat && <>
+        {!seat && !discordAuto && <>
           <p className="leading-relaxed text-[#d9ddcf]">Two players, 10 questions. Points for right answers, with a bonus for speed. No account or chat.</p>
           <button className={primary} onClick={() => void enter("create")} disabled={locked}>Create private room</button>
           <form onSubmit={(event: FormEvent) => { event.preventDefault(); void enter("join"); }} className="grid gap-2">
@@ -143,7 +143,8 @@ export default function GuestDuel({ discordPilotKey }: { discordPilotKey?: strin
           </form>
         </>}
 
-        {seat && phase === "waiting" && <>
+        {seat && phase === "waiting" && discordAuto && <p role="status" className="text-[#d9ddcf]">When your friend taps Play in this Activity, your duel starts.</p>}
+        {seat && phase === "waiting" && !discordAuto && <>
           <p className="text-[#d9ddcf]">{discordPilotKey ? "Send this code to your friend in the same Discord Activity. Keep the Activity open." : "Send this link to one friend and keep this tab open."}</p>
           <label className="text-[#d9ddcf]" htmlFor="guest-invite">{discordPilotKey ? "Private room code" : "Private invite link"}</label>
           <input id="guest-invite" className="text-[#171a19]" readOnly value={invite} onFocus={e => e.currentTarget.select()} />
@@ -163,9 +164,10 @@ export default function GuestDuel({ discordPilotKey }: { discordPilotKey?: strin
                 className={outline + " text-left disabled:opacity-90 " + (phase === "reveal" && match.answer === index ? "border-[#d7fa52] bg-[#d7fa52]/15" : match.selected === index ? "bg-white/15" : "")}>{choice}</button>)}
           </div>}
         {phase === "reveal" && match?.question && match.answer != null && <p className="text-[#decbff]">Answer: {match.question.choices[match.answer]}</p>}
-        {phase === "finished" && <button className={primary} onClick={clear}>Start another duel</button>}
+        {phase === "finished" && discordAuto && <p className="text-[#d9ddcf]">Thanks for playing. To play again, both friends can close and reopen the Activity.</p>}
+        {phase === "finished" && !discordAuto && <button className={primary} onClick={clear}>Start another duel</button>}
         {error && <p className="text-sm text-[#ffc4c4]" role="status">{error}</p>}
-        {!discordPilotKey && (!seat || phase === "finished") && <Link href="/" className="mt-2 text-sm underline underline-offset-4">Back to Trivia Clan</Link>}
+        {!discordPilotKey && !discordAuto && (!seat || phase === "finished") && <Link href="/" className="mt-2 text-sm underline underline-offset-4">Back to Trivia Clan</Link>}
       </section>
     </main>
   );

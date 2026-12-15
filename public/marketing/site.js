@@ -67,7 +67,14 @@
     {subject:'Art & history', prompt:'Who painted The Night Watch?', choices:['Johannes Vermeer','Rembrandt van Rijn','Vincent van Gogh','Frans Hals'], answer:1, explanation:'The Night Watch is by Rembrandt van Rijn. Painted in 1642, it is known for its dramatic use of light and the sense of movement in what was a group portrait.'},
     {subject:'Geography', prompt:'What is the capital of Ghana?', choices:['Kumasi','Accra','Tamale','Cape Coast'], answer:1, explanation:'Accra is Ghana’s capital and largest city. Cape Coast was an important colonial-era administrative centre, which is why it can sound like a plausible alternative.'}
   ];
+  // Rotate the warm-up order so returning visitors do not always see the same first question.
+  for (let i = questions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questions[i], questions[j]] = [questions[j], questions[i]];
+  }
   let index = 0;
+  let score = 0;
+  let streak = 0;
   let answered = false;
   const total = String(questions.length).padStart(2, '0');
   const byId = id => document.getElementById(id);
@@ -79,6 +86,8 @@
     const question = questions[index];
     answered = false;
     byId('demo-subject').textContent = question.subject;
+    byId('demo-score').textContent = `${score} PTS`;
+    byId('demo-streak').textContent = `${streak} STREAK`;
     byId('demo-step').textContent = `${String(index + 1).padStart(2, '0')} / ${total}`;
     byId('demo-count').textContent = `QUESTION ${String(index + 1).padStart(2, '0')} OF ${total}`;
     byId('demo-prompt').textContent = question.prompt;
@@ -112,6 +121,14 @@
     if (answered) return;
     answered = true;
     const question = questions[index];
+    if (selected === question.answer) {
+      score += 100;
+      streak += 1;
+    } else {
+      streak = 0;
+    }
+    byId('demo-score').textContent = `${score} PTS`;
+    byId('demo-streak').textContent = `${streak} STREAK`;
     [...choices.children].forEach((button, choiceIndex) => {
       button.disabled = true;
       if (choiceIndex === question.answer) button.classList.add('correct');
@@ -127,6 +144,10 @@
 
   next?.addEventListener('click', () => {
     if (!answered) return;
+    if (index === questions.length - 1) {
+      score = 0;
+      streak = 0;
+    }
     index = (index + 1) % questions.length;
     render();
   });

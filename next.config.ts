@@ -6,7 +6,7 @@ const config: NextConfig = {
   outputFileTracingRoot: path.resolve("."),
   outputFileTracingIncludes: { "/marketing/*": ["./public/marketing/*.html"] },
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/marketing/index.html" }, { source: "/welcome", destination: "/marketing/index.html" }] };
+    return { beforeFiles: [{ source: "/marketing/:slug.html", destination: "/site-pages/:slug" }, { source: "/", destination: "/marketing/index.html" }, { source: "/welcome", destination: "/marketing/index.html" }] };
   },
   async redirects() {
     return [

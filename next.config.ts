@@ -4,6 +4,9 @@ import { aliases } from "./lib/app-routes";
 const config: NextConfig = {
   turbopack: { root: path.resolve(".") },
   outputFileTracingRoot: path.resolve("."),
+  async rewrites() {
+    return { beforeFiles: [{ source: "/", destination: "/marketing/index.html" }, { source: "/welcome", destination: "/marketing/index.html" }] };
+  },
   async redirects() {
     return [
       ...["hcascquiz.vercel.app", "quizforge-lilac.vercel.app"].map((host) => ({
